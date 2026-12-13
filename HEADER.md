@@ -57,7 +57,7 @@ resource ids, and raw JSON bodies; this module handles all of that and ships use
 - **Explicit onboarding dependency.** `workspace_id` accepts the sentinel module's
   `onboarding_id` (or a plain workspace id) and parses the workspace id back out of it.
 
-Requires Terraform >= 1.9, azurerm >= 4.0, and azapi >= 2.0 (the incident seeding). Pairs with
+Requires Terraform >= 1.17, azurerm >= 5.0, and azapi >= 2.0 (the incident seeding). Pairs with
 [`libre-devops/sentinel/azurerm`](https://registry.terraform.io/modules/libre-devops/sentinel/azurerm/latest),
 which owns the workspace onboarding.
 
@@ -66,14 +66,14 @@ which owns the workspace onboarding.
 ```hcl
 module "sentinel" {
   source  = "libre-devops/sentinel/azurerm"
-  version = "~> 4.0"
+  version = "~> 5.0"
 
   workspace_id = module.log_analytics.workspace_ids["log-ldo-uks-prd-001"]
 }
 
 module "sentinel_workbook" {
   source  = "libre-devops/sentinel-workbook/azurerm"
-  version = "~> 4.0"
+  version = "~> 5.0"
 
   resource_group_id = module.rg.ids["rg-ldo-uks-prd-001"]
   location          = "uksouth"

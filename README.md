@@ -57,7 +57,7 @@ resource ids, and raw JSON bodies; this module handles all of that and ships use
 - **Explicit onboarding dependency.** `workspace_id` accepts the sentinel module's
   `onboarding_id` (or a plain workspace id) and parses the workspace id back out of it.
 
-Requires Terraform >= 1.9, azurerm >= 4.0, and azapi >= 2.0 (the incident seeding). Pairs with
+Requires Terraform >= 1.17, azurerm >= 5.0, and azapi >= 2.0 (the incident seeding). Pairs with
 [`libre-devops/sentinel/azurerm`](https://registry.terraform.io/modules/libre-devops/sentinel/azurerm/latest),
 which owns the workspace onboarding.
 
@@ -66,14 +66,14 @@ which owns the workspace onboarding.
 ```hcl
 module "sentinel" {
   source  = "libre-devops/sentinel/azurerm"
-  version = "~> 4.0"
+  version = "~> 5.0"
 
   workspace_id = module.log_analytics.workspace_ids["log-ldo-uks-prd-001"]
 }
 
 module "sentinel_workbook" {
   source  = "libre-devops/sentinel-workbook/azurerm"
-  version = "~> 4.0"
+  version = "~> 5.0"
 
   resource_group_id = module.rg.ids["rg-ldo-uks-prd-001"]
   location          = "uksouth"
@@ -136,17 +136,17 @@ The Requirements, Providers, Inputs, Outputs, and Resources below are generated 
 ## Requirements
 
 | Name | Version |
-|------|---------|
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.9.0, < 2.0.0 |
+| ---- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.17.0, < 2.0.0 |
 | <a name="requirement_azapi"></a> [azapi](#requirement\_azapi) | >= 2.0.0, < 3.0.0 |
-| <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | >= 4.0.0, < 5.0.0 |
+| <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | >= 5.0.0, < 6.0.0 |
 
 ## Providers
 
 | Name | Version |
-|------|---------|
+| ---- | ------- |
 | <a name="provider_azapi"></a> [azapi](#provider\_azapi) | >= 2.0.0, < 3.0.0 |
-| <a name="provider_azurerm"></a> [azurerm](#provider\_azurerm) | >= 4.0.0, < 5.0.0 |
+| <a name="provider_azurerm"></a> [azurerm](#provider\_azurerm) | >= 5.0.0, < 6.0.0 |
 
 ## Modules
 
@@ -155,7 +155,7 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [azapi_resource.example_incident](https://registry.terraform.io/providers/Azure/azapi/latest/docs/resources/resource) | resource |
 | [azurerm_application_insights_workbook.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/application_insights_workbook) | resource |
 | [azurerm_application_insights_workbook_template.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/application_insights_workbook_template) | resource |
@@ -163,7 +163,7 @@ No modules.
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_baseline_enabled"></a> [baseline\_enabled](#input\_baseline\_enabled) | Deploy the out-of-the-box baseline workbooks. On by default: calling the module gets you the curated SOC set for free (the same shape as the policy module's baseline); disable individual ones or tune them through baseline\_overrides. | `bool` | `true` | no |
 | <a name="input_baseline_overrides"></a> [baseline\_overrides](#input\_baseline\_overrides) | Per-workbook tuning of the baseline, keyed by baseline name. Set enabled = false to drop one,<br/>or override its display\_name, category, or tags; everything else keeps the curated defaults.<br/>The baseline: incident-overview (volume, severity and ownership mix, triage and closure<br/>performance, aging incidents), identity-signin-analysis (failed sign-in pressure by reason,<br/>targeted accounts, attacking IPs, legacy auth, Entra risk events), ingestion-health (billable<br/>volume, ingestion anomalies, stale tables, quiet agents), and detection-activity (rule noise,<br/>MITRE tactic coverage, alert-to-incident conversion, tuning candidates). | <pre>map(object({<br/>    enabled      = optional(bool, true)<br/>    display_name = optional(string)<br/>    category     = optional(string)<br/>    tags         = optional(map(string))<br/>  }))</pre> | `{}` | no |
 | <a name="input_create_example_incidents"></a> [create\_example\_incidents](#input\_create\_example\_incidents) | Seed a small set of clearly labelled example incidents (via the Sentinel incidents API, the same<br/>surface as the portal's manual incident creation) so the baseline workbooks render in full flow<br/>instead of empty panels. Every title is prefixed "[Example]", the mix covers severities, statuses,<br/>and a noise closure, and destroying the module removes them. Requires the workspace to be<br/>onboarded to Sentinel. For demo and development workspaces; leave off in production. | `bool` | `false` | no |
@@ -177,7 +177,7 @@ No modules.
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_example_incident_ids"></a> [example\_incident\_ids](#output\_example\_incident\_ids) | Map of example incident label to its id (empty unless create\_example\_incidents is on). |
 | <a name="output_workbook_ids"></a> [workbook\_ids](#output\_workbook\_ids) | Map of workbook label to its id. |
 | <a name="output_workbook_ids_zipmap"></a> [workbook\_ids\_zipmap](#output\_workbook\_ids\_zipmap) | Map of workbook label to { name, id }, for easy composition with other modules (metadata parent\_id, for example). |
