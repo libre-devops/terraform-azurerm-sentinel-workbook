@@ -282,3 +282,88 @@ run "rejects_wrong_workspace_id" {
 
   expect_failures = [var.workspace_id]
 }
+
+# Azure takes only a user-assigned identity on a workbook, so unset means none.
+run "workbook_identity_unset_gives_none" {
+  command = plan
+
+  variables {
+    workbooks = {
+      "kv-audit" = { data_json = "{}" }
+    }
+  }
+
+  assert {
+    condition     = length(azurerm_application_insights_workbook.this["kv-audit"].identity) == 0
+    error_message = "An unset identity should leave the workbook with no identity block."
+  }
+}
+
+run "workbook_identity_none_gives_none" {
+  command = plan
+
+  variables {
+    workbooks = {
+      "kv-audit" = { data_json = "{}", identity = { type = "None" } }
+    }
+  }
+
+  assert {
+    condition     = length(azurerm_application_insights_workbook.this["kv-audit"].identity) == 0
+    error_message = "identity = { type = \"None\" } should leave the workbook with no identity block."
+  }
+}
+
+run "workbook_user_assigned_with_storage" {
+  command = plan
+
+  variables {
+    workbooks = {
+      "kv-audit" = {
+        data_json            = "{}"
+        storage_container_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-ldo-uks-tst-001/providers/Microsoft.Storage/storageAccounts/stldoukstst001/blobServices/default/containers/workbooks"
+        identity = {
+          type         = "UserAssigned"
+          identity_ids = ["/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-ldo-uks-tst-001/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-ldo-uks-tst-001"]
+        }
+      }
+    }
+  }
+
+  assert {
+    condition     = azurerm_application_insights_workbook.this["kv-audit"].identity[0].type == "UserAssigned"
+    error_message = "A UserAssigned identity should pass through with bring-your-own storage."
+  }
+}
+
+run "rejects_system_assigned_workbook_identity" {
+  command = plan
+
+  variables {
+    workbooks = {
+      "kv-audit" = {
+        data_json            = "{}"
+        storage_container_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-ldo-uks-tst-001/providers/Microsoft.Storage/storageAccounts/stldoukstst001/blobServices/default/containers/workbooks"
+        identity             = { type = "SystemAssigned" }
+      }
+    }
+  }
+
+  expect_failures = [var.workbooks]
+}
+
+run "rejects_user_assigned_workbook_identity_without_identity_ids" {
+  command = plan
+
+  variables {
+    workbooks = {
+      "kv-audit" = {
+        data_json            = "{}"
+        storage_container_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-ldo-uks-tst-001/providers/Microsoft.Storage/storageAccounts/stldoukstst001/blobServices/default/containers/workbooks"
+        identity             = { type = "UserAssigned" }
+      }
+    }
+  }
+
+  expect_failures = [var.workbooks]
+}

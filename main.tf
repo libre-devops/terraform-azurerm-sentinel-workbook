@@ -67,7 +67,8 @@ locals {
         category             = w.category
         storage_container_id = w.storage_container_id
         tags                 = w.tags
-        identity             = w.identity
+        # No identity unless the caller sets a user-assigned one: type "None" means none.
+        identity = w.identity == null ? null : w.identity.type == "None" ? null : w.identity
       }
     },
   )

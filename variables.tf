@@ -114,7 +114,10 @@ deterministic one from the label (uuidv5); set name to adopt an existing workboo
 defaults to sentinel so the workbook lands in the Sentinel gallery.
 
 storage_container_id (bring-your-own storage for the workbook content) requires an identity with
-data-plane rights on the container, and the two must travel together.
+data-plane rights on the container, and the two must travel together. Azure takes only a
+user-assigned identity on a workbook, so there is no default identity: unset (or
+{ type = "None" }) means none, { type = "UserAssigned", identity_ids = [...] } sets one, and
+SystemAssigned is refused.
 DESC
 
   type = map(object({
@@ -127,6 +130,8 @@ DESC
     storage_container_id = optional(string)
     tags                 = optional(map(string))
 
+    # Identity. Unset or type "None" means no identity; UserAssigned only (Azure takes no
+    # system-assigned identity on a workbook).
     identity = optional(object({
       type         = string
       identity_ids = optional(list(string))
@@ -145,13 +150,25 @@ DESC
   }
 
   validation {
-    condition     = alltrue([for w in values(var.workbooks) : (w.storage_container_id == null) == (w.identity == null)])
+    condition     = alltrue([for w in values(var.workbooks) : (w.storage_container_id == null) == (w.identity == null || try(w.identity.type, "") == "None")])
     error_message = "storage_container_id and identity travel together: bring-your-own-storage workbooks need an identity with rights on the container, and an identity has no purpose without the storage."
   }
 
   validation {
-    condition     = alltrue([for w in values(var.workbooks) : w.identity == null ? true : contains(["SystemAssigned", "UserAssigned"], w.identity.type)])
-    error_message = "identity.type must be SystemAssigned or UserAssigned."
+    condition = alltrue([
+      for w in values(var.workbooks) :
+      w.identity == null || contains(["None", "UserAssigned"], try(w.identity.type, ""))
+    ])
+    error_message = "identity.type must be None or UserAssigned: Azure takes only a user-assigned identity on a workbook, so SystemAssigned is refused and there is no default identity."
+  }
+
+  validation {
+    condition = alltrue([
+      for w in values(var.workbooks) : w.identity == null ? true : (
+        strcontains(try(w.identity.type, ""), "UserAssigned") ? length(coalesce(try(w.identity.identity_ids, null), [])) > 0 : length(coalesce(try(w.identity.identity_ids, null), [])) == 0
+      )
+    ])
+    error_message = "identity_ids is required for a UserAssigned identity type and not allowed for None."
   }
 }
 

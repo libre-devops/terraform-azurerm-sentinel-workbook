@@ -53,7 +53,9 @@ resource ids, and raw JSON bodies; this module handles all of that and ships use
   self-serve instantiation, defaulting into the Sentinel gallery
   (`microsoft.securityinsightsarg/sentinel`).
 - **Bring-your-own-storage supported.** `storage_container_id` and an identity travel together
-  (validated: one without the other is always a mistake).
+  (validated: one without the other is always a mistake). Azure takes only a user-assigned
+  identity on a workbook, so there is no default identity: set
+  `identity = { type = "UserAssigned", identity_ids = [...] }`; `SystemAssigned` is refused.
 - **Explicit onboarding dependency.** `workspace_id` accepts the sentinel module's
   `onboarding_id` (or a plain workspace id) and parses the workspace id back out of it.
 
@@ -93,6 +95,17 @@ module "sentinel_workbook" {
   }
 }
 ```
+
+## Upgrading from 5.0.x to 5.1.0
+
+The workbook identity takes the same input shape as every other libre-devops module. Nothing
+changes for a workbook that leaves `identity` unset: it still has no identity, and the plan shows
+no change to it.
+
+- `identity = { type = "SystemAssigned" }` is now refused at plan. Azure takes only a user-assigned
+  identity on `Microsoft.Insights/workbooks`, so it refused that type at apply before.
+- `identity = { type = "None" }` is accepted and means no identity, the same as leaving it unset.
+- 5.1.0 checks at plan time that `identity_ids` is set for `UserAssigned` and only then.
 
 ## Examples
 

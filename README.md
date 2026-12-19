@@ -53,7 +53,9 @@ resource ids, and raw JSON bodies; this module handles all of that and ships use
   self-serve instantiation, defaulting into the Sentinel gallery
   (`microsoft.securityinsightsarg/sentinel`).
 - **Bring-your-own-storage supported.** `storage_container_id` and an identity travel together
-  (validated: one without the other is always a mistake).
+  (validated: one without the other is always a mistake). Azure takes only a user-assigned
+  identity on a workbook, so there is no default identity: set
+  `identity = { type = "UserAssigned", identity_ids = [...] }`; `SystemAssigned` is refused.
 - **Explicit onboarding dependency.** `workspace_id` accepts the sentinel module's
   `onboarding_id` (or a plain workspace id) and parses the workspace id back out of it.
 
@@ -93,6 +95,17 @@ module "sentinel_workbook" {
   }
 }
 ```
+
+## Upgrading from 5.0.x to 5.1.0
+
+The workbook identity takes the same input shape as every other libre-devops module. Nothing
+changes for a workbook that leaves `identity` unset: it still has no identity, and the plan shows
+no change to it.
+
+- `identity = { type = "SystemAssigned" }` is now refused at plan. Azure takes only a user-assigned
+  identity on `Microsoft.Insights/workbooks`, so it refused that type at apply before.
+- `identity = { type = "None" }` is accepted and means no identity, the same as leaving it unset.
+- 5.1.0 checks at plan time that `identity_ids` is set for `UserAssigned` and only then.
 
 ## Examples
 
@@ -171,7 +184,7 @@ No modules.
 | <a name="input_resource_group_id"></a> [resource\_group\_id](#input\_resource\_group\_id) | The id of the resource group the workbooks land in (workbooks are Microsoft.Insights resources, resource group scoped). Parsed for the resource group name. | `string` | n/a | yes |
 | <a name="input_tags"></a> [tags](#input\_tags) | Tags applied to every workbook and template (merged with any per-item tags). | `map(string)` | `{}` | no |
 | <a name="input_workbook_templates"></a> [workbook\_templates](#input\_workbook\_templates) | Workbook gallery templates keyed by a label. Templates appear in the workbook gallery's Templates<br/>tab for self-serve instantiation instead of cluttering saved workbooks. template\_data is the<br/>template JSON; galleries defaults to the Sentinel workbook gallery<br/>(microsoft.securityinsightsarg/sentinel) under the given category. | <pre>map(object({<br/>    template_data = string<br/><br/>    author    = optional(string)<br/>    priority  = optional(number)<br/>    localized = optional(string)<br/>    tags      = optional(map(string))<br/><br/>    galleries = optional(list(object({<br/>      category      = string<br/>      name          = optional(string)<br/>      order         = optional(number)<br/>      resource_type = optional(string, "microsoft.securityinsightsarg/sentinel")<br/>      type          = optional(string, "workbook")<br/>    })))<br/>  }))</pre> | `{}` | no |
-| <a name="input_workbooks"></a> [workbooks](#input\_workbooks) | Custom workbooks keyed by a label that doubles as the display name unless display\_name is set.<br/>data\_json is the workbook body (the JSON from the portal's Advanced Editor, "Gallery Template"<br/>format); the module injects the workspace as the fallback resource id unless the body already<br/>carries one. Azure requires the resource name to be a lowercase UUID: the module derives a<br/>deterministic one from the label (uuidv5); set name to adopt an existing workbook. category<br/>defaults to sentinel so the workbook lands in the Sentinel gallery.<br/><br/>storage\_container\_id (bring-your-own storage for the workbook content) requires an identity with<br/>data-plane rights on the container, and the two must travel together. | <pre>map(object({<br/>    data_json = string<br/><br/>    name                 = optional(string)<br/>    display_name         = optional(string)<br/>    description          = optional(string)<br/>    category             = optional(string, "sentinel")<br/>    storage_container_id = optional(string)<br/>    tags                 = optional(map(string))<br/><br/>    identity = optional(object({<br/>      type         = string<br/>      identity_ids = optional(list(string))<br/>    }))<br/>  }))</pre> | `{}` | no |
+| <a name="input_workbooks"></a> [workbooks](#input\_workbooks) | Custom workbooks keyed by a label that doubles as the display name unless display\_name is set.<br/>data\_json is the workbook body (the JSON from the portal's Advanced Editor, "Gallery Template"<br/>format); the module injects the workspace as the fallback resource id unless the body already<br/>carries one. Azure requires the resource name to be a lowercase UUID: the module derives a<br/>deterministic one from the label (uuidv5); set name to adopt an existing workbook. category<br/>defaults to sentinel so the workbook lands in the Sentinel gallery.<br/><br/>storage\_container\_id (bring-your-own storage for the workbook content) requires an identity with<br/>data-plane rights on the container, and the two must travel together. Azure takes only a<br/>user-assigned identity on a workbook, so there is no default identity: unset (or<br/>{ type = "None" }) means none, { type = "UserAssigned", identity\_ids = [...] } sets one, and<br/>SystemAssigned is refused. | <pre>map(object({<br/>    data_json = string<br/><br/>    name                 = optional(string)<br/>    display_name         = optional(string)<br/>    description          = optional(string)<br/>    category             = optional(string, "sentinel")<br/>    storage_container_id = optional(string)<br/>    tags                 = optional(map(string))<br/><br/>    # Identity. Unset or type "None" means no identity; UserAssigned only (Azure takes no<br/>    # system-assigned identity on a workbook).<br/>    identity = optional(object({<br/>      type         = string<br/>      identity_ids = optional(list(string))<br/>    }))<br/>  }))</pre> | `{}` | no |
 | <a name="input_workspace_id"></a> [workspace\_id](#input\_workspace\_id) | The Sentinel workspace the workbooks belong to. Accepts either the Log Analytics workspace id or<br/>the sentinel module's onboarding\_id (an onboardingStates id): the workspace id is parsed back out<br/>of it. It becomes each workbook's source (lowercased, as the API demands) so they appear in the<br/>workspace's Sentinel workbook gallery, and it is injected as the fallback resource id so catalog<br/>queries run against the right workspace. | `string` | n/a | yes |
 
 ## Outputs
