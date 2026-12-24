@@ -1,5 +1,5 @@
 variable "baseline_enabled" {
-  description = "Deploy the out-of-the-box baseline workbooks. On by default: calling the module gets you the curated SOC set for free (the same shape as the policy module's baseline); disable individual ones or tune them through baseline_overrides."
+  description = "Deploy the four baseline workbooks: incident-overview, identity-signin-analysis, ingestion-health and detection-activity. On by default. Drop or change single ones with baseline_overrides."
   type        = bool
   default     = true
   nullable    = false
@@ -7,13 +7,10 @@ variable "baseline_enabled" {
 
 variable "baseline_overrides" {
   description = <<DESC
-Per-workbook tuning of the baseline, keyed by baseline name. Set enabled = false to drop one,
-or override its display_name, category, or tags; everything else keeps the curated defaults.
-The baseline: incident-overview (volume, severity and ownership mix, triage and closure
-performance, aging incidents), identity-signin-analysis (failed sign-in pressure by reason,
-targeted accounts, attacking IPs, legacy auth, Entra risk events), ingestion-health (billable
-volume, ingestion anomalies, stale tables, quiet agents), and detection-activity (rule noise,
-MITRE tactic coverage, alert-to-incident conversion, tuning candidates).
+Settings for single shipped workbooks, by key (the README lists the keys). Set enabled = false to
+leave one out, or change its display_name, category or tags. A suite workbook named here is deployed
+even when suite_enabled is false, so { "shift-handover" = {} } adds just that one. Links between the
+workbooks find the other one by its display name.
 DESC
 
   type = map(object({
@@ -25,18 +22,19 @@ DESC
   default = {}
 
   validation {
-    condition     = alltrue([for name in keys(var.baseline_overrides) : contains(["incident-overview", "identity-signin-analysis", "ingestion-health", "detection-activity"], name)])
-    error_message = "baseline_overrides keys must be baseline names: incident-overview, identity-signin-analysis, ingestion-health, detection-activity."
+    condition     = alltrue([for name in keys(var.baseline_overrides) : contains(keys(local.catalog_display_names), name)])
+    error_message = "baseline_overrides keys must be keys of shipped workbooks: ${join(", ", keys(local.catalog_display_names))}."
   }
 }
 
 variable "create_example_incidents" {
   description = <<DESC
 Seed a small set of clearly labelled example incidents (via the Sentinel incidents API, the same
-surface as the portal's manual incident creation) so the baseline workbooks render in full flow
-instead of empty panels. Every title is prefixed "[Example]", the mix covers severities, statuses,
-and a noise closure, and destroying the module removes them. Requires the workspace to be
-onboarded to Sentinel. For demo and development workspaces; leave off in production.
+surface as the portal's manual incident creation), so the workspace has incidents to look at. Every
+title is prefixed "[Example]", the mix covers severities, statuses and closures, and destroying the
+module removes them. Requires the workspace to be onboarded to Sentinel. For demo and development
+workspaces; leave off in production. To see the shipped workbooks with data without adding anything
+to the workspace, use sample_data_enabled.
 DESC
 
   type     = bool
@@ -59,6 +57,20 @@ variable "resource_group_id" {
     condition     = can(regex("(?i)^/subscriptions/[^/]+/resourceGroups/[^/]+$", var.resource_group_id))
     error_message = "resource_group_id must be a resource group id (/subscriptions/<sub>/resourceGroups/<name>)."
   }
+}
+
+variable "sample_data_enabled" {
+  description = "Open the shipped workbooks on their built-in sample data instead of the workspace's own. Anyone can switch between the two on the page, with the Data setting."
+  type        = bool
+  default     = false
+  nullable    = false
+}
+
+variable "suite_enabled" {
+  description = "Deploy the other eleven shipped workbooks as well: shift handover, incident correlation, entity investigation, account compromise, detection coverage, ingestion cost, configuration changes, and one each for Defender for Endpoint, Office 365, Identity and Cloud Apps. Off by default. Add single ones with baseline_overrides."
+  type        = bool
+  default     = false
+  nullable    = false
 }
 
 variable "tags" {

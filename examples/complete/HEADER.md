@@ -14,10 +14,9 @@
 
 # Complete example
 
-Every feature of the module. A CSV file watchlist exercising the full attribute surface (display
-name, ISO8601 retention, description, labels), an inline CSV with deliberately messy spacing that
-the trim pipeline cleans on import, and a native-items watchlist, all wired through the sentinel
-module's onboarding_id so the onboarding ordering is explicit. Run it with `just e2e complete`,
+Every feature of the module on a newly onboarded workspace: two default workbooks changed through
+`baseline_overrides`, one suite workbook added by name, a workbook of your own from inline JSON, a
+gallery template on the Templates tab, and the six example incidents. Run it with `just e2e complete`,
 which applies the stack then always destroys it.
 
 [![Terraform Registry](https://img.shields.io/badge/registry-libre--devops-7B42BC?logo=terraform&logoColor=white)](https://registry.terraform.io/namespaces/libre-devops)

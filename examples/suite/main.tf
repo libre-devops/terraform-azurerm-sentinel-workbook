@@ -1,21 +1,15 @@
-# The workbook suite: one JSON file per workbook in workbooks/, named as it appears in the portal.
-# Set workspace_id to attach it to the Microsoft Sentinel workspace you already have. Without one,
-# the example builds an empty workspace and opens the workbooks on their sample data.
+# All fifteen shipped workbooks. Set workspace_id to add them to the Microsoft Sentinel workspace
+# you already have. Without one, the example builds an empty workspace and opens the workbooks on
+# their sample data.
 locals {
   location = lookup(var.regions, var.loc, "uksouth")
   rg_name  = "rg-${var.short}-${var.loc}-${terraform.workspace}-003"
   law_name = "log-${var.short}-${var.loc}-${terraform.workspace}-003"
 
   build_workspace = var.workspace_id == null
-  data            = coalesce(var.data, local.build_workspace ? "sample" : "live")
 
   # Sentinel lists only the workbooks saved in its workspace's own resource group.
   resource_group_id = local.build_workspace ? module.rg[0].ids[local.rg_name] : regex("(?i)^/subscriptions/[^/]+/resourceGroups/[^/]+", var.workspace_id)
-
-  workbooks = {
-    for f in fileset("${path.module}/workbooks", "*.json") :
-    trimsuffix(f, ".json") => file("${path.module}/workbooks/${f}")
-  }
 }
 
 module "tags" {
@@ -64,14 +58,7 @@ module "suite" {
   location          = local.location
   tags              = module.tags.tags
 
-  workspace_id     = local.build_workspace ? module.sentinel[0].onboarding_id : var.workspace_id
-  baseline_enabled = false
-
-  # The line under each workbook's title is its description. The Data switch starts on var.data.
-  workbooks = {
-    for name, json in local.workbooks : name => {
-      description = split("\n", jsondecode(json).items[0].content.json)[1]
-      data_json   = replace(json, "\"value\": \"live\"", "\"value\": \"${local.data}\"")
-    }
-  }
+  workspace_id        = local.build_workspace ? module.sentinel[0].onboarding_id : var.workspace_id
+  suite_enabled       = true
+  sample_data_enabled = coalesce(var.sample_data, local.build_workspace)
 }

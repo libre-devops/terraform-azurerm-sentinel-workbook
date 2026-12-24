@@ -2,8 +2,9 @@
 
 ## Azure/Azure-Sentinel
 
-`workbooks/Detection coverage.json` includes the names, severities, techniques and tables of the
-analytics rules in <https://github.com/Azure/Azure-Sentinel>.
+`files/catalog/detection-coverage.json`, and `tools/workbooks/catalogue.py` which it is built from,
+include the names, severities, techniques and tables of the analytics rules in
+<https://github.com/Azure/Azure-Sentinel>.
 
 ```text
 MIT License
@@ -31,7 +32,7 @@ SOFTWARE
 
 ## MITRE ATT&CK
 
-The workbooks use technique and tactic names and ids from <https://attack.mitre.org>.
+The shipped workbooks use technique and tactic names and ids from <https://attack.mitre.org>.
 
 ```text
 © 2026 The MITRE Corporation. This work is reproduced and distributed with the permission of
@@ -42,3 +43,9 @@ ATT&CK® for research, development, and commercial purposes. Any copy you make f
 authorized provided that you reproduce MITRE's copyright designation and this license in any such
 copy.
 ```
+
+## microsoft/Application-Insights-Workbooks
+
+`tools/workbooks/schema/workbook.json` is the workbook schema from
+<https://github.com/microsoft/Application-Insights-Workbooks>. It is used to check the files and is not
+part of any workbook. Its MIT licence is in [`tools/workbooks/schema`](./tools/workbooks/schema).

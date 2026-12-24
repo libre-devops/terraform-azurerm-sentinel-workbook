@@ -24,6 +24,134 @@ run "baseline_by_default" {
     condition     = azurerm_application_insights_workbook.this["incident-overview"].display_name == "Incident operations overview"
     error_message = "Baseline workbooks should carry their curated display names."
   }
+
+  # The key alone decides the resource name, so a release that changes the content keeps the workbook.
+  assert {
+    condition     = azurerm_application_insights_workbook.this["incident-overview"].name == uuidv5("url", "libre-devops/sentinel-workbook/catalog/incident-overview")
+    error_message = "Shipped workbooks should keep the resource name derived from their key."
+  }
+
+  assert {
+    condition = one([
+      for p in flatten([for i in jsondecode(azurerm_application_insights_workbook.this["incident-overview"].data_json).items : try(i.content.parameters, [])]) : p.value if p.name == "Data"
+    ]) == "live"
+    error_message = "Shipped workbooks should open on the workspace's own data unless asked otherwise."
+  }
+}
+
+# suite_enabled adds the other eleven, and every shipped file is a workbook with its own name.
+run "suite_opt_in" {
+  command = apply
+
+  variables {
+    suite_enabled = true
+  }
+
+  assert {
+    condition     = length(azurerm_application_insights_workbook.this) == 15
+    error_message = "The suite and the baseline together should be fifteen workbooks."
+  }
+
+  assert {
+    condition     = toset(keys(azurerm_application_insights_workbook.this)) == toset([for f in fileset("${path.module}/files/catalog", "*.json") : trimsuffix(f, ".json")])
+    error_message = "Every file in files/catalog should be deployed, and nothing else."
+  }
+
+  assert {
+    condition     = alltrue([for w in values(azurerm_application_insights_workbook.this) : startswith(jsondecode(w.data_json).items[0].content.json, "# ${w.display_name}\n")])
+    error_message = "The title on the page should be the display name."
+  }
+
+  assert {
+    condition     = alltrue([for w in values(azurerm_application_insights_workbook.this) : length(w.description) > 20])
+    error_message = "Every shipped workbook should have a description."
+  }
+
+  assert {
+    condition     = length(distinct([for w in values(azurerm_application_insights_workbook.this) : w.name])) == 15
+    error_message = "Every shipped workbook should have its own resource name."
+  }
+}
+
+# The two sets are independent.
+run "suite_without_baseline" {
+  command = apply
+
+  variables {
+    baseline_enabled = false
+    suite_enabled    = true
+  }
+
+  assert {
+    condition     = length(azurerm_application_insights_workbook.this) == 11 && !contains(keys(azurerm_application_insights_workbook.this), "incident-overview")
+    error_message = "Turning the baseline off should leave the eleven suite workbooks."
+  }
+}
+
+# Naming a suite workbook deploys just that one; enabled = false leaves it out.
+run "single_suite_workbooks" {
+  command = apply
+
+  variables {
+    baseline_overrides = {
+      "shift-handover"    = {}
+      "defender-endpoint" = { display_name = "Endpoint detections", tags = { Component = "endpoint" } }
+      "ingestion-cost"    = { enabled = false }
+    }
+  }
+
+  assert {
+    condition     = length(azurerm_application_insights_workbook.this) == 6
+    error_message = "The baseline and the two named suite workbooks should be deployed."
+  }
+
+  assert {
+    condition     = azurerm_application_insights_workbook.this["shift-handover"].display_name == "Shift handover" && azurerm_application_insights_workbook.this["defender-endpoint"].display_name == "Endpoint detections"
+    error_message = "A named suite workbook should keep its display name unless the override sets one."
+  }
+
+  assert {
+    condition     = azurerm_application_insights_workbook.this["defender-endpoint"].tags["Component"] == "endpoint"
+    error_message = "Overrides should tune suite workbooks as well."
+  }
+}
+
+run "suite_with_one_left_out" {
+  command = apply
+
+  variables {
+    suite_enabled      = true
+    baseline_overrides = { "ingestion-cost" = { enabled = false } }
+  }
+
+  assert {
+    condition     = length(azurerm_application_insights_workbook.this) == 14 && !contains(keys(azurerm_application_insights_workbook.this), "ingestion-cost")
+    error_message = "enabled = false should leave a suite workbook out."
+  }
+}
+
+# sample_data_enabled moves the Data setting of every shipped workbook, and nothing else.
+run "sample_data_opt_in" {
+  command = apply
+
+  variables {
+    suite_enabled       = true
+    sample_data_enabled = true
+  }
+
+  assert {
+    condition = alltrue([
+      for w in values(azurerm_application_insights_workbook.this) : one([
+        for p in flatten([for i in jsondecode(w.data_json).items : try(i.content.parameters, [])]) : p.value if p.name == "Data"
+      ]) == "sample"
+    ])
+    error_message = "Every shipped workbook should open on sample data."
+  }
+
+  assert {
+    condition     = alltrue([for w in values(azurerm_application_insights_workbook.this) : !strcontains(w.data_json, "\"value\":\"live\"")])
+    error_message = "The Data setting should be the only place a shipped workbook names the live value."
+  }
 }
 
 # create_example_incidents seeds the labelled demo set; off by default.
@@ -219,7 +347,7 @@ run "flags_foreign_fallback" {
   expect_failures = [check.custom_bodies_target_this_workspace]
 }
 
-# An unknown baseline override key is rejected.
+# A key that no shipped workbook has is rejected.
 run "rejects_unknown_baseline_key" {
   command = plan
 

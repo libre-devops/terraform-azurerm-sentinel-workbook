@@ -1,9 +1,7 @@
-# Every feature of the module: the free baseline tuned through overrides (one renamed, one
-# recategorized), a custom workbook from inline JSON, a gallery template landing in the Sentinel
-# Templates tab, and the example incidents seeded through the Sentinel incidents API so the
-# workbooks render in full flow instead of empty panels. Bring-your-own-storage workbooks are a
-# deployment decision (storage container plus an identity with data-plane rights) rather than an
-# example default. Applied then destroyed in one CI run.
+# Every feature of the module: default workbooks changed through overrides, one suite workbook added
+# by name, a workbook of your own from inline JSON, a gallery template on the Sentinel Templates tab,
+# and the example incidents. Bring-your-own storage is left out: it needs a storage container and an
+# identity with rights on it.
 locals {
   location = lookup(var.regions, var.loc, "uksouth")
   rg_name  = "rg-${var.short}-${var.loc}-${terraform.workspace}-002"
@@ -55,14 +53,14 @@ module "sentinel_workbook" {
 
   workspace_id = module.sentinel.onboarding_id
 
-  # The baseline deploys by itself; overrides tune it without touching the curated content.
+  # The default workbooks deploy by themselves; overrides change them. Naming a suite workbook adds it.
   baseline_overrides = {
     "identity-signin-analysis" = { display_name = "Identity attack surface" }
     "ingestion-health"         = { tags = { Component = "finops" } }
+    "shift-handover"           = {}
   }
 
-  # Seed the labelled example incidents (via the Sentinel incidents API, no logic app) so the
-  # incident and detection panels render with data; destroy removes them with the stack.
+  # Six incidents titled [Example], created through the Sentinel API. Destroy removes them.
   create_example_incidents = true
 
   # A custom workbook from inline JSON (paste the portal Advanced Editor's Gallery Template JSON

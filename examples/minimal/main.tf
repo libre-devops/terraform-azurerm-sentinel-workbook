@@ -1,6 +1,5 @@
-# Minimal call: a freshly onboarded workspace. That is the whole point: calling the module with
-# nothing but placement gets you the curated baseline workbooks for free.
-# Applied then destroyed in one CI run.
+# The smallest call: placement and the workspace. It deploys the four default workbooks on a newly
+# onboarded workspace. Applied then destroyed in one CI run.
 locals {
   location = lookup(var.regions, var.loc, "uksouth")
   rg_name  = "rg-${var.short}-${var.loc}-${terraform.workspace}-001"

@@ -1,14 +1,3 @@
-variable "data" {
-  description = "What the workbooks open on: \"live\" or \"sample\". Defaults to live for an existing workspace and sample for the one the example builds. Anyone can switch it on the page."
-  type        = string
-  default     = null
-
-  validation {
-    condition     = var.data == null || contains(["live", "sample"], coalesce(var.data, "live"))
-    error_message = "data must be \"live\" or \"sample\"."
-  }
-}
-
 variable "deployed_branch" {
   description = "Git branch the deployment came from. Auto-filled in CI from TF_VAR_deployed_branch."
   type        = string
@@ -36,6 +25,12 @@ variable "regions" {
     eus = "eastus"
     euw = "westeurope"
   }
+}
+
+variable "sample_data" {
+  description = "Whether the workbooks open on their sample data. Defaults to true for the empty workspace the example builds and false for an existing one."
+  type        = bool
+  default     = null
 }
 
 variable "short" {

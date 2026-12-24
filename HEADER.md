@@ -14,7 +14,7 @@
 
 # Terraform Azure Sentinel Workbook
 
-Microsoft Sentinel workbooks and gallery templates, with a curated out-of-the-box catalog.
+Microsoft Sentinel workbooks: fifteen ready-made ones with sample data built in, your own, and gallery templates.
 
 [![CI](https://github.com/libre-devops/terraform-azurerm-sentinel-workbook/actions/workflows/ci.yml/badge.svg)](https://github.com/libre-devops/terraform-azurerm-sentinel-workbook/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/libre-devops/terraform-azurerm-sentinel-workbook?sort=semver&label=release)](https://github.com/libre-devops/terraform-azurerm-sentinel-workbook/releases/latest)
@@ -25,43 +25,77 @@ Microsoft Sentinel workbooks and gallery templates, with a curated out-of-the-bo
 
 ## Overview
 
-Sentinel workbooks are Azure Monitor workbooks (`Microsoft.Insights/workbooks`, behind the
-misleadingly named `azurerm_application_insights_workbook` resource) with the `sentinel` category
-and the workspace as their source. The raw resource wants a lowercase GUID for a name, lowercased
-resource ids, and raw JSON bodies; this module handles all of that and ships useful content:
+Microsoft Sentinel workbooks are Azure Monitor workbooks (`Microsoft.Insights/workbooks`, deployed
+with the `azurerm_application_insights_workbook` resource) that have the `sentinel` category and the
+workspace as their source.
 
-- **A baseline you get for free.** Calling the module deploys four purpose-built SOC workbooks by
-  default, the same shape as the policy module's baseline: `incident-overview` (KPI tiles,
-  severity and ownership mix, triage and closure performance, aging incidents),
-  `identity-signin-analysis` (failure reasons, targeted accounts, attacking IPs, legacy auth,
-  Entra risk events), `ingestion-health` (billable volume, ingestion anomaly detection, stale
-  tables, quiet agents), and `detection-activity` (rule noise, MITRE tactic coverage,
-  alert-to-incident conversion, tuning candidates). Every panel honours a shared time range
-  parameter, grids carry severity icons and heatmaps, and the workspace is injected as each
-  workbook's query target. Tune or drop individual ones through `baseline_overrides`; turn the
-  set off with `baseline_enabled = false`.
-- **See them in full flow.** `create_example_incidents = true` seeds six clearly labelled
-  incidents through the Sentinel incidents API (plain ARM via azapi, no logic app): all
-  severities, open and unassigned states, and classified noise closures, so the incident and
-  detection panels render with data on a fresh workspace. Off by default; destroy removes them.
-- **Custom workbooks without the sharp edges.** Paste the portal Advanced Editor's Gallery
-  Template JSON into `data_json`: names become deterministic lowercase UUIDs derived from your
-  label (stable plans, `name` override for adoption), the source id is lowercased as the API
-  demands, the category defaults to `sentinel`, and a check flags bodies exported from a
-  different workspace (they would silently query the wrong place).
-- **Gallery templates.** `workbook_templates` land in the workbook gallery's Templates tab for
-  self-serve instantiation, defaulting into the Sentinel gallery
-  (`microsoft.securityinsightsarg/sentinel`).
-- **Bring-your-own-storage supported.** `storage_container_id` and an identity travel together
-  (validated: one without the other is always a mistake). Azure takes only a user-assigned
-  identity on a workbook, so there is no default identity: set
-  `identity = { type = "UserAssigned", identity_ids = [...] }`; `SystemAssigned` is refused.
-- **Explicit onboarding dependency.** `workspace_id` accepts the sentinel module's
-  `onboarding_id` (or a plain workspace id) and parses the workspace id back out of it.
+- **Shipped workbooks.** The module comes with [fifteen](#workbooks). Four are deployed by default,
+  `suite_enabled = true` adds the other eleven, and `baseline_overrides` renames, retags, adds or
+  drops single ones.
+- **Sample data.** Each shipped workbook holds data for an invented company. The **Data** setting on
+  the page switches to it, and `sample_data_enabled = true` opens the workbooks on it, so you can look
+  at all of them in an empty workspace.
+- **Your own workbooks.** Paste the JSON from the portal's Advanced Editor ("Gallery Template") into
+  `data_json`. The module derives the lowercase GUID that Azure requires as a name from your label
+  (set `name` to adopt an existing workbook), lowercases the source id and sets the category. A check
+  warns about a body that was exported from another workspace, because it would query that one.
+- **Gallery templates.** `workbook_templates` appear on the gallery's Templates tab, by default in the
+  Sentinel gallery (`microsoft.securityinsightsarg/sentinel`).
+- **Bring-your-own storage.** `storage_container_id` and an identity go together, and the module
+  refuses one without the other. Azure takes only a user-assigned identity on a workbook, so set
+  `identity = { type = "UserAssigned", identity_ids = [...] }`. There is no default identity.
+- **Example incidents.** `create_example_incidents = true` creates six incidents titled `[Example]`
+  through the Sentinel API. Off by default; destroy removes them.
+- **Onboarding.** `workspace_id` takes a workspace id or the sentinel module's `onboarding_id`, which
+  makes the workbooks wait until the workspace is onboarded.
 
-Requires Terraform >= 1.17, azurerm >= 5.0, and azapi >= 2.0 (the incident seeding). Pairs with
+Requires Terraform >= 1.17, azurerm >= 5.0 and azapi >= 2.0 (for the example incidents). Pairs with
 [`libre-devops/sentinel/azurerm`](https://registry.terraform.io/modules/libre-devops/sentinel/azurerm/latest),
-which owns the workspace onboarding.
+which onboards the workspace.
+
+## Workbooks
+
+| Key | Workbook | Contents |
+| --- | --- | --- |
+| **Deployed by default** | | |
+| `incident-overview` | Incident operations overview | Incident volume, response times, workload and cost, compared with the previous period |
+| `detection-activity` | Detection and automation activity | Analytics rule results, exclusion candidates, overlapping rules and automation runs |
+| `ingestion-health` | Ingestion and connector health | Data sources, connectors, ingestion delay and the rules that depend on them |
+| `identity-signin-analysis` | Identity and sign-in analysis | Authentication methods, Conditional Access impact, legacy authentication, workload identities and risk |
+| **With `suite_enabled`** | | |
+| `shift-handover` | Shift handover | Incident queue, service health and rule changes since the previous shift |
+| `incident-correlation` | Incident correlation | Incidents linked by shared accounts, devices, IP addresses, files and URLs |
+| `entity-investigation` | Entity investigation | Activity, incidents and relationships for one account, device, IP address, file, URL or domain |
+| `account-compromise` | Account compromise | Accounts with indicators of compromise, by attack stage, with remediation steps |
+| `detection-coverage` | Detection coverage | Analytics rules by ATT&CK technique, content hub detections for connected data, missing data sources |
+| `configuration-changes` | Configuration changes | Changes to rules, automation, log sources, watchlists, the workspace and access, before and after |
+| `ingestion-cost` | Ingestion cost | Volume and cost per table, tables without rules, volume reduction and commitment tiers |
+| `defender-endpoint` | Microsoft Defender for Endpoint | Devices by priority, suspicious commands, regular connections, attack surface reduction, sensor health |
+| `defender-office-365` | Microsoft Defender for Office 365 | Campaigns still in mailboxes, clicks, removal after delivery, allow entries, impersonation, DMARC |
+| `defender-identity` | Microsoft Defender for Identity | Sensitive changes in Active Directory, paths to domain controllers, legacy protocols, reconnaissance |
+| `defender-cloud-apps` | Microsoft Defender for Cloud Apps | Unusual activity, external sharing, OAuth applications, downloads, administrator activity, Copilot |
+
+- Sentinel lists only the workbooks saved in the resource group of its workspace, so pass that group
+  as `resource_group_id`.
+- **Help** on each page shows the definitions and, for each table it reads, the last record and the
+  connector that fills it. A table that is missing counts as empty.
+- The four Defender workbooks need the Microsoft Defender XDR connector to send the Defender tables to
+  the workspace. Defender Vulnerability Management tables stay in the Defender portal. Workbooks for
+  that portal are in
+  [terraform-msgraph-xdr-workbooks](https://github.com/libre-devops/terraform-msgraph-xdr-workbooks).
+- Buttons that open another workbook find it by its display name and are hidden when it is not there.
+- Ingestion cost starts on the list price per GB for East US in US dollars. Set your own price and
+  currency at the top of the page.
+
+### Permissions
+
+| To | Role, on the resource group of the workspace |
+| --- | --- |
+| Deploy the workbooks | Workbook Contributor, or Microsoft Sentinel Contributor, which includes it |
+| Open them | Microsoft Sentinel Reader |
+| Add a comment from Shift handover | Microsoft Sentinel Responder |
+
+Queries run as the person who opens the workbook.
 
 ## Usage
 
@@ -83,10 +117,9 @@ module "sentinel_workbook" {
 
   workspace_id = module.sentinel.onboarding_id
 
-  # The baseline deploys by itself; tune it rather than define it.
-  baseline_overrides = {
-    "identity-signin-analysis" = { display_name = "Identity attack surface" }
-  }
+  # All fifteen shipped workbooks, except one.
+  suite_enabled      = true
+  baseline_overrides = { "defender-identity" = { enabled = false } }
 
   workbooks = {
     "our-soc-dashboard" = {
@@ -95,6 +128,17 @@ module "sentinel_workbook" {
   }
 }
 ```
+
+## Upgrading from 5.1.x to 5.2.0
+
+The four default workbooks have new content. Their keys, display names and resource names stay the
+same, so the plan updates them in place and links to them keep working.
+
+- To keep an old one, copy its file from
+  [`files/catalog` in 5.1.0](https://github.com/libre-devops/terraform-azurerm-sentinel-workbook/tree/5.1.0/files/catalog),
+  pass it in `workbooks` under a label of your own, and set `enabled = false` for its key in
+  `baseline_overrides`.
+- The other eleven are off until you set `suite_enabled = true` or name them in `baseline_overrides`.
 
 ## Upgrading from 5.0.x to 5.1.0
 
@@ -109,13 +153,11 @@ no change to it.
 
 ## Examples
 
-- [`examples/minimal`](./examples/minimal) - nothing but placement: the baseline arrives free on
-  a freshly onboarded workspace.
-- [`examples/complete`](./examples/complete) - the baseline tuned through overrides, a custom
-  workbook from inline JSON, a gallery template in the Sentinel Templates tab, and the example
-  incidents seeded so everything renders in full flow.
-- [`examples/suite`](./examples/suite) - fifteen workbooks for operations, identity, detection
-  coverage, cost and the Defender products, with sample data built in.
+- [`examples/minimal`](./examples/minimal) - only placement: the four default workbooks on a newly
+  onboarded workspace.
+- [`examples/complete`](./examples/complete) - default workbooks changed through overrides, one suite
+  workbook added by name, a workbook of your own, a gallery template and the example incidents.
+- [`examples/suite`](./examples/suite) - all fifteen, in your workspace or in a new one on sample data.
 
 ## Developing
 
@@ -132,6 +174,18 @@ applies an example then always destroys it, defaulting to `minimal`, so nothing 
 Releasing is also `just`:
 `just increment-release [patch|minor|major]` bumps, tags, and publishes a GitHub release, and the
 Terraform Registry picks up the tag.
+
+The shipped workbooks are written in Python in [`tools/workbooks`](./tools/workbooks), which needs
+[uv](https://docs.astral.sh/uv/). Change them there, not in `files/catalog`: `just workbooks` writes
+the files, `just workbooks-check` validates them (CI does too), and `just workbooks-run` runs every
+query on Microsoft's public demo workspace.
+
+## Third-party content
+
+Detection coverage lists analytics rules from
+[Azure/Azure-Sentinel](https://github.com/Azure/Azure-Sentinel), and several workbooks use names from
+[MITRE ATT&CK](https://attack.mitre.org). The licences are in
+[THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md).
 
 ## Security scan exceptions
 

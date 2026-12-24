@@ -14,8 +14,9 @@
 
 # Minimal example
 
-The smallest valid call: one watchlist with a couple of native rows on a freshly onboarded
-workspace, wired through the sentinel module's onboarding_id. The environment comes from the
-Terraform workspace (`terraform.workspace`), not a variable. Run it with `just e2e minimal`, which applies the stack then always destroys it.
+The smallest call: where to put the workbooks and which workspace they belong to. That deploys the
+four default workbooks on a newly onboarded workspace. The environment comes from the Terraform
+workspace (`terraform.workspace`), not a variable. Run it with `just e2e minimal`, which applies the
+stack then always destroys it.
 
 [![Terraform Registry](https://img.shields.io/badge/registry-libre--devops-7B42BC?logo=terraform&logoColor=white)](https://registry.terraform.io/namespaces/libre-devops)

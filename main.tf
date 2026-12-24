@@ -8,34 +8,57 @@ locals {
   workspace_id_raw = can(regex("(?i)/providers/Microsoft.SecurityInsights/onboardingStates/", var.workspace_id)) ? regex("(?i)^(.*)/providers/Microsoft\\.SecurityInsights/onboardingStates/[^/]*$", var.workspace_id)[0] : var.workspace_id
   workspace_id     = lower(local.workspace_id_raw)
 
+  # The shipped workbooks: files/catalog/<key>.json, written by tools/workbooks. The baseline is
+  # deployed by default, the suite is opt-in.
   baseline_display_names = {
-    incident-overview        = "Incident operations overview"
-    identity-signin-analysis = "Identity and sign-in analysis"
-    ingestion-health         = "Ingestion and connector health"
     detection-activity       = "Detection and automation activity"
+    identity-signin-analysis = "Identity and sign-in analysis"
+    incident-overview        = "Incident operations overview"
+    ingestion-health         = "Ingestion and connector health"
   }
 
-  # The baseline set: every curated workbook unless the whole baseline is off or an override
-  # disables one. Overrides tune display name, category, and tags; content stays curated.
-  baseline_set = {
-    for name in keys(local.baseline_display_names) : name => lookup(var.baseline_overrides, name, {
+  suite_display_names = {
+    account-compromise    = "Account compromise"
+    configuration-changes = "Configuration changes"
+    defender-cloud-apps   = "Microsoft Defender for Cloud Apps"
+    defender-endpoint     = "Microsoft Defender for Endpoint"
+    defender-identity     = "Microsoft Defender for Identity"
+    defender-office-365   = "Microsoft Defender for Office 365"
+    detection-coverage    = "Detection coverage"
+    entity-investigation  = "Entity investigation"
+    incident-correlation  = "Incident correlation"
+    ingestion-cost        = "Ingestion cost"
+    shift-handover        = "Shift handover"
+  }
+
+  catalog_display_names = merge(local.baseline_display_names, local.suite_display_names)
+
+  # What gets deployed: the baseline with baseline_enabled, the suite with suite_enabled or, one by
+  # one, when baseline_overrides names a workbook. enabled = false drops any of them.
+  catalog_set = {
+    for name in keys(local.catalog_display_names) : name => lookup(var.baseline_overrides, name, {
       enabled      = true
       display_name = null
       category     = null
       tags         = null
-    }) if var.baseline_enabled && try(lookup(var.baseline_overrides, name, null).enabled, true)
+    })
+    if try(var.baseline_overrides[name].enabled, true) && (
+      contains(keys(local.baseline_display_names), name)
+      ? var.baseline_enabled
+      : var.suite_enabled || contains(keys(var.baseline_overrides), name)
+    )
   }
 
-  # Baseline bodies rendered from the shipped JSON, with the workspace injected as the fallback
-  # resource id so their queries run against the right workspace when opened.
-  baseline_bodies = {
-    for name, c in local.baseline_set : name => jsonencode(merge(
-      jsondecode(file("${path.module}/files/catalog/${name}.json")),
-      { fallbackResourceIds = [local.workspace_id] }
+  # Each file has one Data setting, on live. sample_data_enabled starts it on sample.
+  catalog_bodies = {
+    for name in keys(local.catalog_set) : name => jsondecode(replace(
+      file("${path.module}/files/catalog/${name}.json"),
+      "\"value\": \"live\"",
+      "\"value\": \"${var.sample_data_enabled ? "sample" : "live"}\""
     ))
   }
 
-  # Custom workbook bodies get the same fallback injection unless the caller already set one.
+  # Custom workbook bodies get the same fallback resource id unless the caller already set one.
   custom_bodies = {
     for label, w in var.workbooks : label => jsonencode(merge(
       { fallbackResourceIds = [local.workspace_id] },
@@ -47,11 +70,13 @@ locals {
   # deterministically from the label so plans stay stable, overridable for adoption.
   all_workbooks = merge(
     {
-      for name, c in local.baseline_set : name => {
-        name                 = uuidv5("url", "libre-devops/sentinel-workbook/catalog/${name}")
-        display_name         = coalesce(c.display_name, local.baseline_display_names[name])
-        data_json            = local.baseline_bodies[name]
-        description          = null
+      for name, c in local.catalog_set : name => {
+        name         = uuidv5("url", "libre-devops/sentinel-workbook/catalog/${name}")
+        display_name = coalesce(c.display_name, local.catalog_display_names[name])
+        # The workspace goes in as the fallback resource id, so the queries run there when opened.
+        data_json = jsonencode(merge(local.catalog_bodies[name], { fallbackResourceIds = [local.workspace_id] }))
+        # The line under the title.
+        description          = split("\n", local.catalog_bodies[name].items[0].content.json)[1]
         category             = coalesce(c.category, "sentinel")
         storage_container_id = null
         tags                 = c.tags
@@ -101,9 +126,8 @@ resource "azurerm_application_insights_workbook" "this" {
 }
 
 # Example incidents: the Sentinel incidents API is plain ARM, so azapi creates them directly (no
-# logic app, no raw HTTP), and destroy removes them. The mix exercises the incident-overview and
-# detection-activity panels: severities, open and aging states, an unassigned incident, and a
-# noise closure that feeds the tuning-candidates grid.
+# logic app, no raw HTTP), and destroy removes them. The mix covers the severities, open and closed
+# states, an unassigned incident, and benign and false positive closures.
 locals {
   # Every entry carries the full shape (nulls where unused) and the gate rides through a filtered
   # for instead of a ternary: conditional branches must unify types.
