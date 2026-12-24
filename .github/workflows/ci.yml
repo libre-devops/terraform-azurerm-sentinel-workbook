@@ -87,13 +87,31 @@ jobs:
           severity: HIGH,CRITICAL
           exit-code: "1"
 
+  workbooks:
+    name: Workbooks (valid, and match tools/workbooks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Lint the builder
+        run: |
+          uvx ruff@0.17.8 check tools/workbooks
+          uvx ruff@0.17.8 format --check tools/workbooks
+
+      - name: Check files/catalog
+        run: uv run --locked tools/workbooks/workbooks.py check
+
   # Live apply-then-destroy of an example via the terraform-azure action. Runs only on a manual
   # dispatch, since it needs the org OIDC variables, the firewalled state account, and the org
   # secrets that the tenant bootstrap publishes. Trigger with: gh workflow run ci.yml
   self-test:
     name: Self-test (plan, apply, destroy)
     if: ${{ github.event_name == 'workflow_dispatch' }}
-    needs: validate
+    needs: [validate, workbooks]
     runs-on: ubuntu-latest
     env:
       # GitHub-hosted runners egress from US regions. SecurityInsights reads-after-writes against a
@@ -112,7 +130,7 @@ jobs:
         uses: libre-devops/terraform-azure@3b6488e447065ba997b656b68a13b7a5264e29dc # v1.0.6
         with:
           terraform-code-location: examples
-          terraform-stack-to-run-json: '["minimal","complete"]'
+          terraform-stack-to-run-json: '["minimal","complete","suite"]'
           run-terraform-plan: true
           run-terraform-apply: true
           arm-client-id: ${{ vars.AZURE_CLIENT_ID }}
@@ -130,7 +148,7 @@ jobs:
         uses: libre-devops/terraform-azure@3b6488e447065ba997b656b68a13b7a5264e29dc # v1.0.6
         with:
           terraform-code-location: examples
-          terraform-stack-to-run-json: '["minimal","complete"]'
+          terraform-stack-to-run-json: '["minimal","complete","suite"]'
           run-terraform-plan: false
           run-terraform-plan-destroy: true
           run-terraform-destroy: true

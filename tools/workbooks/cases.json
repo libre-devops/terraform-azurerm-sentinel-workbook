@@ -1,0 +1,134 @@
+{
+  "account-compromise": {
+    "sample": [
+      {
+        "User": "maya.chen@example.com"
+      }
+    ]
+  },
+  "configuration-changes": {
+    "sample": [
+      {
+        "Change": "8556358508036137049",
+        "ChangeName": "Rare process on a server",
+        "HasQuery": "yes",
+        "Rule": "Rare process on a server",
+        "Account": "tom.reyes@example.com"
+      },
+      {
+        "Change": "-6088416010982884120",
+        "ChangeName": "Impossible travel",
+        "HasQuery": "",
+        "Rule": "Impossible travel",
+        "Account": "amelia.stone@example.com"
+      }
+    ]
+  },
+  "defender-cloud-apps": {
+    "sample": [
+      {
+        "Account": "maya.chen@example.com",
+        "Admin": "tom.reyes@example.com",
+        "App": "app-mailbackup",
+        "AppName": "Mail Backup Pro",
+        "AppAccount": "maya.chen@example.com",
+        "FileAccount": "maya.chen@example.com",
+        "Shared": "salary bands 2027.xlsx",
+        "SharedName": "Salary bands 2027.xlsx"
+      }
+    ]
+  },
+  "defender-endpoint": {
+    "sample": [
+      {
+        "Device": "e67f14a27c0bc1c428eb14fd887ed5ffebe5ebf0",
+        "DeviceName": "fin-sql-02",
+        "Command": "Encoded PowerShell",
+        "Site": "cdn.example.net",
+        "SiteDevice": "e67f14a27c0bc1c428eb14fd887ed5ffebe5ebf0",
+        "SiteDeviceName": "fin-sql-02",
+        "AsrRule": "AsrPsexecWmiChildProcess"
+      }
+    ]
+  },
+  "defender-identity": {
+    "sample": [
+      {
+        "Start": "maya.chen",
+        "Actor": "maya.chen",
+        "Asker": "maya.chen",
+        "AskerDevice": "fin-sql-02",
+        "FailedDevice": "fin-sql-02",
+        "ServiceAccount": "svc-sql"
+      }
+    ]
+  },
+  "defender-office-365": {
+    "sample": [
+      {
+        "CampaignName": "Verify your mailbox before it is closed",
+        "CampaignSender": "service.desk@examp1e.com"
+      }
+    ],
+    "live": {
+      "Campaign": "x"
+    }
+  },
+  "detection-coverage": {
+    "sample": [
+      {
+        "Tactic": "InitialAccess",
+        "Solution": "Microsoft Entra ID"
+      }
+    ]
+  },
+  "entity-investigation": {
+    "sample": [
+      {
+        "Entity": "maya.chen@example.com",
+        "Picked": "203.0.113.77",
+        "Other": "fin-sql-02"
+      }
+    ]
+  },
+  "identity-signin-analysis": {
+    "sample": [
+      {
+        "Policy": "Require managed device for Microsoft 365",
+        "Workload": "Reporting connector",
+        "App": "Expenses",
+        "Code": "50105"
+      }
+    ]
+  },
+  "ingestion-cost": {
+    "sample": [
+      {
+        "Reduce": "SecurityEvent",
+        "Field": "EventID",
+        "Value": "5156",
+        "Kind": "long",
+        "Drop": "EventData",
+        "TierNow": "100",
+        "Users": "4000"
+      }
+    ],
+    "live": {
+      "Reduce": "AppRequests",
+      "Field": "Name",
+      "Value": "x",
+      "Kind": "string",
+      "Drop": "Properties"
+    }
+  },
+  "ingestion-health": {
+    "sample": [
+      {
+        "Table": "CommonSecurityLog"
+      }
+    ],
+    "live": {
+      "Table": "AppRequests"
+    }
+  }
+}

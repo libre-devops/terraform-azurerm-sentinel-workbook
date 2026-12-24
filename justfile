@@ -87,6 +87,18 @@ test:
     terraform init -backend=false -input=false | Out-Null
     terraform test
 
+# Write the shipped workbooks (files/catalog) from tools/workbooks. Example: just workbooks shift-handover
+workbooks *keys:
+    uv run tools/workbooks/workbooks.py build {{ keys }}
+
+# Check that files/catalog is valid and matches tools/workbooks (CI runs this).
+workbooks-check:
+    uv run tools/workbooks/workbooks.py check
+
+# Run the workbooks' queries on Microsoft's public demo workspace. Example: just workbooks-run shift-handover --show
+workbooks-run *args:
+    uv run tools/workbooks/workbooks.py run {{ args }}
+
 # Sort variables/outputs, format, and regenerate the README from HEADER.md.
 docs:
     ./Sort-LdoTerraform.ps1 -IncludeExamples
