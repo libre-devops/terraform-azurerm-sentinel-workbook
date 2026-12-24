@@ -1,0 +1,1506 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 1,
+      "content": {
+        "json": "# Account compromise\nAccounts with indicators of compromise, by attack stage, with remediation steps."
+      },
+      "name": "title"
+    },
+    {
+      "type": 9,
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "crossComponentResources": [
+          "{Workspace}"
+        ],
+        "parameters": [
+          {
+            "id": "43e538ab-aa07-53c0-bdb2-5194c26a9ce6",
+            "version": "KqlParameterItem/1.0",
+            "name": "Home",
+            "type": 5,
+            "isRequired": true,
+            "isHiddenWhenLocked": true,
+            "query": "resources\n| where type =~ 'microsoft.operationalinsights/workspaces'\n| project id\n| take 1",
+            "crossComponentResources": [
+              "value::selected"
+            ],
+            "value": "value::1",
+            "typeSettings": {
+              "resourceTypeFilter": {
+                "microsoft.operationalinsights/workspaces": true
+              },
+              "additionalResourceOptions": [
+                "value::1"
+              ],
+              "showDefault": false
+            },
+            "queryType": 1,
+            "resourceType": "microsoft.resourcegraph/resources"
+          },
+          {
+            "id": "e28b2e57-57f3-5080-b169-493c9f925597",
+            "version": "KqlParameterItem/1.0",
+            "name": "Workspace",
+            "type": 5,
+            "label": "Workspaces",
+            "description": "Microsoft Sentinel workspaces you can read.",
+            "isRequired": true,
+            "isGlobal": true,
+            "multiSelect": true,
+            "quote": "'",
+            "delimiter": ",",
+            "query": "resources\n| where type =~ 'microsoft.operationsmanagement/solutions' and name startswith 'SecurityInsights('\n| project id = tolower(tostring(properties.workspaceResourceId))\n| union (resources | where id =~ '{Home}' | project id = tolower(id))\n| distinct id\n| project value = id, label = tostring(split(id, '/')[8]), selected = id =~ '{Home}'\n| order by label asc",
+            "crossComponentResources": [
+              "value::all"
+            ],
+            "typeSettings": {
+              "resourceTypeFilter": {
+                "microsoft.operationalinsights/workspaces": true
+              },
+              "additionalResourceOptions": [
+                "value::all"
+              ],
+              "showDefault": false
+            },
+            "queryType": 1,
+            "resourceType": "microsoft.resourcegraph/resources"
+          },
+          {
+            "id": "e38a7632-ce58-55b9-a418-4a361d054a3f",
+            "version": "KqlParameterItem/1.0",
+            "name": "TimeRange",
+            "type": 4,
+            "label": "Time range",
+            "isRequired": true,
+            "isGlobal": true,
+            "typeSettings": {
+              "selectableValues": [
+                {
+                  "durationMs": 259200000
+                },
+                {
+                  "durationMs": 604800000
+                },
+                {
+                  "durationMs": 1209600000
+                },
+                {
+                  "durationMs": 2592000000
+                }
+              ],
+              "allowCustom": true
+            },
+            "value": {
+              "durationMs": 1209600000
+            }
+          },
+          {
+            "id": "2cca1df1-7c57-56e2-bd3c-dba1fdafbe3d",
+            "version": "KqlParameterItem/1.0",
+            "name": "Signs",
+            "type": 10,
+            "label": "Minimum indicators",
+            "description": "Indicators required on a sign-in from a new IP address. 1 returns more false positives.",
+            "isRequired": true,
+            "typeSettings": {
+              "additionalResourceOptions": [],
+              "showDefault": false
+            },
+            "jsonData": "[{\"value\": \"1\", \"label\": \"1\"}, {\"value\": \"2\", \"label\": \"2\"}, {\"value\": \"3\", \"label\": \"3\"}]",
+            "value": "2"
+          },
+          {
+            "id": "74e65138-7a47-574d-ae02-4ad77986dd20",
+            "version": "KqlParameterItem/1.0",
+            "name": "TimeZone",
+            "type": 2,
+            "label": "Time zone",
+            "description": "Used for formatted times and hour-of-day calculations.",
+            "isRequired": true,
+            "typeSettings": {
+              "additionalResourceOptions": [],
+              "showDefault": false
+            },
+            "jsonData": "[{\"value\": \"UTC\", \"label\": \"UTC\"}, {\"value\": \"Europe/London\", \"label\": \"London\"}, {\"value\": \"Europe/Dublin\", \"label\": \"Dublin\"}, {\"value\": \"Europe/Paris\", \"label\": \"Paris, Berlin, Madrid\"}, {\"value\": \"Europe/Helsinki\", \"label\": \"Helsinki, Kyiv\"}, {\"value\": \"Asia/Dubai\", \"label\": \"Dubai\"}, {\"value\": \"Asia/Kolkata\", \"label\": \"India\"}, {\"value\": \"Asia/Singapore\", \"label\": \"Singapore\"}, {\"value\": \"Asia/Tokyo\", \"label\": \"Tokyo\"}, {\"value\": \"Australia/Sydney\", \"label\": \"Sydney\"}, {\"value\": \"America/New_York\", \"label\": \"New York\"}, {\"value\": \"America/Chicago\", \"label\": \"Chicago\"}, {\"value\": \"America/Denver\", \"label\": \"Denver\"}, {\"value\": \"America/Los_Angeles\", \"label\": \"Los Angeles\"}, {\"value\": \"America/Sao_Paulo\", \"label\": \"São Paulo\"}]",
+            "value": "UTC"
+          },
+          {
+            "id": "fd0be8ba-323e-55ec-9571-6039f54e2156",
+            "version": "KqlParameterItem/1.0",
+            "name": "Data",
+            "type": 10,
+            "label": "Data",
+            "description": "Live queries the workspace. Sample shows built-in data for an invented company.",
+            "isRequired": true,
+            "isGlobal": true,
+            "typeSettings": {
+              "additionalResourceOptions": [],
+              "showDefault": false
+            },
+            "jsonData": "[{\"value\": \"live\", \"label\": \"Live\"}, {\"value\": \"sample\", \"label\": \"Sample\"}]",
+            "value": "live"
+          },
+          {
+            "id": "0d7806cf-b833-53f8-a4c8-5bdcda9b883e",
+            "version": "KqlParameterItem/1.0",
+            "name": "Help",
+            "type": 10,
+            "label": "Help",
+            "isRequired": true,
+            "typeSettings": {
+              "additionalResourceOptions": [],
+              "showDefault": false
+            },
+            "jsonData": "[{\"value\": \"off\", \"label\": \"Off\"}, {\"value\": \"on\", \"label\": \"On\"}]",
+            "value": "off"
+          },
+          {
+            "id": "466f19a8-69b1-5ad7-87a1-c2147dd6ec59",
+            "version": "KqlParameterItem/1.0",
+            "name": "Source",
+            "type": 1,
+            "isRequired": true,
+            "isHiddenWhenLocked": true,
+            "criteriaData": [
+              {
+                "criteriaContext": {
+                  "leftOperand": "Data",
+                  "operator": "==",
+                  "rightValType": "static",
+                  "rightVal": "sample",
+                  "resultValType": "static",
+                  "resultVal": "let IsSample = true;\nlet T0 = bin(now(), 15m);\nlet Took = (d:timespan) { case(isnull(d), \"\", d < 1m, \"< 1 min\", d < 1h, strcat(toint(d / 1m), \" min\"), d < 1d, strcat(toint(d / 1h), \" h\", iff(d % 1h < 1m, \"\", strcat(\" \", toint((d % 1h) / 1m), \" min\"))), strcat(toint(d / 1d), \" d\", iff(d % 1d < 1h, \"\", strcat(\" \", toint((d % 1d) / 1h), \" h\")))) };\nlet Pad = (n:long) { substring(strcat(\"00\", n), strlen(strcat(\"00\", n)) - 3) };\nlet Thousands = (n:long) { case(n < 1000, tostring(n), n < 1000000, strcat(n / 1000, \",\", Pad(n % 1000)), strcat(n / 1000000, \",\", Pad(n / 1000 % 1000), \",\", Pad(n % 1000))) };\nlet Clock = (t:datetime) { format_datetime(datetime_utc_to_local(t, Zone), \"HH:mm\") };\nlet Day = (t:datetime) { strcat(dynamic([\"Sun\",\"Mon\",\"Tue\",\"Wed\",\"Thu\",\"Fri\",\"Sat\"])[toint(dayofweek(datetime_utc_to_local(t, Zone)) / 1d)], \" \", dayofmonth(datetime_utc_to_local(t, Zone)), \" \", dynamic([\"Jan\",\"Feb\",\"Mar\",\"Apr\",\"May\",\"Jun\",\"Jul\",\"Aug\",\"Sep\",\"Oct\",\"Nov\",\"Dec\"])[monthofyear(datetime_utc_to_local(t, Zone)) - 1]) };\nlet Some = (n:long, one:string, many:string) { strcat(n, \" \", iff(n == 1, one, many)) };\nlet Both = (a:string, b:string) { case(isempty(a), b, isempty(b), a, strcat(a, \". \", b)) };\nlet OwnerOf = (o:dynamic) { coalesce(tostring(o.assignedTo), tostring(o.userPrincipalName), tostring(o.email)) };\nlet SampleFirst = dynamic([\"aisha\",\"ben\",\"carla\",\"dario\",\"emma\",\"felix\",\"grace\",\"hugo\",\"iris\",\"jack\",\"kira\",\"leon\",\"mina\",\"nils\",\"olga\",\"pavel\",\"rosa\",\"sami\",\"tara\",\"yuri\"]);\nlet SampleLast = dynamic([\"adams\",\"baker\",\"castro\",\"dubois\",\"evans\",\"fischer\",\"gupta\",\"hansen\",\"ito\",\"jensen\",\"kovacs\",\"larsen\",\"moreau\",\"nunez\",\"okafor\",\"patel\",\"quinn\",\"rivera\",\"singh\",\"turner\"]);\nlet SampleAnalysts = dynamic([\"amelia.stone\",\"jonas.berg\",\"noor.malik\",\"diego.luna\"]);\nlet SamplePerson = (N:long) { strcat(SampleFirst[toint(N % 20)], \".\", SampleLast[toint((N * 7 + N / 20) % 20)]) };\nlet SamplePeople = materialize(\n    range N from 0 to 119 step 1\n    | project N, Alias = SamplePerson(N), Department = tostring(dynamic([\"Finance\",\"Sales\",\"Engineering\",\"Operations\",\"Legal\",\"Marketing\",\"Support\"])[toint(N % 7)]), Job = tostring(dynamic([\"Analyst\",\"Manager\",\"Specialist\",\"Lead\",\"Coordinator\"])[toint(N % 5)]), Laptop = strcat(\"LT-\", 1000 + N), Home = strcat(\"198.18.\", N, \".\", 10 + N % 40), Country = case(N % 11 == 0, \"DE\", N % 13 == 0, \"FR\", \"GB\")\n    | union (datatable(N:long, Alias:string, Department:string, Job:string, Laptop:string, Home:string, Country:string)[\n        200, \"maya.chen\", \"Finance\", \"Payroll analyst\", \"FIN-LT-014\", \"198.18.200.12\", \"GB\",\n        201, \"priya.nair\", \"HR\", \"HR adviser\", \"HR-LT-203\", \"198.18.201.12\", \"GB\",\n        202, \"tom.reyes\", \"IT\", \"Platform engineer\", \"IT-LT-007\", \"198.18.202.12\", \"GB\",\n        203, \"omar.haddad\", \"Engineering\", \"Data engineer\", \"ENG-LT-118\", \"198.18.203.12\", \"GB\",\n        204, \"liam.walsh\", \"Sales\", \"Account director\", \"SAL-LT-031\", \"198.18.204.12\", \"GB\",\n        205, \"hana.sato\", \"Legal\", \"Counsel\", \"LEG-LT-009\", \"198.18.205.12\", \"GB\"])\n    | extend Upn = strcat(Alias, \"@example.com\"));\nlet SigninLogs = materialize(\n    union\n    (SamplePeople\n        | mv-expand Day = range(0, 30) to typeof(int)\n        | mv-expand Slot = dynamic([8, 13]) to typeof(int)\n        | extend Seed = hash(strcat(Alias, Day, Slot), 1000)\n        | extend TimeGenerated = startofday(T0) - Day * 1d + Slot * 1h + (Seed % 90) * 1m\n        | where dayofweek(TimeGenerated) !in (0d, 6d)\n        | extend Travel = Alias == \"liam.walsh\" and Seed % 3 == 0\n        | project TimeGenerated, Upn, IPAddress = iff(Travel, \"192.0.2.44\", iff(Seed % 5 < 3, \"192.0.2.10\", Home)), Location = iff(Travel, \"US\", Country), AppDisplayName = tostring(dynamic([\"Microsoft Teams\",\"Office 365 Exchange Online\",\"SharePoint Online\",\"Microsoft 365 app\"])[toint(Seed % 4)]), ResultType = case(Seed % 40 == 7, \"50126\", Seed % 97 == 3, \"50074\", \"0\"), Client = \"Browser\", Risk = \"none\", Os = iff(Seed % 9 == 0, \"iOS\", \"Windows 11\"), Device = Laptop, Managed = true, Agent = \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edg/143.0\"),\n    (SamplePeople\n        | where N % 3 == 0 or Alias in (\"maya.chen\", \"tom.reyes\", \"hana.sato\")\n        | mv-expand Try = dynamic([0, 1]) to typeof(int)\n        | extend TimeGenerated = T0 - 201.3h + (hash(strcat(Alias, Try), 40)) * 1m\n        | project TimeGenerated, Upn, IPAddress = \"203.0.113.77\", Location = \"NL\", AppDisplayName = \"Office 365 Exchange Online\", ResultType = \"50126\", Client = \"Other clients\", Risk = \"none\", Os = \"Linux\", Device = \"\", Managed = false, Agent = \"python-requests/2.32\"),\n    (SamplePeople\n        | where N % 4 == 1\n        | extend TimeGenerated = T0 - 400h + N * 1m\n        | project TimeGenerated, Upn, IPAddress = \"198.51.100.201\", Location = \"BR\", AppDisplayName = \"Azure Active Directory PowerShell\", ResultType = iff(N % 8 == 1, \"50053\", \"50126\"), Client = \"Other clients\", Risk = \"none\", Os = \"\", Device = \"\", Managed = false, Agent = \"python-requests/2.32\"),\n    (datatable(Hours:real, Alias:string, Ip:string, Location:string, App:string, ResultType:string, Risk:string)[\n        178.45, \"maya.chen\", \"203.0.113.77\", \"NL\", \"Office 365 Exchange Online\", \"500121\", \"medium\",\n        178.42, \"maya.chen\", \"203.0.113.77\", \"NL\", \"Office 365 Exchange Online\", \"500121\", \"medium\",\n        178.38, \"maya.chen\", \"203.0.113.77\", \"NL\", \"Office 365 Exchange Online\", \"500121\", \"medium\",\n        178.33, \"maya.chen\", \"203.0.113.77\", \"NL\", \"Office 365 Exchange Online\", \"500121\", \"medium\",\n        178.2, \"maya.chen\", \"203.0.113.77\", \"NL\", \"Office 365 Exchange Online\", \"0\", \"high\",\n        177.7, \"maya.chen\", \"203.0.113.77\", \"NL\", \"My Signins\", \"0\", \"medium\",\n        130.6, \"maya.chen\", \"203.0.113.77\", \"NL\", \"Office 365 Exchange Online\", \"0\", \"medium\",\n        47.1, \"maya.chen\", \"203.0.113.77\", \"NL\", \"SharePoint Online\", \"0\", \"medium\",\n        21.4, \"maya.chen\", \"203.0.113.77\", \"NL\", \"Azure VPN\", \"0\", \"medium\",\n        2.9, \"tom.reyes\", \"203.0.113.77\", \"NL\", \"Azure Portal\", \"0\", \"high\",\n        62.0, \"priya.nair\", \"198.51.100.140\", \"RO\", \"Office 365 Exchange Online\", \"53003\", \"medium\",\n        61.9, \"priya.nair\", \"198.51.100.140\", \"RO\", \"Office 365 Exchange Online\", \"53003\", \"medium\",\n        262.0, \"omar.haddad\", \"198.18.90.4\", \"ES\", \"Microsoft Teams\", \"0\", \"low\",\n        261.0, \"omar.haddad\", \"198.18.90.4\", \"ES\", \"SharePoint Online\", \"0\", \"low\"\n        ]\n        | project TimeGenerated = T0 - Hours * 1h, Upn = strcat(Alias, \"@example.com\"), IPAddress = Ip, Location, AppDisplayName = App, ResultType, Client = \"Browser\", Risk, Os = \"Windows 10\", Device = \"\", Managed = false, Agent = \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/139.0\")\n    | where TimeGenerated < T0\n    | project TimeGenerated, UserPrincipalName = Upn, UserDisplayName = Upn, UserId = Upn, IPAddress, AppDisplayName, ClientAppUsed = Client, ResultType, ResultDescription = case(ResultType == \"0\", \"\", ResultType == \"50126\", \"Invalid username or password.\", ResultType == \"500121\", \"Authentication failed during strong authentication request.\", ResultType == \"53003\", \"Access has been blocked by Conditional Access policies.\", ResultType == \"50053\", \"The account is locked.\", \"Strong authentication is required.\"), Location, LocationDetails = bag_pack(\"countryOrRegion\", Location), DeviceDetail = bag_pack(\"displayName\", Device, \"operatingSystem\", Os, \"isManaged\", Managed), RiskLevelDuringSignIn = Risk, AuthenticationRequirement = \"multiFactorAuthentication\", ConditionalAccessStatus = iff(ResultType == \"53003\", \"failure\", \"success\"), UserAgent = Agent, AutonomousSystemNumber = iff(IPAddress startswith \"203.0.113.\", \"64500\", \"64496\"));\nlet AuditLogs = materialize(\n    union\n    (SamplePeople\n        | where N < 120 and N % 2 == 0\n        | extend TimeGenerated = T0 - (hash(strcat(\"audit\", Alias), 700)) * 1h, OperationName = tostring(dynamic([\"User registered security info\",\"Reset password (self-service)\",\"Register device\",\"Add member to group\"])[toint(hash(strcat(\"op\", Alias), 4))])\n        | project TimeGenerated, OperationName, Category = \"UserManagement\", Actor = Upn, Ip = Home, Target = Upn, Extra = \"\"),\n    (datatable(Hours:real, OperationName:string, Category:string, Alias:string, Ip:string, Target:string, Extra:string)[\n        177.6, \"User registered security info\", \"UserManagement\", \"maya.chen\", \"203.0.113.77\", \"maya.chen@example.com\", \"Authenticator app\",\n        176.9, \"Consent to application\", \"ApplicationManagement\", \"maya.chen\", \"203.0.113.77\", \"Mail Backup Pro\", \"Mail.ReadWrite Mail.Send offline_access\",\n        2.2, \"Add member to role\", \"RoleManagement\", \"tom.reyes\", \"203.0.113.77\", \"svc-report@example.com\", \"Global Administrator\",\n        2.6, \"Add service principal credentials\", \"ApplicationManagement\", \"tom.reyes\", \"203.0.113.77\", \"Reporting connector\", \"Client secret\",\n        26.0, \"Add member to role\", \"RoleManagement\", \"tom.reyes\", \"198.18.202.12\", \"hugo.dubois@example.com\", \"Security Reader\",\n        75.0, \"Add conditional access policy\", \"Policy\", \"tom.reyes\", \"198.18.202.12\", \"Block legacy authentication\", \"\",\n        99.0, \"Update conditional access policy\", \"Policy\", \"tom.reyes\", \"198.18.202.12\", \"Require MFA for all users\", \"excludeGroups\"\n        ]\n        | project TimeGenerated = T0 - Hours * 1h, OperationName, Category, Actor = strcat(Alias, \"@example.com\"), Ip, Target, Extra)\n    | project TimeGenerated, OperationName, Category, Result = \"success\", InitiatedBy = bag_pack(\"user\", bag_pack(\"userPrincipalName\", Actor, \"ipAddress\", Ip)), TargetResources = pack_array(bag_pack(\"userPrincipalName\", iff(Target has \"@\", Target, \"\"), \"displayName\", Target, \"modifiedProperties\", iff(OperationName has \"role\", pack_array(bag_pack(\"displayName\", \"Role.DisplayName\", \"newValue\", strcat(\"\\\"\", Extra, \"\\\"\"))), iff(OperationName startswith \"Consent\", pack_array(bag_pack(\"displayName\", \"ConsentAction.Permissions\", \"newValue\", Extra)), dynamic([]))))), AdditionalDetails = pack_array(bag_pack(\"key\", \"Detail\", \"value\", Extra)), CorrelationId = \"\");\nlet OfficeActivity = materialize(\n    union\n    (SamplePeople\n        | mv-expand Day = range(0, 30) to typeof(int)\n        | mv-expand Slot = dynamic([9, 11, 15]) to typeof(int)\n        | extend Seed = hash(strcat(\"file\", Alias, Day, Slot), 1000)\n        | extend TimeGenerated = startofday(T0) - Day * 1d + Slot * 1h + (Seed % 100) * 1m\n        | where dayofweek(TimeGenerated) !in (0d, 6d)\n        | project TimeGenerated, UserId = Upn, Operation = iff(Seed % 3 == 0, \"FileDownloaded\", \"FileAccessed\"), OfficeWorkload = \"SharePoint\", ClientIP = iff(Seed % 5 < 3, \"192.0.2.10\", Home), SourceFileName = strcat(tostring(dynamic([\"Plan\",\"Budget\",\"Notes\",\"Forecast\",\"Contract\"])[toint(Seed % 5)]), \"-\", Seed, \".docx\"), Site = Department, Parameters = \"\"),\n    (range F from 1 to 412 step 1\n        | project TimeGenerated = T0 - 46.8h + F * 4s, UserId = \"maya.chen@example.com\", Operation = \"FileDownloaded\", OfficeWorkload = \"SharePoint\", ClientIP = \"203.0.113.77\", SourceFileName = case(F == 1, \"Payroll-2026.xlsx\", F % 3 == 0, strcat(\"Payslips-\", F, \".pdf\"), strcat(\"Supplier-\", F, \".xlsx\")), Site = \"Finance\", Parameters = \"\"),\n    (range F from 1 to 160 step 1\n        | project TimeGenerated = T0 - 262h + F * 9s, UserId = \"omar.haddad@example.com\", Operation = \"FileDownloaded\", OfficeWorkload = \"SharePoint\", ClientIP = \"198.18.203.12\", SourceFileName = strcat(\"Dataset-\", F, \".csv\"), Site = \"Engineering\", Parameters = \"\"),\n    (datatable(Hours:real, Alias:string, Operation:string, Ip:string, Parameters:string)[\n        130.4, \"maya.chen\", \"New-InboxRule\", \"203.0.113.77\", \"[{\\\"Name\\\":\\\"Name\\\",\\\"Value\\\":\\\".\\\"},{\\\"Name\\\":\\\"SubjectOrBodyContainsWords\\\",\\\"Value\\\":\\\"payroll;invoice;security alert\\\"},{\\\"Name\\\":\\\"DeleteMessage\\\",\\\"Value\\\":\\\"True\\\"}]\",\n        330.0, \"hugo.dubois\", \"New-InboxRule\", \"198.18.7.17\", \"[{\\\"Name\\\":\\\"Name\\\",\\\"Value\\\":\\\"Newsletters\\\"},{\\\"Name\\\":\\\"MoveToFolder\\\",\\\"Value\\\":\\\"News\\\"}]\",\n        505.0, \"liam.walsh\", \"New-InboxRule\", \"198.18.204.12\", \"[{\\\"Name\\\":\\\"Name\\\",\\\"Value\\\":\\\"Travel\\\"},{\\\"Name\\\":\\\"MoveToFolder\\\",\\\"Value\\\":\\\"Trips\\\"}]\"\n        ]\n        | project TimeGenerated = T0 - Hours * 1h, UserId = strcat(Alias, \"@example.com\"), Operation, OfficeWorkload = \"Exchange\", ClientIP = Ip, SourceFileName = \"\", Site = \"\", Parameters)\n    | where TimeGenerated < T0\n    | project TimeGenerated, UserId, Operation, OfficeWorkload, ClientIP, OfficeObjectId = iff(isempty(SourceFileName), Operation, strcat(\"https://example.sharepoint.com/sites/\", Site, \"/Shared Documents/\", SourceFileName)), SourceFileName, Parameters, ResultStatus = \"Succeeded\");\nlet SampleDevices = materialize(\n    union\n    (SamplePeople | project DeviceName = tolower(Laptop), Person = Alias, Group = \"Workstations\", Os = case(N % 9 == 4 and N < 120, \"macOS\", N % 10 == 3 and N < 120, \"Windows10\", \"Windows11\"), Type = \"Workstation\", N),\n    (range N from 0 to 39 step 1 | project DeviceName = strcat(\"srv-\", 100 + N), Person = \"svc-monitor\", Group = \"Servers\", Os = iff(N % 6 == 5, \"Linux\", iff(N % 4 == 0, \"WindowsServer2019\", \"WindowsServer2022\")), Type = \"Server\", N = 300 + N),\n    (datatable(DeviceName:string, Person:string, Group:string, Os:string, Type:string, N:long)[\n        \"fin-sql-02\", \"svc-sql\", \"Servers\", \"WindowsServer2019\", \"Server\", 400,\n        \"bkp-01\", \"svc-backup\", \"Servers\", \"WindowsServer2022\", \"Server\", 401,\n        \"scan-01\", \"svc-scan\", \"Servers\", \"Linux\", \"Server\", 402,\n        \"dc-01\", \"svc-monitor\", \"Domain controllers\", \"WindowsServer2022\", \"Server\", 403,\n        \"dc-02\", \"svc-monitor\", \"Domain controllers\", \"WindowsServer2022\", \"Server\", 404])\n    | extend DeviceId = substring(hash_sha1(DeviceName), 0, 40));\nlet DeviceInfo = materialize(\n    union\n    (SampleDevices\n        | mv-expand Day = range(0, 13) to typeof(int)\n        | extend Silent = (N in (17, 58) and Day < 9) or (N == 312 and Day < 3)\n        | extend Health = case(Silent, \"Inactive\", N in (33, 71), \"ImpairedCommunication\", N == 321, \"NoSensorData\", \"Active\")\n        | extend Old = N % 23 == 6\n        | project TimeGenerated = T0 - Day * 1d - (N % 60) * 1m, DeviceId, DeviceName, DeviceType = Type, DeviceCategory = \"Endpoint\", OSPlatform = Os, OSVersionInfo = iff(Os startswith \"Windows1\", \"25H2\", \"\"), ClientVersion = iff(Old, \"10.8735.26100.5074\", \"10.8840.26200.7462\"), OnboardingStatus = \"Onboarded\", SensorHealthState = Health, ExposureLevel = case(N % 17 == 2, \"High\", N % 5 == 1, \"Medium\", \"Low\"), IsInternetFacing = N in (304, 319), PublicIP = \"192.0.2.10\", MachineGroup = Group, LoggedOnUsers = tostring(pack_array(bag_pack(\"UserName\", Person)))),\n    (range N from 1 to 9 step 1\n        | project TimeGenerated = T0 - N * 1h, DeviceId = hash_sha1(strcat(\"new\", N)), DeviceName = case(N <= 4, strcat(\"desktop-\", 7000 + N * 37), N <= 7, strcat(\"lab-vm-\", N), strcat(\"print-\", N)), DeviceType = case(N <= 4, \"Workstation\", N <= 7, \"Server\", \"Printer\"), DeviceCategory = iff(N <= 7, \"Endpoint\", \"IoT\"), OSPlatform = case(N <= 4, \"Windows10\", N <= 7, \"Linux\", \"\"), OSVersionInfo = \"\", ClientVersion = \"\", OnboardingStatus = iff(N <= 7, \"Can be onboarded\", \"Unsupported\"), SensorHealthState = \"\", ExposureLevel = \"\", IsInternetFacing = false, PublicIP = \"\", MachineGroup = \"\", LoggedOnUsers = \"\")\n    | extend LoggedOnUsers = todynamic(LoggedOnUsers));\nlet DeviceLogonEvents = materialize(\n    union\n    (SampleDevices\n        | where Type == \"Workstation\"\n        | mv-expand Day = range(0, 13) to typeof(int)\n        | project TimeGenerated = startofday(T0) - Day * 1d + 8h + (N % 60) * 1m, DeviceName, AccountName = Person, LogonType = \"Interactive\", IsLocalAdmin = N % 19 == 3, RemoteIP = \"\", ActionType = \"LogonSuccess\", FailureReason = \"\"),\n    (SampleDevices\n        | where Type == \"Server\" and DeviceName !in (\"dc-01\", \"dc-02\")\n        | mv-expand Who = dynamic([\"svc-monitor\", \"svc-backup\"]) to typeof(string)\n        | mv-expand Day = range(0, 13) to typeof(int)\n        | project TimeGenerated = startofday(T0) - Day * 1d + 2h + (N % 60) * 1m, DeviceName, AccountName = Who, LogonType = \"Network\", IsLocalAdmin = true, RemoteIP = \"10.20.0.60\", ActionType = \"LogonSuccess\", FailureReason = \"\"),\n    (datatable(DeviceName:string, AccountName:string, LogonType:string, IsLocalAdmin:bool, Every:int)[\n        \"fin-sql-02\", \"maya.chen\", \"Network\", false, 2,\n        \"fin-sql-02\", \"tom.reyes\", \"RemoteInteractive\", true, 3,\n        \"srv-104\", \"tom.reyes\", \"RemoteInteractive\", true, 4,\n        \"srv-110\", \"omar.haddad\", \"RemoteInteractive\", true, 1,\n        \"srv-110\", \"svc-deploy\", \"Service\", true, 1,\n        \"srv-122\", \"svc-deploy\", \"Network\", true, 1,\n        \"it-lt-007\", \"tom.reyes\", \"Interactive\", true, 1,\n        \"dc-01\", \"tom.reyes\", \"RemoteInteractive\", true, 5,\n        \"dc-01\", \"svc-backup\", \"Network\", true, 1,\n        \"dc-02\", \"svc-backup\", \"Network\", true, 1]\n        | mv-expand Day = range(0, 13) to typeof(int)\n        | where Day % Every == 0\n        | project TimeGenerated = startofday(T0) - Day * 1d + 10h + (hash(strcat(DeviceName, AccountName, Day), 200)) * 1m, DeviceName, AccountName, LogonType, IsLocalAdmin, RemoteIP = \"198.18.202.12\", ActionType = \"LogonSuccess\", FailureReason = \"\"),\n    (range Try from 1 to 640 step 1\n        | project TimeGenerated = T0 - 30h + Try * 70s, DeviceName = \"srv-104\", AccountName = tostring(dynamic([\"administrator\",\"admin\",\"test\",\"backup\",\"sql\"])[toint(Try % 5)]), LogonType = \"RemoteInteractive\", IsLocalAdmin = false, RemoteIP = strcat(\"203.0.113.\", 120 + Try % 6), ActionType = \"LogonFailed\", FailureReason = \"InvalidUserNameOrPassword\"),\n    (SampleDevices\n        | where Type == \"Server\"\n        | extend TimeGenerated = T0 - 50h + N * 3s\n        | project TimeGenerated, DeviceName, AccountName = \"svc-scan\", LogonType = \"Network\", IsLocalAdmin = false, RemoteIP = \"10.20.0.50\", ActionType = \"LogonFailed\", FailureReason = \"InvalidUserNameOrPassword\"),\n    (print TimeGenerated = T0 - 20.9h, DeviceName = \"fin-sql-02\", AccountName = \"maya.chen\", LogonType = \"Network\", IsLocalAdmin = true, RemoteIP = \"10.80.4.19\", ActionType = \"LogonSuccess\", FailureReason = \"\")\n    | where TimeGenerated < T0\n    | project TimeGenerated, DeviceId = substring(hash_sha1(DeviceName), 0, 40), DeviceName, ActionType, AccountName, AccountDomain = \"example\", LogonType, IsLocalAdmin, RemoteIP, RemoteIPType = case(RemoteIP == \"\", \"\", RemoteIP startswith \"10.\", \"Private\", \"Public\"), RemoteDeviceName = \"\", FailureReason, Protocol = \"Negotiate\");\nlet EmailEvents = materialize(\n    union\n    (SamplePeople\n        | mv-expand Day = range(0, 13) to typeof(int)\n        | mv-expand Slot = range(0, 4) to typeof(int)\n        | extend Seed = hash(strcat(\"mail\", Alias, Day, Slot), 1000)\n        | extend Vendor = tostring(dynamic([\"printworks.example\",\"northlaw.example\",\"railbooking.example\",\"harbourbank.example\",\"dailybrief.example\"])[toint(Seed % 5)])\n        | extend Spam = Slot < 4 and Seed % 31 == 4, Out = Slot == 4\n        | project TimeGenerated = startofday(T0) - Day * 1d + 7h + Slot * 2h + (Seed % 110) * 1m, Id = strcat(\"m-\", Alias, \"-\", Day, \"-\", Slot), Subject = iff(Spam, \"You have won a prize\", tostring(dynamic([\"Order update\",\"Minutes of the meeting\",\"Invoice 2291\",\"Your booking\",\"Weekly news\"])[toint(Seed % 5)])), From = iff(Out, Upn, strcat(\"office\", Seed % 9, \"@\", Vendor)), Show = iff(Out, Alias, strcat(\"Office \", Seed % 9)), To = iff(Out, strcat(\"office\", Seed % 9, \"@\", Vendor), Upn), Direction = iff(Out, \"Outbound\", \"Inbound\"), Action = iff(Spam, \"Junked\", \"Delivered\"), Place = iff(Spam, \"Junk folder\", iff(Out, \"External\", \"Inbox/folder\")), Threat = iff(Spam, \"Spam\", \"\"), Detect = iff(Spam, \"{\\\"Spam\\\":[\\\"Advanced filter\\\"]}\", \"\"), OrgAction = \"\", OrgPolicy = \"\", Rule = \"\", Auth = \"pass\", Sender = \"192.0.2.180\", First = iff(Seed % 43 == 1, 1, 0), Links = 1, Files = 0, Policy = \"\"),\n    (SamplePeople\n        | where N % 4 == 2 or Alias in (\"priya.nair\", \"hana.sato\", \"liam.walsh\", \"omar.haddad\")\n        | extend Seed = hash(strcat(\"phish\", Alias), 100)\n        | extend Late = Alias in (\"priya.nair\", \"hana.sato\", \"liam.walsh\", \"omar.haddad\") or Seed < 62\n        | project TimeGenerated = T0 - 62.6h + N * 4s, Id = strcat(\"phish-\", Alias), Subject = \"Verify your mailbox before it is closed\", From = \"service.desk@examp1e.com\", Show = \"IT Service Desk\", To = Upn, Direction = \"Inbound\", Action = iff(Late, \"Delivered\", \"Blocked\"), Place = iff(Late, \"Inbox/folder\", \"Quarantine\"), Threat = iff(Late, \"\", \"Phish\"), Detect = iff(Late, \"\", \"{\\\"Phish\\\":[\\\"URL detonation reputation\\\"]}\"), OrgAction = \"\", OrgPolicy = \"\", Rule = \"\", Auth = \"pass\", Sender = \"198.51.100.66\", First = 1, Links = 1, Files = 0, Policy = iff(Late, \"\", \"Antispam phishing\")),\n    (SamplePeople\n        | where N % 13 == 5\n        | project TimeGenerated = T0 - 118h + N * 3s, Id = strcat(\"remit-\", Alias), Subject = \"Remittance advice 88213\", From = \"accounts@supplier.example\", Show = \"Supplier accounts\", To = Upn, Direction = \"Inbound\", Action = \"Delivered\", Place = \"Inbox/folder\", Threat = \"Phish\", Detect = \"{\\\"Phish\\\":[\\\"File detonation reputation\\\"]}\", OrgAction = \"Allow\", OrgPolicy = \"Tenant Allow/Block List\", Rule = \"\", Auth = \"pass\", Sender = \"198.51.100.90\", First = 0, Links = 0, Files = 1, Policy = \"\"),\n    (SamplePeople\n        | where Department == \"Finance\" and N % 2 == 0\n        | project TimeGenerated = T0 - 33h + N * 11s, Id = strcat(\"favour-\", Alias), Subject = \"Quick favour\", From = \"hugo.dubois.office@freemail.example\", Show = \"Hugo Dubois\", To = Upn, Direction = \"Inbound\", Action = \"Delivered\", Place = \"Inbox/folder\", Threat = \"\", Detect = \"\", OrgAction = \"\", OrgPolicy = \"\", Rule = \"\", Auth = \"pass\", Sender = \"198.51.100.91\", First = 1, Links = 0, Files = 0, Policy = \"\"),\n    (range N from 1 to 900 step 1\n        | extend Person = SamplePerson(N % 120), Tool = toint(N % 3)\n        | project TimeGenerated = T0 - (N * 22) * 1m, Id = strcat(\"self-\", N), Subject = tostring(dynamic([\"Your payslip is ready\",\"Company news\",\"Ticket update\"])[Tool]), From = tostring(dynamic([\"payroll@example.com\",\"news@example.com\",\"help@example.com\"])[Tool]), Show = tostring(dynamic([\"Payroll\",\"Company news\",\"Help desk\"])[Tool]), To = strcat(Person, \"@example.com\"), Direction = \"Inbound\", Action = \"Delivered\", Place = iff(Tool == 1 and N % 4 == 0, \"Junk folder\", \"Inbox/folder\"), Threat = \"\", Detect = \"\", OrgAction = \"\", OrgPolicy = \"\", Rule = iff(Tool == 1, \"Company news skips filtering\", \"\"), Auth = tostring(dynamic([\"pass\",\"fail\",\"pass\"])[Tool]), Sender = tostring(dynamic([\"192.0.2.201\",\"192.0.2.202\",\"192.0.2.203\"])[Tool]), First = 0, Links = 1, Files = 0, Policy = \"\"),\n    (range N from 1 to 5 step 1\n        | project TimeGenerated = T0 - 52h + N * 7m, Id = strcat(\"benefit-\", N), Subject = \"Benefits enrolment 2027\", From = \"hr@example-benefits.test\", Show = \"Benefits team\", To = strcat(SamplePerson(N * 11), \"@example.com\"), Direction = \"Inbound\", Action = \"Blocked\", Place = \"Quarantine\", Threat = \"Phish\", Detect = \"{\\\"Phish\\\":[\\\"Impersonation domain\\\"]}\", OrgAction = \"\", OrgPolicy = \"\", Rule = \"\", Auth = \"fail\", Sender = \"198.51.100.64\", First = 0, Links = 0, Files = 0, Policy = \"Anti-phishing spoof\"),\n    (range N from 1 to 14 step 1\n        | project TimeGenerated = T0 - 160h + N * 2h, Id = strcat(\"spoof-\", N), Subject = \"Updated bank details\", From = \"finance@example.com\", Show = \"Finance\", To = strcat(SamplePerson(N * 7), \"@example.com\"), Direction = \"Inbound\", Action = \"Blocked\", Place = \"Quarantine\", Threat = \"Phish\", Detect = \"{\\\"Phish\\\":[\\\"Spoof DMARC\\\"]}\", OrgAction = \"\", OrgPolicy = \"\", Rule = \"\", Auth = \"fail\", Sender = \"198.51.100.77\", First = 0, Links = 0, Files = 0, Policy = \"Anti-phishing spoof\")\n    | where TimeGenerated < T0\n    | project TimeGenerated, NetworkMessageId = Id, Subject, SenderFromAddress = From, SenderFromDomain = tostring(split(From, \"@\")[1]), SenderDisplayName = Show, SenderMailFromDomain = iff(Sender == \"192.0.2.202\", \"bounce.mailer.example\", tostring(split(From, \"@\")[1])), SenderIPv4 = Sender, RecipientEmailAddress = To, RecipientDomain = tostring(split(To, \"@\")[1]), EmailDirection = Direction, DeliveryAction = Action, DeliveryLocation = Place, LatestDeliveryLocation = \"\", LatestDeliveryAction = \"\", ThreatTypes = Threat, ThreatNames = \"\", DetectionMethods = Detect, ConfidenceLevel = \"\", EmailAction = iff(Action == \"Blocked\", \"Send to quarantine\", \"\"), EmailActionPolicy = Policy, OrgLevelAction = OrgAction, OrgLevelPolicy = OrgPolicy, UserLevelAction = \"\", UserLevelPolicy = \"\", ExchangeTransportRule = Rule, Connectors = \"\", AuthenticationDetails = strcat(\"{\\\"SPF\\\":\\\"\", iff(Sender == \"192.0.2.202\", \"pass\", Auth), \"\\\",\\\"DKIM\\\":\\\"\", iff(Auth == \"pass\", \"pass\", \"none\"), \"\\\",\\\"DMARC\\\":\\\"\", Auth, \"\\\",\\\"CompAuth\\\":\\\"\", iff(Sender == \"192.0.2.202\", \"pass\", Auth), \"\\\"}\"), IsFirstContact = toint(First), UrlCount = toint(Links), AttachmentCount = toint(Files), EmailClusterId = hash(strcat(From, Subject)));\nlet EmailPostDeliveryEvents = materialize(EmailEvents\n    | where NetworkMessageId startswith \"phish-\" and DeliveryAction == \"Delivered\" and hash(NetworkMessageId, 8) != 3 and RecipientEmailAddress !startswith \"omar\"\n    | project TimeGenerated = TimeGenerated + 3h + hash(NetworkMessageId, 50) * 1m, NetworkMessageId, RecipientEmailAddress, Action = \"Moved to quarantine\", ActionType = \"Phish ZAP\", ActionTrigger = \"SpecialAction\", ActionResult = \"Success\", DeliveryLocation = \"Quarantine\", ThreatTypes = \"Phish\");\nlet EmailUrlInfo = materialize(EmailEvents\n    | where UrlCount > 0\n    | extend Url = iff(NetworkMessageId startswith \"phish-\", \"https://login.example.net/verify\", strcat(\"https://www.\", SenderFromDomain, \"/\"))\n    | project TimeGenerated, NetworkMessageId, Url, UrlDomain = tostring(parse_url(Url).Host), UrlLocation = \"Body\");\nlet EmailAttachmentInfo = materialize(EmailEvents\n    | where AttachmentCount > 0\n    | project TimeGenerated, NetworkMessageId, RecipientEmailAddress, FileName = \"Remittance_88213.html\", FileType = \"html\", SHA256 = hash_sha256(\"remittance\"), ThreatTypes, ThreatNames, SenderFromAddress);\nlet UrlClickEvents = materialize(\n    datatable(Minutes:int, Alias:string, ActionType:string, Through:bool, Ip:string, Workload:string)[\n        9, \"priya.nair\", \"ClickAllowed\", false, \"198.18.201.12\", \"Email\",\n        14, \"liam.walsh\", \"ClickAllowed\", false, \"198.18.204.12\", \"Email\",\n        31, \"hana.sato\", \"ClickBlocked\", false, \"198.18.205.12\", \"Email\",\n        52, \"carla.moreau\", \"ClickBlocked\", true, \"198.18.2.12\", \"Email\",\n        75, \"grace.patel\", \"ClickBlocked\", false, \"198.18.6.16\", \"Teams\"]\n    | project TimeGenerated = T0 - 62.6h + Minutes * 1m, Url = \"https://login.example.net/verify\", ActionType, AccountUpn = strcat(Alias, \"@example.com\"), Workload, NetworkMessageId = iff(Workload == \"Email\", strcat(\"phish-\", Alias), \"\"), IPAddress = Ip, ThreatTypes = iff(ActionType == \"ClickBlocked\", \"Phish\", \"\"), IsClickedThrough = Through, AppName = \"\");\nlet AzureActivity = datatable(TimeGenerated:datetime, Caller:string, CallerIpAddress:string, OperationNameValue:string, ActivityStatusValue:string, ResourceGroup:string, _ResourceId:string)[];\n"
+                }
+              },
+              {
+                "criteriaContext": {
+                  "operator": "Default",
+                  "resultValType": "static",
+                  "resultVal": "let IsSample = false;\nlet T0 = now();\nlet SigninLogs = union isfuzzy=true (datatable(TimeGenerated:datetime, UserPrincipalName:string, UserDisplayName:string, UserId:string, IPAddress:string, AppDisplayName:string, ClientAppUsed:string, ResultType:string, ResultDescription:string, Location:string, LocationDetails:dynamic, DeviceDetail:dynamic, RiskLevelDuringSignIn:string, RiskState:string, RiskEventTypes_V2:string, UserType:string, ResourceDisplayName:string, AuthenticationDetails:string, ConditionalAccessPolicies:dynamic, AuthenticationRequirement:string, ConditionalAccessStatus:string, UserAgent:string, AutonomousSystemNumber:string)[]), (SigninLogs);\nlet AuditLogs = union isfuzzy=true (datatable(TimeGenerated:datetime, OperationName:string, Category:string, Result:string, InitiatedBy:dynamic, TargetResources:dynamic, AdditionalDetails:dynamic, CorrelationId:string)[]), (AuditLogs);\nlet OfficeActivity = union isfuzzy=true (datatable(TimeGenerated:datetime, UserId:string, Operation:string, OfficeWorkload:string, ClientIP:string, OfficeObjectId:string, SourceFileName:string, Parameters:string, ResultStatus:string)[]), (OfficeActivity);\nlet UrlClickEvents = union isfuzzy=true (datatable(TimeGenerated:datetime, Url:string, ActionType:string, AccountUpn:string, Workload:string, NetworkMessageId:string, IPAddress:string, ThreatTypes:string, IsClickedThrough:bool, AppName:string)[]), (UrlClickEvents);\nlet DeviceLogonEvents = union isfuzzy=true (datatable(TimeGenerated:datetime, DeviceId:string, DeviceName:string, ActionType:string, AccountName:string, AccountDomain:string, LogonType:string, IsLocalAdmin:bool, RemoteIP:string, RemoteIPType:string, RemoteDeviceName:string, FailureReason:string, Protocol:string)[]), (DeviceLogonEvents);\nlet AzureActivity = union isfuzzy=true (datatable(TimeGenerated:datetime, Caller:string, CallerIpAddress:string, OperationNameValue:string, ActivityStatusValue:string, ActivitySubstatusValue:string, ResourceGroup:string, _ResourceId:string, CategoryValue:string, CorrelationId:string, Properties:string, Properties_d:dynamic)[]), (AzureActivity);\nlet Took = (d:timespan) { case(isnull(d), \"\", d < 1m, \"< 1 min\", d < 1h, strcat(toint(d / 1m), \" min\"), d < 1d, strcat(toint(d / 1h), \" h\", iff(d % 1h < 1m, \"\", strcat(\" \", toint((d % 1h) / 1m), \" min\"))), strcat(toint(d / 1d), \" d\", iff(d % 1d < 1h, \"\", strcat(\" \", toint((d % 1d) / 1h), \" h\")))) };\nlet Pad = (n:long) { substring(strcat(\"00\", n), strlen(strcat(\"00\", n)) - 3) };\nlet Thousands = (n:long) { case(n < 1000, tostring(n), n < 1000000, strcat(n / 1000, \",\", Pad(n % 1000)), strcat(n / 1000000, \",\", Pad(n / 1000 % 1000), \",\", Pad(n % 1000))) };\nlet Clock = (t:datetime) { format_datetime(datetime_utc_to_local(t, Zone), \"HH:mm\") };\nlet Day = (t:datetime) { strcat(dynamic([\"Sun\",\"Mon\",\"Tue\",\"Wed\",\"Thu\",\"Fri\",\"Sat\"])[toint(dayofweek(datetime_utc_to_local(t, Zone)) / 1d)], \" \", dayofmonth(datetime_utc_to_local(t, Zone)), \" \", dynamic([\"Jan\",\"Feb\",\"Mar\",\"Apr\",\"May\",\"Jun\",\"Jul\",\"Aug\",\"Sep\",\"Oct\",\"Nov\",\"Dec\"])[monthofyear(datetime_utc_to_local(t, Zone)) - 1]) };\nlet Some = (n:long, one:string, many:string) { strcat(n, \" \", iff(n == 1, one, many)) };\nlet Both = (a:string, b:string) { case(isempty(a), b, isempty(b), a, strcat(a, \". \", b)) };\nlet OwnerOf = (o:dynamic) { coalesce(tostring(o.assignedTo), tostring(o.userPrincipalName), tostring(o.email)) };\n"
+                }
+              }
+            ]
+          },
+          {
+            "id": "64227811-a5fc-5bd2-a583-7998b5586e47",
+            "version": "KqlParameterItem/1.0",
+            "name": "EntityBook",
+            "type": 1,
+            "isHiddenWhenLocked": true,
+            "query": "resources\n| where type =~ 'microsoft.insights/workbooks'\n| where tostring(properties.displayName) == 'Entity investigation' and tostring(properties.sourceId) =~ '{Home}'\n| project id\n| take 1",
+            "crossComponentResources": [
+              "value::all"
+            ],
+            "queryType": 1,
+            "resourceType": "microsoft.resourcegraph/resources"
+          }
+        ],
+        "style": "pills",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces"
+      },
+      "name": "settings"
+    },
+    {
+      "type": 1,
+      "content": {
+        "json": "**Sample data**: all names, devices and addresses are invented. Set **Data** to **Live** to query the workspace.",
+        "style": "upsell"
+      },
+      "name": "sample banner",
+      "conditionalVisibility": {
+        "parameterName": "Data",
+        "comparison": "isEqualTo",
+        "value": "sample"
+      }
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "### Stages\n1. **Credential access**: password spray, or a phishing URL opened by the user.\n2. **Valid password**: correct password from a new IP address, stopped by multifactor authentication or Conditional Access.\n3. **Initial access**: successful sign-in from an IP address not used by the account in the previous 30 days, with the number of indicators set in **Minimum indicators**.\n4. **Persistence**: authentication method, device, password or app consent added from the same IP address.\n5. **Defense evasion**: inbox rule that deletes, moves or forwards mail.\n6. **Collection**: 20 or more downloads in a day, or mailbox access.\n7. **Lateral movement**: first logon to a device, or first logon with administrator rights, within ten days. Directory role, credential and Azure changes.\n\n**Indicators**: country new to the account, IP address with failed sign-ins for ten or more accounts, medium or high sign-in risk, three or more denied MFA prompts.\n\nIP addresses with many successful accounts, such as an office or VPN, are not treated as a password spray source."
+            },
+            "name": "help text"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nunion isfuzzy=true\n    (SigninLogs | summarize Rows = count(), Newest = max(TimeGenerated) | extend Table = \"SigninLogs\", [\"Used for\"] = \"Sign-ins, MFA and risk\", [\"How to connect\"] = \"Microsoft Entra ID connector\"),\n    (AuditLogs | summarize Rows = count(), Newest = max(TimeGenerated) | extend Table = \"AuditLogs\", [\"Used for\"] = \"Authentication methods, devices, consent, roles\", [\"How to connect\"] = \"Microsoft Entra ID connector\"),\n    (OfficeActivity | summarize Rows = count(), Newest = max(TimeGenerated) | extend Table = \"OfficeActivity\", [\"Used for\"] = \"Inbox rules and downloads\", [\"How to connect\"] = \"Microsoft 365 connector\"),\n    (UrlClickEvents | summarize Rows = count(), Newest = max(TimeGenerated) | extend Table = \"UrlClickEvents\", [\"Used for\"] = \"Phishing URL clicks\", [\"How to connect\"] = \"Microsoft Defender XDR connector, email events\"),\n    (DeviceLogonEvents | summarize Rows = count(), Newest = max(TimeGenerated) | extend Table = \"DeviceLogonEvents\", [\"Used for\"] = \"Device logons\", [\"How to connect\"] = \"Microsoft Defender XDR connector, device events\"),\n    (AzureActivity | summarize Rows = count(), Newest = max(TimeGenerated) | extend Table = \"AzureActivity\", [\"Used for\"] = \"Azure changes\", [\"How to connect\"] = \"Azure Activity connector\")\n| extend State = case(Rows == 0, \"No data\", Newest < T0 - 1d, \"Stale\", \"Receiving\")\n| project Table, State, Newest, [\"Used for\"], [\"How to connect\"]\n| order by State desc, Table asc",
+              "size": 4,
+              "title": "Tables used, last 7 days",
+              "timeContext": {
+                "durationMs": 604800000
+              },
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "State",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Receiving",
+                          "representation": "success",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Stale",
+                          "representation": "2",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "No data",
+                          "representation": "disabled",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": "Blank",
+                          "text": "{0}{1}"
+                        }
+                      ],
+                      "customColumnWidthSetting": "16ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Table",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "26ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Newest",
+                    "formatter": 6,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "22ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Used for",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "42ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "How to connect",
+                    "formatter": 1
+                  }
+                ],
+                "rowLimit": 250,
+                "labelSettings": [
+                  {
+                    "columnId": "State",
+                    "label": "Status"
+                  },
+                  {
+                    "columnId": "Newest",
+                    "label": "Last record"
+                  }
+                ]
+              }
+            },
+            "name": "sources"
+          }
+        ]
+      },
+      "name": "help",
+      "conditionalVisibility": {
+        "parameterName": "Help",
+        "comparison": "isEqualTo",
+        "value": "on"
+      },
+      "styleSettings": {
+        "showBorder": true
+      }
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Start = datetime({TimeRange:startISO});\nlet End = datetime({TimeRange:endISO});\nlet Address = (s:string) { coalesce(extract(@\"(\\d+\\.\\d+\\.\\d+\\.\\d+)\", 1, s), s) };\nlet Good = SigninLogs | where TimeGenerated > Start - 30d and ResultType == \"0\" | project TimeGenerated, User = tolower(UserPrincipalName), IPAddress, Location;\nlet Known = materialize(Good | where TimeGenerated < Start | distinct User, IPAddress, Location);\nlet Tried = materialize(SigninLogs\n    | where TimeGenerated between (Start .. End)\n    | project TimeGenerated, User = tolower(UserPrincipalName), IPAddress, Location, ResultType, App = AppDisplayName, Risk = RiskLevelDuringSignIn);\n// IP addresses with failed sign-ins for ten or more accounts. Shared addresses (office, VPN) also have many successful accounts and are left out.\nlet Sprayers = materialize(Tried\n    | summarize Accounts = dcountif(User, ResultType in (\"50126\", \"50053\", \"50055\", \"50056\", \"50034\")), In = dcountif(User, ResultType == \"0\") by IPAddress\n    | where Accounts >= 10 and In * 4 < Accounts);\nlet Refused = Tried | where ResultType == \"500121\" | summarize Refusals = count() by User, IPAddress;\nlet Doors = materialize(Tried\n    | where ResultType == \"0\" or ResultType in (\"500121\", \"50074\", \"50076\", \"50079\", \"50072\", \"53003\", \"530032\", \"50158\")\n    | summarize First = min(TimeGenerated), FirstIn = minif(TimeGenerated, ResultType == \"0\"), LastIn = maxif(TimeGenerated, ResultType == \"0\"), Times = countif(ResultType == \"0\"), Blocked = make_set_if(ResultType, ResultType != \"0\"), Location = take_any(Location), Risky = countif(Risk in (\"medium\", \"high\")) > 0, Apps = make_set_if(App, ResultType == \"0\", 4) by User, IPAddress\n    | join kind=leftanti (Known | distinct User, IPAddress) on User, IPAddress\n    | join kind=inner (Known | summarize Homes = make_set(Location, 40) by User) on User\n    | lookup kind=leftouter Sprayers on IPAddress\n    | join kind=leftouter Refused on User, IPAddress\n    | extend Signs = set_difference(pack_array(\n        iff(isnotempty(Location) and not(set_has_element(Homes, Location)), strcat(\"new country \", Location), \"\"),\n        iff(isnotnull(Accounts), strcat(\"password spray, \", Accounts, \" accounts\"), \"\"),\n        iff(Risky, \"medium or high risk\", \"\"),\n        iff(coalesce(Refusals, 0) >= 3, strcat(Refusals, \" denied MFA prompts\"), \"\")), dynamic([\"\"]))\n    | where array_length(Signs) >= toint(\"{Signs}\")\n    | project User, IPAddress, First, FirstIn, LastIn, Times, Location, Signs, Apps, Blocked);\nlet Ins = materialize(Doors | where isnotnull(FirstIn));\nlet Since = materialize(Ins | summarize From = min(FirstIn) by User);\nlet Clicked = materialize(UrlClickEvents | where TimeGenerated between (Start .. End) and (ActionType == \"ClickAllowed\" or IsClickedThrough) | project TimeGenerated, User = tolower(AccountUpn), Url);\nlet Events = materialize(union\n    (Tried | where IPAddress in ((Sprayers | project IPAddress)) and ResultType != \"0\" | summarize At = min(TimeGenerated), N = count() by User, IPAddress | project User, Stage = 1, At, IPAddress, What = strcat(\"Password spray, \", Some(N, \"attempt\", \"attempts\")), Thing = \"\"),\n    (Clicked | join kind=inner (Doors | distinct User) on User | project User, Stage = 1, At = TimeGenerated, IPAddress = \"\", What = strcat(\"URL click: \", tostring(parse_url(Url).Host)), Thing = Url),\n    (Doors | where array_length(Blocked) > 0 | project User, Stage = 2, At = First, IPAddress, What = strcat(\"Correct password, blocked by \", iff(set_has_element(Blocked, \"53003\"), \"Conditional Access\", \"multifactor authentication\"), \" (\", Location, \")\"), Thing = \"\"),\n    (Ins | project User, Stage = 3, At = FirstIn, IPAddress, What = strcat(\"Sign-in to \", strcat_array(Apps, \", \"), \". Indicators: \", strcat_array(Signs, \", \")), Thing = \"\"),\n    (AuditLogs\n        | where TimeGenerated between (Start .. End)\n        | extend User = tolower(tostring(InitiatedBy.user.userPrincipalName)), IPAddress = tostring(InitiatedBy.user.ipAddress), Thing = coalesce(tostring(TargetResources[0].userPrincipalName), tostring(TargetResources[0].displayName)), Extra = tostring(AdditionalDetails[0].value)\n        | join kind=inner Ins on User, IPAddress\n        | where TimeGenerated >= FirstIn\n        | extend Stage = case(OperationName has_any (\"security info\", \"Register device\", \"password\", \"Consent to application\", \"strong authentication\"), 4, OperationName has_any (\"role\", \"credentials\", \"owner\", \"conditional access\", \"Add application\", \"Add service principal\"), 7, 0)\n        | where Stage > 0\n        | project User, Stage, At = TimeGenerated, IPAddress, What = strcat(OperationName, \": \", Thing, iff(isempty(Extra), \"\", strcat(\" (\", Extra, \")\"))), Thing),\n    (OfficeActivity\n        | where TimeGenerated between (Start .. End) and Operation in (\"New-InboxRule\", \"Set-InboxRule\", \"UpdateInboxRules\", \"Set-Mailbox\")\n        | extend User = tolower(UserId), IPAddress = Address(ClientIP)\n        | join kind=inner Ins on User, IPAddress\n        | extend Name = extract(@'\"Name\":\"Name\",\"Value\":\"([^\"]*)\"', 1, Parameters), Does = case(Parameters has \"DeleteMessage\", \"deletes mail\", Parameters has \"Forward\" or Parameters has \"Redirect\", \"forwards mail\", Parameters has \"MoveToFolder\", \"moves mail\", \"changes mail\"), About = extract(@'\"Name\":\"(?:Subject|Body|From)[A-Za-z]*\",\"Value\":\"([^\"]*)\"', 1, Parameters)\n        | project User, Stage = 5, At = TimeGenerated, IPAddress, What = strcat(\"Inbox rule \\\"\", Name, \"\\\" \", Does, iff(isempty(About), \"\", strcat(\", filter: \", About))), Thing = Name),\n    (OfficeActivity\n        | where TimeGenerated between (Start .. End) and Operation in (\"FileDownloaded\", \"FileSyncDownloadedFull\", \"MailItemsAccessed\")\n        | extend User = tolower(UserId), IPAddress = Address(ClientIP)\n        | join kind=inner Ins on User, IPAddress\n        | summarize At = min(TimeGenerated), N = count(), Files = make_set_if(SourceFileName, isnotempty(SourceFileName), 3) by User, IPAddress, Mail = Operation == \"MailItemsAccessed\", Day = bin(TimeGenerated, 1d)\n        | where N >= 20 or Mail\n        | project User, Stage = 6, At, IPAddress, What = strcat(iff(Mail, strcat(\"Mailbox access, \", N, \" events\"), strcat(N, \" files downloaded, including \", strcat_array(Files, \", \")))), Thing = tostring(N)),\n    (DeviceLogonEvents\n        | where TimeGenerated between (Start - 14d .. End) and ActionType == \"LogonSuccess\"\n        | extend Short = tolower(AccountName), Device = tolower(DeviceName)\n        | join kind=inner (Since | extend Short = tostring(split(User, \"@\")[0])) on Short\n        | summarize At = min(TimeGenerated), AdminAt = minif(TimeGenerated, IsLocalAdmin), From = min(From) by User, Device\n        | extend Moment = case(At between (From .. 10d), At, AdminAt between (From .. 10d), AdminAt, datetime(null))\n        | where isnotnull(Moment)\n        | project User, Stage = 7, At = Moment, IPAddress = \"\", What = strcat(\"First logon to \", Device, iff(AdminAt == Moment, \" with administrator rights\", \"\")), Thing = Device),\n    (AzureActivity\n        | where TimeGenerated between (Start .. End) and OperationNameValue has_any (\"write\", \"delete\", \"action\")\n        | extend User = tolower(Caller), IPAddress = CallerIpAddress\n        | join kind=inner Ins on User, IPAddress\n        | summarize At = min(TimeGenerated), N = count() by User, IPAddress, OperationNameValue\n        | project User, Stage = 7, At, IPAddress, What = strcat(\"Azure: \", OperationNameValue, \" × \", N), Thing = OperationNameValue));\nlet Names = dynamic([\"\", \"Credential access\", \"Valid password\", \"Initial access\", \"Persistence\", \"Defense evasion\", \"Collection\", \"Lateral movement\"]);\n\nlet Paths = Events\n    | summarize Stages = make_set(Stage), Furthest = max(Stage), At = minif(At, Stage >= 2), Last = max(At), Addresses = make_set_if(IPAddress, isnotempty(IPAddress) and Stage >= 2, 3) by User\n    | where Furthest >= 2\n    | extend Steps = array_length(Stages);\n\nlet Counts = union (Events | where Stage == 1 | summarize N = dcount(User) | extend Stage = 1), (Events | where Stage >= 2 | summarize N = dcount(User) by Stage);\nrange Stage from 1 to 7 step 1\n| join kind=leftouter Counts on Stage\n| project Order = Stage, Title = strcat(Stage, \". \", Names[Stage]), Value = coalesce(N, 0), Note = iff(coalesce(N, 0) == 1, \"account\", \"accounts\")",
+        "size": 3,
+        "timeContext": {
+          "durationMs": 7776000000
+        },
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "{Workspace}"
+        ],
+        "visualization": "tiles",
+        "tileSettings": {
+          "titleContent": {
+            "columnMatch": "Title",
+            "formatter": 1
+          },
+          "leftContent": {
+            "columnMatch": "Value",
+            "formatter": 12,
+            "formatOptions": {
+              "min": 0,
+              "max": 5,
+              "palette": "coldHot"
+            },
+            "numberFormat": {
+              "unit": 17,
+              "options": {
+                "style": "decimal",
+                "useGrouping": true,
+                "maximumFractionDigits": 0
+              }
+            }
+          },
+          "showBorder": true,
+          "size": "auto",
+          "subtitleContent": {
+            "columnMatch": "Note",
+            "formatter": 1
+          },
+          "sortCriteriaField": "Order",
+          "sortOrderField": 1
+        }
+      },
+      "name": "funnel"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Start = datetime({TimeRange:startISO});\nlet End = datetime({TimeRange:endISO});\nlet Address = (s:string) { coalesce(extract(@\"(\\d+\\.\\d+\\.\\d+\\.\\d+)\", 1, s), s) };\nlet Good = SigninLogs | where TimeGenerated > Start - 30d and ResultType == \"0\" | project TimeGenerated, User = tolower(UserPrincipalName), IPAddress, Location;\nlet Known = materialize(Good | where TimeGenerated < Start | distinct User, IPAddress, Location);\nlet Tried = materialize(SigninLogs\n    | where TimeGenerated between (Start .. End)\n    | project TimeGenerated, User = tolower(UserPrincipalName), IPAddress, Location, ResultType, App = AppDisplayName, Risk = RiskLevelDuringSignIn);\n// IP addresses with failed sign-ins for ten or more accounts. Shared addresses (office, VPN) also have many successful accounts and are left out.\nlet Sprayers = materialize(Tried\n    | summarize Accounts = dcountif(User, ResultType in (\"50126\", \"50053\", \"50055\", \"50056\", \"50034\")), In = dcountif(User, ResultType == \"0\") by IPAddress\n    | where Accounts >= 10 and In * 4 < Accounts);\nlet Refused = Tried | where ResultType == \"500121\" | summarize Refusals = count() by User, IPAddress;\nlet Doors = materialize(Tried\n    | where ResultType == \"0\" or ResultType in (\"500121\", \"50074\", \"50076\", \"50079\", \"50072\", \"53003\", \"530032\", \"50158\")\n    | summarize First = min(TimeGenerated), FirstIn = minif(TimeGenerated, ResultType == \"0\"), LastIn = maxif(TimeGenerated, ResultType == \"0\"), Times = countif(ResultType == \"0\"), Blocked = make_set_if(ResultType, ResultType != \"0\"), Location = take_any(Location), Risky = countif(Risk in (\"medium\", \"high\")) > 0, Apps = make_set_if(App, ResultType == \"0\", 4) by User, IPAddress\n    | join kind=leftanti (Known | distinct User, IPAddress) on User, IPAddress\n    | join kind=inner (Known | summarize Homes = make_set(Location, 40) by User) on User\n    | lookup kind=leftouter Sprayers on IPAddress\n    | join kind=leftouter Refused on User, IPAddress\n    | extend Signs = set_difference(pack_array(\n        iff(isnotempty(Location) and not(set_has_element(Homes, Location)), strcat(\"new country \", Location), \"\"),\n        iff(isnotnull(Accounts), strcat(\"password spray, \", Accounts, \" accounts\"), \"\"),\n        iff(Risky, \"medium or high risk\", \"\"),\n        iff(coalesce(Refusals, 0) >= 3, strcat(Refusals, \" denied MFA prompts\"), \"\")), dynamic([\"\"]))\n    | where array_length(Signs) >= toint(\"{Signs}\")\n    | project User, IPAddress, First, FirstIn, LastIn, Times, Location, Signs, Apps, Blocked);\nlet Ins = materialize(Doors | where isnotnull(FirstIn));\nlet Since = materialize(Ins | summarize From = min(FirstIn) by User);\nlet Clicked = materialize(UrlClickEvents | where TimeGenerated between (Start .. End) and (ActionType == \"ClickAllowed\" or IsClickedThrough) | project TimeGenerated, User = tolower(AccountUpn), Url);\nlet Events = materialize(union\n    (Tried | where IPAddress in ((Sprayers | project IPAddress)) and ResultType != \"0\" | summarize At = min(TimeGenerated), N = count() by User, IPAddress | project User, Stage = 1, At, IPAddress, What = strcat(\"Password spray, \", Some(N, \"attempt\", \"attempts\")), Thing = \"\"),\n    (Clicked | join kind=inner (Doors | distinct User) on User | project User, Stage = 1, At = TimeGenerated, IPAddress = \"\", What = strcat(\"URL click: \", tostring(parse_url(Url).Host)), Thing = Url),\n    (Doors | where array_length(Blocked) > 0 | project User, Stage = 2, At = First, IPAddress, What = strcat(\"Correct password, blocked by \", iff(set_has_element(Blocked, \"53003\"), \"Conditional Access\", \"multifactor authentication\"), \" (\", Location, \")\"), Thing = \"\"),\n    (Ins | project User, Stage = 3, At = FirstIn, IPAddress, What = strcat(\"Sign-in to \", strcat_array(Apps, \", \"), \". Indicators: \", strcat_array(Signs, \", \")), Thing = \"\"),\n    (AuditLogs\n        | where TimeGenerated between (Start .. End)\n        | extend User = tolower(tostring(InitiatedBy.user.userPrincipalName)), IPAddress = tostring(InitiatedBy.user.ipAddress), Thing = coalesce(tostring(TargetResources[0].userPrincipalName), tostring(TargetResources[0].displayName)), Extra = tostring(AdditionalDetails[0].value)\n        | join kind=inner Ins on User, IPAddress\n        | where TimeGenerated >= FirstIn\n        | extend Stage = case(OperationName has_any (\"security info\", \"Register device\", \"password\", \"Consent to application\", \"strong authentication\"), 4, OperationName has_any (\"role\", \"credentials\", \"owner\", \"conditional access\", \"Add application\", \"Add service principal\"), 7, 0)\n        | where Stage > 0\n        | project User, Stage, At = TimeGenerated, IPAddress, What = strcat(OperationName, \": \", Thing, iff(isempty(Extra), \"\", strcat(\" (\", Extra, \")\"))), Thing),\n    (OfficeActivity\n        | where TimeGenerated between (Start .. End) and Operation in (\"New-InboxRule\", \"Set-InboxRule\", \"UpdateInboxRules\", \"Set-Mailbox\")\n        | extend User = tolower(UserId), IPAddress = Address(ClientIP)\n        | join kind=inner Ins on User, IPAddress\n        | extend Name = extract(@'\"Name\":\"Name\",\"Value\":\"([^\"]*)\"', 1, Parameters), Does = case(Parameters has \"DeleteMessage\", \"deletes mail\", Parameters has \"Forward\" or Parameters has \"Redirect\", \"forwards mail\", Parameters has \"MoveToFolder\", \"moves mail\", \"changes mail\"), About = extract(@'\"Name\":\"(?:Subject|Body|From)[A-Za-z]*\",\"Value\":\"([^\"]*)\"', 1, Parameters)\n        | project User, Stage = 5, At = TimeGenerated, IPAddress, What = strcat(\"Inbox rule \\\"\", Name, \"\\\" \", Does, iff(isempty(About), \"\", strcat(\", filter: \", About))), Thing = Name),\n    (OfficeActivity\n        | where TimeGenerated between (Start .. End) and Operation in (\"FileDownloaded\", \"FileSyncDownloadedFull\", \"MailItemsAccessed\")\n        | extend User = tolower(UserId), IPAddress = Address(ClientIP)\n        | join kind=inner Ins on User, IPAddress\n        | summarize At = min(TimeGenerated), N = count(), Files = make_set_if(SourceFileName, isnotempty(SourceFileName), 3) by User, IPAddress, Mail = Operation == \"MailItemsAccessed\", Day = bin(TimeGenerated, 1d)\n        | where N >= 20 or Mail\n        | project User, Stage = 6, At, IPAddress, What = strcat(iff(Mail, strcat(\"Mailbox access, \", N, \" events\"), strcat(N, \" files downloaded, including \", strcat_array(Files, \", \")))), Thing = tostring(N)),\n    (DeviceLogonEvents\n        | where TimeGenerated between (Start - 14d .. End) and ActionType == \"LogonSuccess\"\n        | extend Short = tolower(AccountName), Device = tolower(DeviceName)\n        | join kind=inner (Since | extend Short = tostring(split(User, \"@\")[0])) on Short\n        | summarize At = min(TimeGenerated), AdminAt = minif(TimeGenerated, IsLocalAdmin), From = min(From) by User, Device\n        | extend Moment = case(At between (From .. 10d), At, AdminAt between (From .. 10d), AdminAt, datetime(null))\n        | where isnotnull(Moment)\n        | project User, Stage = 7, At = Moment, IPAddress = \"\", What = strcat(\"First logon to \", Device, iff(AdminAt == Moment, \" with administrator rights\", \"\")), Thing = Device),\n    (AzureActivity\n        | where TimeGenerated between (Start .. End) and OperationNameValue has_any (\"write\", \"delete\", \"action\")\n        | extend User = tolower(Caller), IPAddress = CallerIpAddress\n        | join kind=inner Ins on User, IPAddress\n        | summarize At = min(TimeGenerated), N = count() by User, IPAddress, OperationNameValue\n        | project User, Stage = 7, At, IPAddress, What = strcat(\"Azure: \", OperationNameValue, \" × \", N), Thing = OperationNameValue));\nlet Names = dynamic([\"\", \"Credential access\", \"Valid password\", \"Initial access\", \"Persistence\", \"Defense evasion\", \"Collection\", \"Lateral movement\"]);\n\nlet Paths = Events\n    | summarize Stages = make_set(Stage), Furthest = max(Stage), At = minif(At, Stage >= 2), Last = max(At), Addresses = make_set_if(IPAddress, isnotempty(IPAddress) and Stage >= 2, 3) by User\n    | where Furthest >= 2\n    | extend Steps = array_length(Stages);\n\nlet Has = (s:dynamic, n:long) { iff(set_has_element(s, n), \"Yes\", \"No\") };\nPaths\n| join kind=leftouter (Ins | mv-expand Sign = Signs to typeof(string) | summarize Why = strcat_array(make_set(Sign), \", \") by User) on User\n| order by Furthest desc, Steps desc, Last desc\n| project Verdict = case(Furthest >= 4, \"Likely compromised\", Furthest == 3, \"Suspicious sign-in\", \"Password exposed\"), User, T1 = Has(Stages, 1), T2 = Has(Stages, 2), T3 = Has(Stages, 3), T4 = Has(Stages, 4), T5 = Has(Stages, 5), T6 = Has(Stages, 6), T7 = Has(Stages, 7), Since = At, Last, Addresses = strcat_array(Addresses, \", \"), Why = coalesce(Why, \"\")",
+        "size": 1,
+        "title": "Accounts by stage reached",
+        "noDataMessage": "No accounts with the selected number of indicators.",
+        "noDataMessageStyle": 3,
+        "timeContext": {
+          "durationMs": 7776000000
+        },
+        "exportedParameters": [
+          {
+            "fieldName": "User",
+            "parameterName": "User",
+            "parameterType": 1,
+            "defaultValue": ""
+          },
+          {
+            "fieldName": "Addresses",
+            "parameterName": "UserAddresses",
+            "parameterType": 1,
+            "defaultValue": ""
+          }
+        ],
+        "showExportToExcel": true,
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "{Workspace}"
+        ],
+        "visualization": "table",
+        "gridSettings": {
+          "formatters": [
+            {
+              "columnMatch": "Verdict",
+              "formatter": 18,
+              "formatOptions": {
+                "thresholdsOptions": "icons",
+                "thresholdsGrid": [
+                  {
+                    "operator": "==",
+                    "thresholdValue": "Likely compromised",
+                    "representation": "4",
+                    "text": "{0}{1}"
+                  },
+                  {
+                    "operator": "==",
+                    "thresholdValue": "Suspicious sign-in",
+                    "representation": "2",
+                    "text": "{0}{1}"
+                  },
+                  {
+                    "operator": "==",
+                    "thresholdValue": "Password exposed",
+                    "representation": "Important",
+                    "text": "{0}{1}"
+                  },
+                  {
+                    "operator": "Default",
+                    "thresholdValue": null,
+                    "representation": "Blank",
+                    "text": "{0}{1}"
+                  }
+                ],
+                "customColumnWidthSetting": "22ch"
+              }
+            },
+            {
+              "columnMatch": "User",
+              "formatter": 1,
+              "formatOptions": {
+                "customColumnWidthSetting": "32ch"
+              }
+            },
+            {
+              "columnMatch": "T1",
+              "formatter": 18,
+              "formatOptions": {
+                "thresholdsOptions": "icons",
+                "thresholdsGrid": [
+                  {
+                    "operator": "==",
+                    "thresholdValue": "Yes",
+                    "representation": "4",
+                    "text": "{1}"
+                  },
+                  {
+                    "operator": "==",
+                    "thresholdValue": "No",
+                    "representation": "Blank",
+                    "text": "{1}"
+                  },
+                  {
+                    "operator": "Default",
+                    "thresholdValue": null,
+                    "representation": "Blank",
+                    "text": "{1}"
+                  }
+                ],
+                "customColumnWidthSetting": "11ch"
+              }
+            },
+            {
+              "columnMatch": "T2",
+              "formatter": 18,
+              "formatOptions": {
+                "thresholdsOptions": "icons",
+                "thresholdsGrid": [
+                  {
+                    "operator": "==",
+                    "thresholdValue": "Yes",
+                    "representation": "4",
+                    "text": "{1}"
+                  },
+                  {
+                    "operator": "==",
+                    "thresholdValue": "No",
+                    "representation": "Blank",
+                    "text": "{1}"
+                  },
+                  {
+                    "operator": "Default",
+                    "thresholdValue": null,
+                    "representation": "Blank",
+                    "text": "{1}"
+                  }
+                ],
+                "customColumnWidthSetting": "11ch"
+              }
+            },
+            {
+              "columnMatch": "T3",
+              "formatter": 18,
+              "formatOptions": {
+                "thresholdsOptions": "icons",
+                "thresholdsGrid": [
+                  {
+                    "operator": "==",
+                    "thresholdValue": "Yes",
+                    "representation": "4",
+                    "text": "{1}"
+                  },
+                  {
+                    "operator": "==",
+                    "thresholdValue": "No",
+                    "representation": "Blank",
+                    "text": "{1}"
+                  },
+                  {
+                    "operator": "Default",
+                    "thresholdValue": null,
+                    "representation": "Blank",
+                    "text": "{1}"
+                  }
+                ],
+                "customColumnWidthSetting": "11ch"
+              }
+            },
+            {
+              "columnMatch": "T4",
+              "formatter": 18,
+              "formatOptions": {
+                "thresholdsOptions": "icons",
+                "thresholdsGrid": [
+                  {
+                    "operator": "==",
+                    "thresholdValue": "Yes",
+                    "representation": "4",
+                    "text": "{1}"
+                  },
+                  {
+                    "operator": "==",
+                    "thresholdValue": "No",
+                    "representation": "Blank",
+                    "text": "{1}"
+                  },
+                  {
+                    "operator": "Default",
+                    "thresholdValue": null,
+                    "representation": "Blank",
+                    "text": "{1}"
+                  }
+                ],
+                "customColumnWidthSetting": "11ch"
+              }
+            },
+            {
+              "columnMatch": "T5",
+              "formatter": 18,
+              "formatOptions": {
+                "thresholdsOptions": "icons",
+                "thresholdsGrid": [
+                  {
+                    "operator": "==",
+                    "thresholdValue": "Yes",
+                    "representation": "4",
+                    "text": "{1}"
+                  },
+                  {
+                    "operator": "==",
+                    "thresholdValue": "No",
+                    "representation": "Blank",
+                    "text": "{1}"
+                  },
+                  {
+                    "operator": "Default",
+                    "thresholdValue": null,
+                    "representation": "Blank",
+                    "text": "{1}"
+                  }
+                ],
+                "customColumnWidthSetting": "11ch"
+              }
+            },
+            {
+              "columnMatch": "T6",
+              "formatter": 18,
+              "formatOptions": {
+                "thresholdsOptions": "icons",
+                "thresholdsGrid": [
+                  {
+                    "operator": "==",
+                    "thresholdValue": "Yes",
+                    "representation": "4",
+                    "text": "{1}"
+                  },
+                  {
+                    "operator": "==",
+                    "thresholdValue": "No",
+                    "representation": "Blank",
+                    "text": "{1}"
+                  },
+                  {
+                    "operator": "Default",
+                    "thresholdValue": null,
+                    "representation": "Blank",
+                    "text": "{1}"
+                  }
+                ],
+                "customColumnWidthSetting": "11ch"
+              }
+            },
+            {
+              "columnMatch": "T7",
+              "formatter": 18,
+              "formatOptions": {
+                "thresholdsOptions": "icons",
+                "thresholdsGrid": [
+                  {
+                    "operator": "==",
+                    "thresholdValue": "Yes",
+                    "representation": "4",
+                    "text": "{1}"
+                  },
+                  {
+                    "operator": "==",
+                    "thresholdValue": "No",
+                    "representation": "Blank",
+                    "text": "{1}"
+                  },
+                  {
+                    "operator": "Default",
+                    "thresholdValue": null,
+                    "representation": "Blank",
+                    "text": "{1}"
+                  }
+                ],
+                "customColumnWidthSetting": "11ch"
+              }
+            },
+            {
+              "columnMatch": "Since",
+              "formatter": 6,
+              "formatOptions": {
+                "customColumnWidthSetting": "20ch"
+              }
+            },
+            {
+              "columnMatch": "Last",
+              "formatter": 6,
+              "formatOptions": {
+                "customColumnWidthSetting": "20ch"
+              }
+            },
+            {
+              "columnMatch": "Addresses",
+              "formatter": 1,
+              "formatOptions": {
+                "customColumnWidthSetting": "24ch"
+              }
+            },
+            {
+              "columnMatch": "Why",
+              "formatter": 1
+            }
+          ],
+          "rowLimit": 250,
+          "filter": true,
+          "labelSettings": [
+            {
+              "columnId": "Verdict",
+              "label": "Assessment"
+            },
+            {
+              "columnId": "User",
+              "label": "Account"
+            },
+            {
+              "columnId": "T1",
+              "label": "1 Credential access"
+            },
+            {
+              "columnId": "T2",
+              "label": "2 Valid password"
+            },
+            {
+              "columnId": "T3",
+              "label": "3 Initial access"
+            },
+            {
+              "columnId": "T4",
+              "label": "4 Persistence"
+            },
+            {
+              "columnId": "T5",
+              "label": "5 Defense evasion"
+            },
+            {
+              "columnId": "T6",
+              "label": "6 Collection"
+            },
+            {
+              "columnId": "T7",
+              "label": "7 Lateral movement"
+            },
+            {
+              "columnId": "Since",
+              "label": "First event"
+            },
+            {
+              "columnId": "Last",
+              "label": "Last event"
+            },
+            {
+              "columnId": "Addresses",
+              "label": "IP addresses"
+            },
+            {
+              "columnId": "Why",
+              "label": "Indicators"
+            }
+          ]
+        }
+      },
+      "name": "paths"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "title": "{User}",
+        "items": [
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Start = datetime({TimeRange:startISO});\nlet End = datetime({TimeRange:endISO});\nlet Address = (s:string) { coalesce(extract(@\"(\\d+\\.\\d+\\.\\d+\\.\\d+)\", 1, s), s) };\nlet Good = SigninLogs | where TimeGenerated > Start - 30d and ResultType == \"0\" | project TimeGenerated, User = tolower(UserPrincipalName), IPAddress, Location;\nlet Known = materialize(Good | where TimeGenerated < Start | distinct User, IPAddress, Location);\nlet Tried = materialize(SigninLogs\n    | where TimeGenerated between (Start .. End)\n    | project TimeGenerated, User = tolower(UserPrincipalName), IPAddress, Location, ResultType, App = AppDisplayName, Risk = RiskLevelDuringSignIn);\n// IP addresses with failed sign-ins for ten or more accounts. Shared addresses (office, VPN) also have many successful accounts and are left out.\nlet Sprayers = materialize(Tried\n    | summarize Accounts = dcountif(User, ResultType in (\"50126\", \"50053\", \"50055\", \"50056\", \"50034\")), In = dcountif(User, ResultType == \"0\") by IPAddress\n    | where Accounts >= 10 and In * 4 < Accounts);\nlet Refused = Tried | where ResultType == \"500121\" | summarize Refusals = count() by User, IPAddress;\nlet Doors = materialize(Tried\n    | where ResultType == \"0\" or ResultType in (\"500121\", \"50074\", \"50076\", \"50079\", \"50072\", \"53003\", \"530032\", \"50158\")\n    | summarize First = min(TimeGenerated), FirstIn = minif(TimeGenerated, ResultType == \"0\"), LastIn = maxif(TimeGenerated, ResultType == \"0\"), Times = countif(ResultType == \"0\"), Blocked = make_set_if(ResultType, ResultType != \"0\"), Location = take_any(Location), Risky = countif(Risk in (\"medium\", \"high\")) > 0, Apps = make_set_if(App, ResultType == \"0\", 4) by User, IPAddress\n    | join kind=leftanti (Known | distinct User, IPAddress) on User, IPAddress\n    | join kind=inner (Known | summarize Homes = make_set(Location, 40) by User) on User\n    | lookup kind=leftouter Sprayers on IPAddress\n    | join kind=leftouter Refused on User, IPAddress\n    | extend Signs = set_difference(pack_array(\n        iff(isnotempty(Location) and not(set_has_element(Homes, Location)), strcat(\"new country \", Location), \"\"),\n        iff(isnotnull(Accounts), strcat(\"password spray, \", Accounts, \" accounts\"), \"\"),\n        iff(Risky, \"medium or high risk\", \"\"),\n        iff(coalesce(Refusals, 0) >= 3, strcat(Refusals, \" denied MFA prompts\"), \"\")), dynamic([\"\"]))\n    | where array_length(Signs) >= toint(\"{Signs}\")\n    | project User, IPAddress, First, FirstIn, LastIn, Times, Location, Signs, Apps, Blocked);\nlet Ins = materialize(Doors | where isnotnull(FirstIn));\nlet Since = materialize(Ins | summarize From = min(FirstIn) by User);\nlet Clicked = materialize(UrlClickEvents | where TimeGenerated between (Start .. End) and (ActionType == \"ClickAllowed\" or IsClickedThrough) | project TimeGenerated, User = tolower(AccountUpn), Url);\nlet Events = materialize(union\n    (Tried | where IPAddress in ((Sprayers | project IPAddress)) and ResultType != \"0\" | summarize At = min(TimeGenerated), N = count() by User, IPAddress | project User, Stage = 1, At, IPAddress, What = strcat(\"Password spray, \", Some(N, \"attempt\", \"attempts\")), Thing = \"\"),\n    (Clicked | join kind=inner (Doors | distinct User) on User | project User, Stage = 1, At = TimeGenerated, IPAddress = \"\", What = strcat(\"URL click: \", tostring(parse_url(Url).Host)), Thing = Url),\n    (Doors | where array_length(Blocked) > 0 | project User, Stage = 2, At = First, IPAddress, What = strcat(\"Correct password, blocked by \", iff(set_has_element(Blocked, \"53003\"), \"Conditional Access\", \"multifactor authentication\"), \" (\", Location, \")\"), Thing = \"\"),\n    (Ins | project User, Stage = 3, At = FirstIn, IPAddress, What = strcat(\"Sign-in to \", strcat_array(Apps, \", \"), \". Indicators: \", strcat_array(Signs, \", \")), Thing = \"\"),\n    (AuditLogs\n        | where TimeGenerated between (Start .. End)\n        | extend User = tolower(tostring(InitiatedBy.user.userPrincipalName)), IPAddress = tostring(InitiatedBy.user.ipAddress), Thing = coalesce(tostring(TargetResources[0].userPrincipalName), tostring(TargetResources[0].displayName)), Extra = tostring(AdditionalDetails[0].value)\n        | join kind=inner Ins on User, IPAddress\n        | where TimeGenerated >= FirstIn\n        | extend Stage = case(OperationName has_any (\"security info\", \"Register device\", \"password\", \"Consent to application\", \"strong authentication\"), 4, OperationName has_any (\"role\", \"credentials\", \"owner\", \"conditional access\", \"Add application\", \"Add service principal\"), 7, 0)\n        | where Stage > 0\n        | project User, Stage, At = TimeGenerated, IPAddress, What = strcat(OperationName, \": \", Thing, iff(isempty(Extra), \"\", strcat(\" (\", Extra, \")\"))), Thing),\n    (OfficeActivity\n        | where TimeGenerated between (Start .. End) and Operation in (\"New-InboxRule\", \"Set-InboxRule\", \"UpdateInboxRules\", \"Set-Mailbox\")\n        | extend User = tolower(UserId), IPAddress = Address(ClientIP)\n        | join kind=inner Ins on User, IPAddress\n        | extend Name = extract(@'\"Name\":\"Name\",\"Value\":\"([^\"]*)\"', 1, Parameters), Does = case(Parameters has \"DeleteMessage\", \"deletes mail\", Parameters has \"Forward\" or Parameters has \"Redirect\", \"forwards mail\", Parameters has \"MoveToFolder\", \"moves mail\", \"changes mail\"), About = extract(@'\"Name\":\"(?:Subject|Body|From)[A-Za-z]*\",\"Value\":\"([^\"]*)\"', 1, Parameters)\n        | project User, Stage = 5, At = TimeGenerated, IPAddress, What = strcat(\"Inbox rule \\\"\", Name, \"\\\" \", Does, iff(isempty(About), \"\", strcat(\", filter: \", About))), Thing = Name),\n    (OfficeActivity\n        | where TimeGenerated between (Start .. End) and Operation in (\"FileDownloaded\", \"FileSyncDownloadedFull\", \"MailItemsAccessed\")\n        | extend User = tolower(UserId), IPAddress = Address(ClientIP)\n        | join kind=inner Ins on User, IPAddress\n        | summarize At = min(TimeGenerated), N = count(), Files = make_set_if(SourceFileName, isnotempty(SourceFileName), 3) by User, IPAddress, Mail = Operation == \"MailItemsAccessed\", Day = bin(TimeGenerated, 1d)\n        | where N >= 20 or Mail\n        | project User, Stage = 6, At, IPAddress, What = strcat(iff(Mail, strcat(\"Mailbox access, \", N, \" events\"), strcat(N, \" files downloaded, including \", strcat_array(Files, \", \")))), Thing = tostring(N)),\n    (DeviceLogonEvents\n        | where TimeGenerated between (Start - 14d .. End) and ActionType == \"LogonSuccess\"\n        | extend Short = tolower(AccountName), Device = tolower(DeviceName)\n        | join kind=inner (Since | extend Short = tostring(split(User, \"@\")[0])) on Short\n        | summarize At = min(TimeGenerated), AdminAt = minif(TimeGenerated, IsLocalAdmin), From = min(From) by User, Device\n        | extend Moment = case(At between (From .. 10d), At, AdminAt between (From .. 10d), AdminAt, datetime(null))\n        | where isnotnull(Moment)\n        | project User, Stage = 7, At = Moment, IPAddress = \"\", What = strcat(\"First logon to \", Device, iff(AdminAt == Moment, \" with administrator rights\", \"\")), Thing = Device),\n    (AzureActivity\n        | where TimeGenerated between (Start .. End) and OperationNameValue has_any (\"write\", \"delete\", \"action\")\n        | extend User = tolower(Caller), IPAddress = CallerIpAddress\n        | join kind=inner Ins on User, IPAddress\n        | summarize At = min(TimeGenerated), N = count() by User, IPAddress, OperationNameValue\n        | project User, Stage = 7, At, IPAddress, What = strcat(\"Azure: \", OperationNameValue, \" × \", N), Thing = OperationNameValue));\nlet Names = dynamic([\"\", \"Credential access\", \"Valid password\", \"Initial access\", \"Persistence\", \"Defense evasion\", \"Collection\", \"Lateral movement\"]);\n\nEvents\n| where User == \"{User}\"\n| summarize arg_min(At, *) by Stage, What\n| order by At asc\n| project Time = At, Step = strcat(Stage, \". \", Names[Stage]), Event = What, [\"IP address\"] = IPAddress, Level = Stage",
+              "size": 0,
+              "title": "Timeline",
+              "timeContext": {
+                "durationMs": 7776000000
+              },
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Time",
+                    "formatter": 6,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "20ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Step",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "startsWith",
+                          "thresholdValue": "1",
+                          "representation": "info",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "startsWith",
+                          "thresholdValue": "2",
+                          "representation": "2",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "startsWith",
+                          "thresholdValue": "3",
+                          "representation": "3",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "regex",
+                          "thresholdValue": "^[4-7]",
+                          "representation": "4",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": "Blank",
+                          "text": "{0}{1}"
+                        }
+                      ],
+                      "customColumnWidthSetting": "24ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Event",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "80ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "IP address",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "18ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Level",
+                    "formatter": 5
+                  }
+                ],
+                "rowLimit": 250,
+                "labelSettings": [
+                  {
+                    "columnId": "Step",
+                    "label": "Stage"
+                  }
+                ]
+              }
+            },
+            "name": "account story"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Start = datetime({TimeRange:startISO});\nlet End = datetime({TimeRange:endISO});\nlet Address = (s:string) { coalesce(extract(@\"(\\d+\\.\\d+\\.\\d+\\.\\d+)\", 1, s), s) };\nlet Good = SigninLogs | where TimeGenerated > Start - 30d and ResultType == \"0\" | project TimeGenerated, User = tolower(UserPrincipalName), IPAddress, Location;\nlet Known = materialize(Good | where TimeGenerated < Start | distinct User, IPAddress, Location);\nlet Tried = materialize(SigninLogs\n    | where TimeGenerated between (Start .. End)\n    | project TimeGenerated, User = tolower(UserPrincipalName), IPAddress, Location, ResultType, App = AppDisplayName, Risk = RiskLevelDuringSignIn);\n// IP addresses with failed sign-ins for ten or more accounts. Shared addresses (office, VPN) also have many successful accounts and are left out.\nlet Sprayers = materialize(Tried\n    | summarize Accounts = dcountif(User, ResultType in (\"50126\", \"50053\", \"50055\", \"50056\", \"50034\")), In = dcountif(User, ResultType == \"0\") by IPAddress\n    | where Accounts >= 10 and In * 4 < Accounts);\nlet Refused = Tried | where ResultType == \"500121\" | summarize Refusals = count() by User, IPAddress;\nlet Doors = materialize(Tried\n    | where ResultType == \"0\" or ResultType in (\"500121\", \"50074\", \"50076\", \"50079\", \"50072\", \"53003\", \"530032\", \"50158\")\n    | summarize First = min(TimeGenerated), FirstIn = minif(TimeGenerated, ResultType == \"0\"), LastIn = maxif(TimeGenerated, ResultType == \"0\"), Times = countif(ResultType == \"0\"), Blocked = make_set_if(ResultType, ResultType != \"0\"), Location = take_any(Location), Risky = countif(Risk in (\"medium\", \"high\")) > 0, Apps = make_set_if(App, ResultType == \"0\", 4) by User, IPAddress\n    | join kind=leftanti (Known | distinct User, IPAddress) on User, IPAddress\n    | join kind=inner (Known | summarize Homes = make_set(Location, 40) by User) on User\n    | lookup kind=leftouter Sprayers on IPAddress\n    | join kind=leftouter Refused on User, IPAddress\n    | extend Signs = set_difference(pack_array(\n        iff(isnotempty(Location) and not(set_has_element(Homes, Location)), strcat(\"new country \", Location), \"\"),\n        iff(isnotnull(Accounts), strcat(\"password spray, \", Accounts, \" accounts\"), \"\"),\n        iff(Risky, \"medium or high risk\", \"\"),\n        iff(coalesce(Refusals, 0) >= 3, strcat(Refusals, \" denied MFA prompts\"), \"\")), dynamic([\"\"]))\n    | where array_length(Signs) >= toint(\"{Signs}\")\n    | project User, IPAddress, First, FirstIn, LastIn, Times, Location, Signs, Apps, Blocked);\nlet Ins = materialize(Doors | where isnotnull(FirstIn));\nlet Since = materialize(Ins | summarize From = min(FirstIn) by User);\nlet Clicked = materialize(UrlClickEvents | where TimeGenerated between (Start .. End) and (ActionType == \"ClickAllowed\" or IsClickedThrough) | project TimeGenerated, User = tolower(AccountUpn), Url);\nlet Events = materialize(union\n    (Tried | where IPAddress in ((Sprayers | project IPAddress)) and ResultType != \"0\" | summarize At = min(TimeGenerated), N = count() by User, IPAddress | project User, Stage = 1, At, IPAddress, What = strcat(\"Password spray, \", Some(N, \"attempt\", \"attempts\")), Thing = \"\"),\n    (Clicked | join kind=inner (Doors | distinct User) on User | project User, Stage = 1, At = TimeGenerated, IPAddress = \"\", What = strcat(\"URL click: \", tostring(parse_url(Url).Host)), Thing = Url),\n    (Doors | where array_length(Blocked) > 0 | project User, Stage = 2, At = First, IPAddress, What = strcat(\"Correct password, blocked by \", iff(set_has_element(Blocked, \"53003\"), \"Conditional Access\", \"multifactor authentication\"), \" (\", Location, \")\"), Thing = \"\"),\n    (Ins | project User, Stage = 3, At = FirstIn, IPAddress, What = strcat(\"Sign-in to \", strcat_array(Apps, \", \"), \". Indicators: \", strcat_array(Signs, \", \")), Thing = \"\"),\n    (AuditLogs\n        | where TimeGenerated between (Start .. End)\n        | extend User = tolower(tostring(InitiatedBy.user.userPrincipalName)), IPAddress = tostring(InitiatedBy.user.ipAddress), Thing = coalesce(tostring(TargetResources[0].userPrincipalName), tostring(TargetResources[0].displayName)), Extra = tostring(AdditionalDetails[0].value)\n        | join kind=inner Ins on User, IPAddress\n        | where TimeGenerated >= FirstIn\n        | extend Stage = case(OperationName has_any (\"security info\", \"Register device\", \"password\", \"Consent to application\", \"strong authentication\"), 4, OperationName has_any (\"role\", \"credentials\", \"owner\", \"conditional access\", \"Add application\", \"Add service principal\"), 7, 0)\n        | where Stage > 0\n        | project User, Stage, At = TimeGenerated, IPAddress, What = strcat(OperationName, \": \", Thing, iff(isempty(Extra), \"\", strcat(\" (\", Extra, \")\"))), Thing),\n    (OfficeActivity\n        | where TimeGenerated between (Start .. End) and Operation in (\"New-InboxRule\", \"Set-InboxRule\", \"UpdateInboxRules\", \"Set-Mailbox\")\n        | extend User = tolower(UserId), IPAddress = Address(ClientIP)\n        | join kind=inner Ins on User, IPAddress\n        | extend Name = extract(@'\"Name\":\"Name\",\"Value\":\"([^\"]*)\"', 1, Parameters), Does = case(Parameters has \"DeleteMessage\", \"deletes mail\", Parameters has \"Forward\" or Parameters has \"Redirect\", \"forwards mail\", Parameters has \"MoveToFolder\", \"moves mail\", \"changes mail\"), About = extract(@'\"Name\":\"(?:Subject|Body|From)[A-Za-z]*\",\"Value\":\"([^\"]*)\"', 1, Parameters)\n        | project User, Stage = 5, At = TimeGenerated, IPAddress, What = strcat(\"Inbox rule \\\"\", Name, \"\\\" \", Does, iff(isempty(About), \"\", strcat(\", filter: \", About))), Thing = Name),\n    (OfficeActivity\n        | where TimeGenerated between (Start .. End) and Operation in (\"FileDownloaded\", \"FileSyncDownloadedFull\", \"MailItemsAccessed\")\n        | extend User = tolower(UserId), IPAddress = Address(ClientIP)\n        | join kind=inner Ins on User, IPAddress\n        | summarize At = min(TimeGenerated), N = count(), Files = make_set_if(SourceFileName, isnotempty(SourceFileName), 3) by User, IPAddress, Mail = Operation == \"MailItemsAccessed\", Day = bin(TimeGenerated, 1d)\n        | where N >= 20 or Mail\n        | project User, Stage = 6, At, IPAddress, What = strcat(iff(Mail, strcat(\"Mailbox access, \", N, \" events\"), strcat(N, \" files downloaded, including \", strcat_array(Files, \", \")))), Thing = tostring(N)),\n    (DeviceLogonEvents\n        | where TimeGenerated between (Start - 14d .. End) and ActionType == \"LogonSuccess\"\n        | extend Short = tolower(AccountName), Device = tolower(DeviceName)\n        | join kind=inner (Since | extend Short = tostring(split(User, \"@\")[0])) on Short\n        | summarize At = min(TimeGenerated), AdminAt = minif(TimeGenerated, IsLocalAdmin), From = min(From) by User, Device\n        | extend Moment = case(At between (From .. 10d), At, AdminAt between (From .. 10d), AdminAt, datetime(null))\n        | where isnotnull(Moment)\n        | project User, Stage = 7, At = Moment, IPAddress = \"\", What = strcat(\"First logon to \", Device, iff(AdminAt == Moment, \" with administrator rights\", \"\")), Thing = Device),\n    (AzureActivity\n        | where TimeGenerated between (Start .. End) and OperationNameValue has_any (\"write\", \"delete\", \"action\")\n        | extend User = tolower(Caller), IPAddress = CallerIpAddress\n        | join kind=inner Ins on User, IPAddress\n        | summarize At = min(TimeGenerated), N = count() by User, IPAddress, OperationNameValue\n        | project User, Stage = 7, At, IPAddress, What = strcat(\"Azure: \", OperationNameValue, \" × \", N), Thing = OperationNameValue));\nlet Names = dynamic([\"\", \"Credential access\", \"Valid password\", \"Initial access\", \"Persistence\", \"Defense evasion\", \"Collection\", \"Lateral movement\"]);\n\nlet List = toscalar(Events | where User == \"{User}\" | summarize make_list(bag_pack(\"Stage\", Stage, \"At\", At, \"IP\", IPAddress, \"What\", What, \"Thing\", Thing), 500));\nlet Mine = print E = List | mv-expand E | project Stage = toint(E.Stage), At = todatetime(E.At), IPAddress = tostring(E.IP), What = tostring(E.What), Thing = tostring(E.Thing);\nlet When = (t:datetime) { strcat(Day(t), \" \", Clock(t)) };\nunion\n    (Mine | where Stage >= 2 | summarize First = min(At) | project O = 1, Action = \"Revoke sessions and reset password\", Target = \"{User}\", Evidence = strcat(\"First event \", When(First), \". Confirm identity by phone or in person\")),\n    (Mine | where Stage == 4 and What has_any (\"security info\", \"strong authentication\") | project O = 2, Action = \"Remove authentication method\", Target = coalesce(extract(@\"\\(([^)]*)\\)$\", 1, What), Thing), Evidence = strcat(\"Registered \", When(At), \" from \", IPAddress)),\n    (Mine | where Stage == 4 and What has \"Register device\" | project O = 2, Action = \"Remove registered device\", Target = Thing, Evidence = strcat(\"Registered \", When(At), \" from \", IPAddress)),\n    (Mine | where Stage == 4 and What has \"Consent\" | project O = 3, Action = \"Revoke app consent\", Target = Thing, Evidence = strcat(coalesce(extract(@\"\\(([^)]*)\\)$\", 1, What), What), \". Not removed by a password reset\")),\n    (Mine | where Stage == 5 | project O = 4, Action = \"Delete inbox rule\", Target = Thing, Evidence = strcat(What, \", created \", When(At))),\n    (Mine | where Stage == 6 | project O = 5, Action = \"Notify data owner\", Target = strcat(Thing, \" events\"), Evidence = strcat(What, \", from \", When(At))),\n    (Mine | where Stage == 7 and What startswith \"First logon\" | project O = 6, Action = \"Investigate or isolate device\", Target = Thing, Evidence = strcat(What, \", \", When(At))),\n    (Mine | where Stage == 7 and What !startswith \"First logon\" | project O = 7, Action = \"Review and revert change\", Target = Thing, Evidence = strcat(What, \", \", When(At))),\n    (Mine\n        | where Stage >= 2 and isnotempty(IPAddress)\n        | distinct IPAddress\n        | join kind=leftouter (Tried | where User != \"{User}\" | summarize Others = dcount(User), In = dcountif(User, ResultType == \"0\") by IPAddress) on IPAddress\n        | project O = 8, Action = \"Block IP address\", Target = IPAddress, Evidence = strcat(coalesce(Others, 0), \" other accounts attempted, \", coalesce(In, 0), \" succeeded\")),\n    (Mine | where Stage >= 3 | summarize First = min(At) | where isnotnull(First) | project O = 9, Action = \"Review sent mail\", Target = \"{User}\", Evidence = strcat(\"Since \", When(First)))\n| order by O asc\n| project Step = row_number(), Action, Target, Evidence",
+              "size": 0,
+              "title": "Remediation",
+              "timeContext": {
+                "durationMs": 7776000000
+              },
+              "showExportToExcel": true,
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Step",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "7ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Action",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "36ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Target",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "36ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Evidence",
+                    "formatter": 1
+                  }
+                ],
+                "rowLimit": 250
+              }
+            },
+            "name": "account todo"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Start = datetime({TimeRange:startISO});\nlet End = datetime({TimeRange:endISO});\nlet Address = (s:string) { coalesce(extract(@\"(\\d+\\.\\d+\\.\\d+\\.\\d+)\", 1, s), s) };\nlet Good = SigninLogs | where TimeGenerated > Start - 30d and ResultType == \"0\" | project TimeGenerated, User = tolower(UserPrincipalName), IPAddress, Location;\nlet Known = materialize(Good | where TimeGenerated < Start | distinct User, IPAddress, Location);\nlet Tried = materialize(SigninLogs\n    | where TimeGenerated between (Start .. End)\n    | project TimeGenerated, User = tolower(UserPrincipalName), IPAddress, Location, ResultType, App = AppDisplayName, Risk = RiskLevelDuringSignIn);\n// IP addresses with failed sign-ins for ten or more accounts. Shared addresses (office, VPN) also have many successful accounts and are left out.\nlet Sprayers = materialize(Tried\n    | summarize Accounts = dcountif(User, ResultType in (\"50126\", \"50053\", \"50055\", \"50056\", \"50034\")), In = dcountif(User, ResultType == \"0\") by IPAddress\n    | where Accounts >= 10 and In * 4 < Accounts);\nlet Refused = Tried | where ResultType == \"500121\" | summarize Refusals = count() by User, IPAddress;\nlet Doors = materialize(Tried\n    | where ResultType == \"0\" or ResultType in (\"500121\", \"50074\", \"50076\", \"50079\", \"50072\", \"53003\", \"530032\", \"50158\")\n    | summarize First = min(TimeGenerated), FirstIn = minif(TimeGenerated, ResultType == \"0\"), LastIn = maxif(TimeGenerated, ResultType == \"0\"), Times = countif(ResultType == \"0\"), Blocked = make_set_if(ResultType, ResultType != \"0\"), Location = take_any(Location), Risky = countif(Risk in (\"medium\", \"high\")) > 0, Apps = make_set_if(App, ResultType == \"0\", 4) by User, IPAddress\n    | join kind=leftanti (Known | distinct User, IPAddress) on User, IPAddress\n    | join kind=inner (Known | summarize Homes = make_set(Location, 40) by User) on User\n    | lookup kind=leftouter Sprayers on IPAddress\n    | join kind=leftouter Refused on User, IPAddress\n    | extend Signs = set_difference(pack_array(\n        iff(isnotempty(Location) and not(set_has_element(Homes, Location)), strcat(\"new country \", Location), \"\"),\n        iff(isnotnull(Accounts), strcat(\"password spray, \", Accounts, \" accounts\"), \"\"),\n        iff(Risky, \"medium or high risk\", \"\"),\n        iff(coalesce(Refusals, 0) >= 3, strcat(Refusals, \" denied MFA prompts\"), \"\")), dynamic([\"\"]))\n    | where array_length(Signs) >= toint(\"{Signs}\")\n    | project User, IPAddress, First, FirstIn, LastIn, Times, Location, Signs, Apps, Blocked);\nlet Ins = materialize(Doors | where isnotnull(FirstIn));\nlet Since = materialize(Ins | summarize From = min(FirstIn) by User);\nlet Clicked = materialize(UrlClickEvents | where TimeGenerated between (Start .. End) and (ActionType == \"ClickAllowed\" or IsClickedThrough) | project TimeGenerated, User = tolower(AccountUpn), Url);\nlet Events = materialize(union\n    (Tried | where IPAddress in ((Sprayers | project IPAddress)) and ResultType != \"0\" | summarize At = min(TimeGenerated), N = count() by User, IPAddress | project User, Stage = 1, At, IPAddress, What = strcat(\"Password spray, \", Some(N, \"attempt\", \"attempts\")), Thing = \"\"),\n    (Clicked | join kind=inner (Doors | distinct User) on User | project User, Stage = 1, At = TimeGenerated, IPAddress = \"\", What = strcat(\"URL click: \", tostring(parse_url(Url).Host)), Thing = Url),\n    (Doors | where array_length(Blocked) > 0 | project User, Stage = 2, At = First, IPAddress, What = strcat(\"Correct password, blocked by \", iff(set_has_element(Blocked, \"53003\"), \"Conditional Access\", \"multifactor authentication\"), \" (\", Location, \")\"), Thing = \"\"),\n    (Ins | project User, Stage = 3, At = FirstIn, IPAddress, What = strcat(\"Sign-in to \", strcat_array(Apps, \", \"), \". Indicators: \", strcat_array(Signs, \", \")), Thing = \"\"),\n    (AuditLogs\n        | where TimeGenerated between (Start .. End)\n        | extend User = tolower(tostring(InitiatedBy.user.userPrincipalName)), IPAddress = tostring(InitiatedBy.user.ipAddress), Thing = coalesce(tostring(TargetResources[0].userPrincipalName), tostring(TargetResources[0].displayName)), Extra = tostring(AdditionalDetails[0].value)\n        | join kind=inner Ins on User, IPAddress\n        | where TimeGenerated >= FirstIn\n        | extend Stage = case(OperationName has_any (\"security info\", \"Register device\", \"password\", \"Consent to application\", \"strong authentication\"), 4, OperationName has_any (\"role\", \"credentials\", \"owner\", \"conditional access\", \"Add application\", \"Add service principal\"), 7, 0)\n        | where Stage > 0\n        | project User, Stage, At = TimeGenerated, IPAddress, What = strcat(OperationName, \": \", Thing, iff(isempty(Extra), \"\", strcat(\" (\", Extra, \")\"))), Thing),\n    (OfficeActivity\n        | where TimeGenerated between (Start .. End) and Operation in (\"New-InboxRule\", \"Set-InboxRule\", \"UpdateInboxRules\", \"Set-Mailbox\")\n        | extend User = tolower(UserId), IPAddress = Address(ClientIP)\n        | join kind=inner Ins on User, IPAddress\n        | extend Name = extract(@'\"Name\":\"Name\",\"Value\":\"([^\"]*)\"', 1, Parameters), Does = case(Parameters has \"DeleteMessage\", \"deletes mail\", Parameters has \"Forward\" or Parameters has \"Redirect\", \"forwards mail\", Parameters has \"MoveToFolder\", \"moves mail\", \"changes mail\"), About = extract(@'\"Name\":\"(?:Subject|Body|From)[A-Za-z]*\",\"Value\":\"([^\"]*)\"', 1, Parameters)\n        | project User, Stage = 5, At = TimeGenerated, IPAddress, What = strcat(\"Inbox rule \\\"\", Name, \"\\\" \", Does, iff(isempty(About), \"\", strcat(\", filter: \", About))), Thing = Name),\n    (OfficeActivity\n        | where TimeGenerated between (Start .. End) and Operation in (\"FileDownloaded\", \"FileSyncDownloadedFull\", \"MailItemsAccessed\")\n        | extend User = tolower(UserId), IPAddress = Address(ClientIP)\n        | join kind=inner Ins on User, IPAddress\n        | summarize At = min(TimeGenerated), N = count(), Files = make_set_if(SourceFileName, isnotempty(SourceFileName), 3) by User, IPAddress, Mail = Operation == \"MailItemsAccessed\", Day = bin(TimeGenerated, 1d)\n        | where N >= 20 or Mail\n        | project User, Stage = 6, At, IPAddress, What = strcat(iff(Mail, strcat(\"Mailbox access, \", N, \" events\"), strcat(N, \" files downloaded, including \", strcat_array(Files, \", \")))), Thing = tostring(N)),\n    (DeviceLogonEvents\n        | where TimeGenerated between (Start - 14d .. End) and ActionType == \"LogonSuccess\"\n        | extend Short = tolower(AccountName), Device = tolower(DeviceName)\n        | join kind=inner (Since | extend Short = tostring(split(User, \"@\")[0])) on Short\n        | summarize At = min(TimeGenerated), AdminAt = minif(TimeGenerated, IsLocalAdmin), From = min(From) by User, Device\n        | extend Moment = case(At between (From .. 10d), At, AdminAt between (From .. 10d), AdminAt, datetime(null))\n        | where isnotnull(Moment)\n        | project User, Stage = 7, At = Moment, IPAddress = \"\", What = strcat(\"First logon to \", Device, iff(AdminAt == Moment, \" with administrator rights\", \"\")), Thing = Device),\n    (AzureActivity\n        | where TimeGenerated between (Start .. End) and OperationNameValue has_any (\"write\", \"delete\", \"action\")\n        | extend User = tolower(Caller), IPAddress = CallerIpAddress\n        | join kind=inner Ins on User, IPAddress\n        | summarize At = min(TimeGenerated), N = count() by User, IPAddress, OperationNameValue\n        | project User, Stage = 7, At, IPAddress, What = strcat(\"Azure: \", OperationNameValue, \" × \", N), Thing = OperationNameValue));\nlet Names = dynamic([\"\", \"Credential access\", \"Valid password\", \"Initial access\", \"Persistence\", \"Defense evasion\", \"Collection\", \"Lateral movement\"]);\n\nlet Bad = Events | where User == \"{User}\" and Stage >= 2 and isnotempty(IPAddress) | distinct IPAddress;\nTried\n| where IPAddress in (Bad)\n| summarize Tries = count(), Success = countif(ResultType == \"0\"), First = min(TimeGenerated), Last = max(TimeGenerated), Address = take_any(IPAddress) by Account = User\n| extend Result = iff(Success > 0, \"Succeeded\", \"Failed\")\n| order by Success desc, Tries desc\n| project Result, Account, Attempts = Tries, Successful = Success, [\"IP address\"] = Address, First, Last",
+              "size": 1,
+              "title": "Accounts attempted from the same IP address",
+              "timeContext": {
+                "durationMs": 7776000000
+              },
+              "showExportToExcel": true,
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Result",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Succeeded",
+                          "representation": "4",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Failed",
+                          "representation": "success",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": "Blank",
+                          "text": "{0}{1}"
+                        }
+                      ],
+                      "customColumnWidthSetting": "14ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Account",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "34ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Attempts",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange",
+                      "customColumnWidthSetting": "12ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Successful",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "12ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "IP address",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "18ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "First",
+                    "formatter": 6,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "20ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Last",
+                    "formatter": 6
+                  }
+                ],
+                "rowLimit": 250,
+                "filter": true
+              }
+            },
+            "name": "account others"
+          },
+          {
+            "type": 11,
+            "content": {
+              "version": "LinkItem/1.0",
+              "style": "nav",
+              "links": [
+                {
+                  "id": "05746092-ed5a-52c3-be92-83cf410dbbbe",
+                  "cellValue": "{EntityBook}",
+                  "linkTarget": "WorkbookTemplate",
+                  "linkLabel": "Open entity investigation: {User}",
+                  "style": "primary",
+                  "linkIsContextBlade": true,
+                  "workbookContext": {
+                    "componentIdSource": "workbook",
+                    "resourceIdsSource": "workbook",
+                    "templateIdSource": "parameter",
+                    "templateId": "EntityBook",
+                    "typeSource": "static",
+                    "type": "sentinel",
+                    "gallerySource": "workbook",
+                    "locationSource": "default",
+                    "viewerMode": true,
+                    "passSpecificParams": true,
+                    "templateParameters": [
+                      {
+                        "name": "Entity",
+                        "source": "parameter",
+                        "value": "User"
+                      },
+                      {
+                        "name": "Workspace",
+                        "source": "parameter",
+                        "value": "Workspace"
+                      },
+                      {
+                        "name": "Data",
+                        "source": "parameter",
+                        "value": "Data"
+                      },
+                      {
+                        "name": "TimeRange",
+                        "source": "parameter",
+                        "value": "TimeRange"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "name": "account link",
+            "conditionalVisibility": {
+              "parameterName": "EntityBook",
+              "comparison": "isNotEqualTo",
+              "value": ""
+            }
+          }
+        ]
+      },
+      "name": "account",
+      "conditionalVisibility": {
+        "parameterName": "User",
+        "comparison": "isNotEqualTo",
+        "value": ""
+      },
+      "styleSettings": {
+        "margin": "8px 0",
+        "showBorder": true
+      }
+    },
+    {
+      "type": 11,
+      "content": {
+        "version": "LinkItem/1.0",
+        "style": "tabs",
+        "links": [
+          {
+            "id": "25475514-ad61-57c0-8a5c-23be7f5e1d19",
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Password spray",
+            "subTarget": "sprays",
+            "style": "link"
+          },
+          {
+            "id": "9d989afe-ff40-5ca2-b78a-7625584e0cc8",
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Suspicious sign-ins",
+            "subTarget": "doors",
+            "style": "link"
+          },
+          {
+            "id": "67341a74-cc1f-5ed1-9e93-669622fefbcd",
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Denied MFA prompts",
+            "subTarget": "prompts",
+            "style": "link"
+          }
+        ]
+      },
+      "name": "tabs"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Start = datetime({TimeRange:startISO});\nlet End = datetime({TimeRange:endISO});\nlet Address = (s:string) { coalesce(extract(@\"(\\d+\\.\\d+\\.\\d+\\.\\d+)\", 1, s), s) };\nlet Good = SigninLogs | where TimeGenerated > Start - 30d and ResultType == \"0\" | project TimeGenerated, User = tolower(UserPrincipalName), IPAddress, Location;\nlet Known = materialize(Good | where TimeGenerated < Start | distinct User, IPAddress, Location);\nlet Tried = materialize(SigninLogs\n    | where TimeGenerated between (Start .. End)\n    | project TimeGenerated, User = tolower(UserPrincipalName), IPAddress, Location, ResultType, App = AppDisplayName, Risk = RiskLevelDuringSignIn);\n// IP addresses with failed sign-ins for ten or more accounts. Shared addresses (office, VPN) also have many successful accounts and are left out.\nlet Sprayers = materialize(Tried\n    | summarize Accounts = dcountif(User, ResultType in (\"50126\", \"50053\", \"50055\", \"50056\", \"50034\")), In = dcountif(User, ResultType == \"0\") by IPAddress\n    | where Accounts >= 10 and In * 4 < Accounts);\nlet Refused = Tried | where ResultType == \"500121\" | summarize Refusals = count() by User, IPAddress;\nlet Doors = materialize(Tried\n    | where ResultType == \"0\" or ResultType in (\"500121\", \"50074\", \"50076\", \"50079\", \"50072\", \"53003\", \"530032\", \"50158\")\n    | summarize First = min(TimeGenerated), FirstIn = minif(TimeGenerated, ResultType == \"0\"), LastIn = maxif(TimeGenerated, ResultType == \"0\"), Times = countif(ResultType == \"0\"), Blocked = make_set_if(ResultType, ResultType != \"0\"), Location = take_any(Location), Risky = countif(Risk in (\"medium\", \"high\")) > 0, Apps = make_set_if(App, ResultType == \"0\", 4) by User, IPAddress\n    | join kind=leftanti (Known | distinct User, IPAddress) on User, IPAddress\n    | join kind=inner (Known | summarize Homes = make_set(Location, 40) by User) on User\n    | lookup kind=leftouter Sprayers on IPAddress\n    | join kind=leftouter Refused on User, IPAddress\n    | extend Signs = set_difference(pack_array(\n        iff(isnotempty(Location) and not(set_has_element(Homes, Location)), strcat(\"new country \", Location), \"\"),\n        iff(isnotnull(Accounts), strcat(\"password spray, \", Accounts, \" accounts\"), \"\"),\n        iff(Risky, \"medium or high risk\", \"\"),\n        iff(coalesce(Refusals, 0) >= 3, strcat(Refusals, \" denied MFA prompts\"), \"\")), dynamic([\"\"]))\n    | where array_length(Signs) >= toint(\"{Signs}\")\n    | project User, IPAddress, First, FirstIn, LastIn, Times, Location, Signs, Apps, Blocked);\nlet Ins = materialize(Doors | where isnotnull(FirstIn));\nlet Since = materialize(Ins | summarize From = min(FirstIn) by User);\nlet Clicked = materialize(UrlClickEvents | where TimeGenerated between (Start .. End) and (ActionType == \"ClickAllowed\" or IsClickedThrough) | project TimeGenerated, User = tolower(AccountUpn), Url);\nlet Events = materialize(union\n    (Tried | where IPAddress in ((Sprayers | project IPAddress)) and ResultType != \"0\" | summarize At = min(TimeGenerated), N = count() by User, IPAddress | project User, Stage = 1, At, IPAddress, What = strcat(\"Password spray, \", Some(N, \"attempt\", \"attempts\")), Thing = \"\"),\n    (Clicked | join kind=inner (Doors | distinct User) on User | project User, Stage = 1, At = TimeGenerated, IPAddress = \"\", What = strcat(\"URL click: \", tostring(parse_url(Url).Host)), Thing = Url),\n    (Doors | where array_length(Blocked) > 0 | project User, Stage = 2, At = First, IPAddress, What = strcat(\"Correct password, blocked by \", iff(set_has_element(Blocked, \"53003\"), \"Conditional Access\", \"multifactor authentication\"), \" (\", Location, \")\"), Thing = \"\"),\n    (Ins | project User, Stage = 3, At = FirstIn, IPAddress, What = strcat(\"Sign-in to \", strcat_array(Apps, \", \"), \". Indicators: \", strcat_array(Signs, \", \")), Thing = \"\"),\n    (AuditLogs\n        | where TimeGenerated between (Start .. End)\n        | extend User = tolower(tostring(InitiatedBy.user.userPrincipalName)), IPAddress = tostring(InitiatedBy.user.ipAddress), Thing = coalesce(tostring(TargetResources[0].userPrincipalName), tostring(TargetResources[0].displayName)), Extra = tostring(AdditionalDetails[0].value)\n        | join kind=inner Ins on User, IPAddress\n        | where TimeGenerated >= FirstIn\n        | extend Stage = case(OperationName has_any (\"security info\", \"Register device\", \"password\", \"Consent to application\", \"strong authentication\"), 4, OperationName has_any (\"role\", \"credentials\", \"owner\", \"conditional access\", \"Add application\", \"Add service principal\"), 7, 0)\n        | where Stage > 0\n        | project User, Stage, At = TimeGenerated, IPAddress, What = strcat(OperationName, \": \", Thing, iff(isempty(Extra), \"\", strcat(\" (\", Extra, \")\"))), Thing),\n    (OfficeActivity\n        | where TimeGenerated between (Start .. End) and Operation in (\"New-InboxRule\", \"Set-InboxRule\", \"UpdateInboxRules\", \"Set-Mailbox\")\n        | extend User = tolower(UserId), IPAddress = Address(ClientIP)\n        | join kind=inner Ins on User, IPAddress\n        | extend Name = extract(@'\"Name\":\"Name\",\"Value\":\"([^\"]*)\"', 1, Parameters), Does = case(Parameters has \"DeleteMessage\", \"deletes mail\", Parameters has \"Forward\" or Parameters has \"Redirect\", \"forwards mail\", Parameters has \"MoveToFolder\", \"moves mail\", \"changes mail\"), About = extract(@'\"Name\":\"(?:Subject|Body|From)[A-Za-z]*\",\"Value\":\"([^\"]*)\"', 1, Parameters)\n        | project User, Stage = 5, At = TimeGenerated, IPAddress, What = strcat(\"Inbox rule \\\"\", Name, \"\\\" \", Does, iff(isempty(About), \"\", strcat(\", filter: \", About))), Thing = Name),\n    (OfficeActivity\n        | where TimeGenerated between (Start .. End) and Operation in (\"FileDownloaded\", \"FileSyncDownloadedFull\", \"MailItemsAccessed\")\n        | extend User = tolower(UserId), IPAddress = Address(ClientIP)\n        | join kind=inner Ins on User, IPAddress\n        | summarize At = min(TimeGenerated), N = count(), Files = make_set_if(SourceFileName, isnotempty(SourceFileName), 3) by User, IPAddress, Mail = Operation == \"MailItemsAccessed\", Day = bin(TimeGenerated, 1d)\n        | where N >= 20 or Mail\n        | project User, Stage = 6, At, IPAddress, What = strcat(iff(Mail, strcat(\"Mailbox access, \", N, \" events\"), strcat(N, \" files downloaded, including \", strcat_array(Files, \", \")))), Thing = tostring(N)),\n    (DeviceLogonEvents\n        | where TimeGenerated between (Start - 14d .. End) and ActionType == \"LogonSuccess\"\n        | extend Short = tolower(AccountName), Device = tolower(DeviceName)\n        | join kind=inner (Since | extend Short = tostring(split(User, \"@\")[0])) on Short\n        | summarize At = min(TimeGenerated), AdminAt = minif(TimeGenerated, IsLocalAdmin), From = min(From) by User, Device\n        | extend Moment = case(At between (From .. 10d), At, AdminAt between (From .. 10d), AdminAt, datetime(null))\n        | where isnotnull(Moment)\n        | project User, Stage = 7, At = Moment, IPAddress = \"\", What = strcat(\"First logon to \", Device, iff(AdminAt == Moment, \" with administrator rights\", \"\")), Thing = Device),\n    (AzureActivity\n        | where TimeGenerated between (Start .. End) and OperationNameValue has_any (\"write\", \"delete\", \"action\")\n        | extend User = tolower(Caller), IPAddress = CallerIpAddress\n        | join kind=inner Ins on User, IPAddress\n        | summarize At = min(TimeGenerated), N = count() by User, IPAddress, OperationNameValue\n        | project User, Stage = 7, At, IPAddress, What = strcat(\"Azure: \", OperationNameValue, \" × \", N), Thing = OperationNameValue));\nlet Names = dynamic([\"\", \"Credential access\", \"Valid password\", \"Initial access\", \"Persistence\", \"Defense evasion\", \"Collection\", \"Lateral movement\"]);\n\nTried\n| where IPAddress in ((Sprayers | project IPAddress))\n| summarize Accounts = dcount(User), Tries = count(), GotIn = make_set_if(User, ResultType == \"0\", 10), Locked = dcountif(User, ResultType == \"50053\"), First = min(TimeGenerated), Last = max(TimeGenerated), Country = take_any(Location), Apps = make_set(App, 3) by Address = IPAddress\n| extend Result = iff(array_length(GotIn) > 0, \"Succeeded\", \"Failed\")\n| order by array_length(GotIn) desc, Accounts desc\n| project Result, [\"IP address\"] = Address, Country, Accounts, Attempts = Tries, Locked, [\"Successful accounts\"] = strcat_array(GotIn, \", \"), First, Last, Apps = strcat_array(Apps, \", \")",
+              "size": 1,
+              "title": "IP addresses with failed sign-ins for ten or more accounts",
+              "noDataMessage": "No password spray detected in the selected time range.",
+              "noDataMessageStyle": 3,
+              "timeContext": {
+                "durationMs": 7776000000
+              },
+              "showExportToExcel": true,
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Result",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Succeeded",
+                          "representation": "4",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Failed",
+                          "representation": "success",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": "Blank",
+                          "text": "{0}{1}"
+                        }
+                      ],
+                      "customColumnWidthSetting": "14ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "IP address",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "18ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Country",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "10ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Accounts",
+                    "formatter": 3,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange",
+                      "customColumnWidthSetting": "16ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Attempts",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "11ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Locked",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "10ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Successful accounts",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "46ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "First",
+                    "formatter": 6,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "20ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Last",
+                    "formatter": 6,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "20ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Apps",
+                    "formatter": 1
+                  }
+                ],
+                "rowLimit": 250,
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "Locked",
+                    "label": "Locked out"
+                  }
+                ]
+              }
+            },
+            "name": "sprays table"
+          }
+        ]
+      },
+      "name": "sprays",
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "sprays"
+      }
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Start = datetime({TimeRange:startISO});\nlet End = datetime({TimeRange:endISO});\nlet Address = (s:string) { coalesce(extract(@\"(\\d+\\.\\d+\\.\\d+\\.\\d+)\", 1, s), s) };\nlet Good = SigninLogs | where TimeGenerated > Start - 30d and ResultType == \"0\" | project TimeGenerated, User = tolower(UserPrincipalName), IPAddress, Location;\nlet Known = materialize(Good | where TimeGenerated < Start | distinct User, IPAddress, Location);\nlet Tried = materialize(SigninLogs\n    | where TimeGenerated between (Start .. End)\n    | project TimeGenerated, User = tolower(UserPrincipalName), IPAddress, Location, ResultType, App = AppDisplayName, Risk = RiskLevelDuringSignIn);\n// IP addresses with failed sign-ins for ten or more accounts. Shared addresses (office, VPN) also have many successful accounts and are left out.\nlet Sprayers = materialize(Tried\n    | summarize Accounts = dcountif(User, ResultType in (\"50126\", \"50053\", \"50055\", \"50056\", \"50034\")), In = dcountif(User, ResultType == \"0\") by IPAddress\n    | where Accounts >= 10 and In * 4 < Accounts);\nlet Refused = Tried | where ResultType == \"500121\" | summarize Refusals = count() by User, IPAddress;\nlet Doors = materialize(Tried\n    | where ResultType == \"0\" or ResultType in (\"500121\", \"50074\", \"50076\", \"50079\", \"50072\", \"53003\", \"530032\", \"50158\")\n    | summarize First = min(TimeGenerated), FirstIn = minif(TimeGenerated, ResultType == \"0\"), LastIn = maxif(TimeGenerated, ResultType == \"0\"), Times = countif(ResultType == \"0\"), Blocked = make_set_if(ResultType, ResultType != \"0\"), Location = take_any(Location), Risky = countif(Risk in (\"medium\", \"high\")) > 0, Apps = make_set_if(App, ResultType == \"0\", 4) by User, IPAddress\n    | join kind=leftanti (Known | distinct User, IPAddress) on User, IPAddress\n    | join kind=inner (Known | summarize Homes = make_set(Location, 40) by User) on User\n    | lookup kind=leftouter Sprayers on IPAddress\n    | join kind=leftouter Refused on User, IPAddress\n    | extend Signs = set_difference(pack_array(\n        iff(isnotempty(Location) and not(set_has_element(Homes, Location)), strcat(\"new country \", Location), \"\"),\n        iff(isnotnull(Accounts), strcat(\"password spray, \", Accounts, \" accounts\"), \"\"),\n        iff(Risky, \"medium or high risk\", \"\"),\n        iff(coalesce(Refusals, 0) >= 3, strcat(Refusals, \" denied MFA prompts\"), \"\")), dynamic([\"\"]))\n    | where array_length(Signs) >= 1\n    | project User, IPAddress, First, FirstIn, LastIn, Times, Location, Signs, Apps, Blocked);\nlet Ins = materialize(Doors | where isnotnull(FirstIn));\nlet Since = materialize(Ins | summarize From = min(FirstIn) by User);\nlet Clicked = materialize(UrlClickEvents | where TimeGenerated between (Start .. End) and (ActionType == \"ClickAllowed\" or IsClickedThrough) | project TimeGenerated, User = tolower(AccountUpn), Url);\nlet Events = materialize(union\n    (Tried | where IPAddress in ((Sprayers | project IPAddress)) and ResultType != \"0\" | summarize At = min(TimeGenerated), N = count() by User, IPAddress | project User, Stage = 1, At, IPAddress, What = strcat(\"Password spray, \", Some(N, \"attempt\", \"attempts\")), Thing = \"\"),\n    (Clicked | join kind=inner (Doors | distinct User) on User | project User, Stage = 1, At = TimeGenerated, IPAddress = \"\", What = strcat(\"URL click: \", tostring(parse_url(Url).Host)), Thing = Url),\n    (Doors | where array_length(Blocked) > 0 | project User, Stage = 2, At = First, IPAddress, What = strcat(\"Correct password, blocked by \", iff(set_has_element(Blocked, \"53003\"), \"Conditional Access\", \"multifactor authentication\"), \" (\", Location, \")\"), Thing = \"\"),\n    (Ins | project User, Stage = 3, At = FirstIn, IPAddress, What = strcat(\"Sign-in to \", strcat_array(Apps, \", \"), \". Indicators: \", strcat_array(Signs, \", \")), Thing = \"\"),\n    (AuditLogs\n        | where TimeGenerated between (Start .. End)\n        | extend User = tolower(tostring(InitiatedBy.user.userPrincipalName)), IPAddress = tostring(InitiatedBy.user.ipAddress), Thing = coalesce(tostring(TargetResources[0].userPrincipalName), tostring(TargetResources[0].displayName)), Extra = tostring(AdditionalDetails[0].value)\n        | join kind=inner Ins on User, IPAddress\n        | where TimeGenerated >= FirstIn\n        | extend Stage = case(OperationName has_any (\"security info\", \"Register device\", \"password\", \"Consent to application\", \"strong authentication\"), 4, OperationName has_any (\"role\", \"credentials\", \"owner\", \"conditional access\", \"Add application\", \"Add service principal\"), 7, 0)\n        | where Stage > 0\n        | project User, Stage, At = TimeGenerated, IPAddress, What = strcat(OperationName, \": \", Thing, iff(isempty(Extra), \"\", strcat(\" (\", Extra, \")\"))), Thing),\n    (OfficeActivity\n        | where TimeGenerated between (Start .. End) and Operation in (\"New-InboxRule\", \"Set-InboxRule\", \"UpdateInboxRules\", \"Set-Mailbox\")\n        | extend User = tolower(UserId), IPAddress = Address(ClientIP)\n        | join kind=inner Ins on User, IPAddress\n        | extend Name = extract(@'\"Name\":\"Name\",\"Value\":\"([^\"]*)\"', 1, Parameters), Does = case(Parameters has \"DeleteMessage\", \"deletes mail\", Parameters has \"Forward\" or Parameters has \"Redirect\", \"forwards mail\", Parameters has \"MoveToFolder\", \"moves mail\", \"changes mail\"), About = extract(@'\"Name\":\"(?:Subject|Body|From)[A-Za-z]*\",\"Value\":\"([^\"]*)\"', 1, Parameters)\n        | project User, Stage = 5, At = TimeGenerated, IPAddress, What = strcat(\"Inbox rule \\\"\", Name, \"\\\" \", Does, iff(isempty(About), \"\", strcat(\", filter: \", About))), Thing = Name),\n    (OfficeActivity\n        | where TimeGenerated between (Start .. End) and Operation in (\"FileDownloaded\", \"FileSyncDownloadedFull\", \"MailItemsAccessed\")\n        | extend User = tolower(UserId), IPAddress = Address(ClientIP)\n        | join kind=inner Ins on User, IPAddress\n        | summarize At = min(TimeGenerated), N = count(), Files = make_set_if(SourceFileName, isnotempty(SourceFileName), 3) by User, IPAddress, Mail = Operation == \"MailItemsAccessed\", Day = bin(TimeGenerated, 1d)\n        | where N >= 20 or Mail\n        | project User, Stage = 6, At, IPAddress, What = strcat(iff(Mail, strcat(\"Mailbox access, \", N, \" events\"), strcat(N, \" files downloaded, including \", strcat_array(Files, \", \")))), Thing = tostring(N)),\n    (DeviceLogonEvents\n        | where TimeGenerated between (Start - 14d .. End) and ActionType == \"LogonSuccess\"\n        | extend Short = tolower(AccountName), Device = tolower(DeviceName)\n        | join kind=inner (Since | extend Short = tostring(split(User, \"@\")[0])) on Short\n        | summarize At = min(TimeGenerated), AdminAt = minif(TimeGenerated, IsLocalAdmin), From = min(From) by User, Device\n        | extend Moment = case(At between (From .. 10d), At, AdminAt between (From .. 10d), AdminAt, datetime(null))\n        | where isnotnull(Moment)\n        | project User, Stage = 7, At = Moment, IPAddress = \"\", What = strcat(\"First logon to \", Device, iff(AdminAt == Moment, \" with administrator rights\", \"\")), Thing = Device),\n    (AzureActivity\n        | where TimeGenerated between (Start .. End) and OperationNameValue has_any (\"write\", \"delete\", \"action\")\n        | extend User = tolower(Caller), IPAddress = CallerIpAddress\n        | join kind=inner Ins on User, IPAddress\n        | summarize At = min(TimeGenerated), N = count() by User, IPAddress, OperationNameValue\n        | project User, Stage = 7, At, IPAddress, What = strcat(\"Azure: \", OperationNameValue, \" × \", N), Thing = OperationNameValue));\nlet Names = dynamic([\"\", \"Credential access\", \"Valid password\", \"Initial access\", \"Persistence\", \"Defense evasion\", \"Collection\", \"Lateral movement\"]);\n\nDoors\n| extend Result = iff(isnull(FirstIn), \"Blocked\", \"Succeeded\")\n| order by array_length(Signs) desc, First desc\n| project Result, User, [\"IP address\"] = IPAddress, Country = Location, Count = array_length(Signs), Signs = strcat_array(Signs, \", \"), First, Last = LastIn, Times, Apps = strcat_array(Apps, \", \")",
+              "size": 0,
+              "title": "Sign-ins from new IP addresses with at least one indicator",
+              "noDataMessage": "No suspicious sign-ins in the selected time range.",
+              "noDataMessageStyle": 3,
+              "timeContext": {
+                "durationMs": 7776000000
+              },
+              "showExportToExcel": true,
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Result",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Succeeded",
+                          "representation": "2",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Blocked",
+                          "representation": "success",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": "Blank",
+                          "text": "{0}{1}"
+                        }
+                      ],
+                      "customColumnWidthSetting": "14ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "User",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "32ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "IP address",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "18ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Country",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "10ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Count",
+                    "formatter": 8,
+                    "formatOptions": {
+                      "min": 0,
+                      "max": 4,
+                      "palette": "orange",
+                      "customColumnWidthSetting": "9ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Signs",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "56ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "First",
+                    "formatter": 6,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "20ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Last",
+                    "formatter": 6,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "20ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Times",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "9ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Apps",
+                    "formatter": 1
+                  }
+                ],
+                "rowLimit": 250,
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "User",
+                    "label": "Account"
+                  },
+                  {
+                    "columnId": "Count",
+                    "label": "Score"
+                  },
+                  {
+                    "columnId": "Signs",
+                    "label": "Indicators"
+                  },
+                  {
+                    "columnId": "Last",
+                    "label": "Last success"
+                  },
+                  {
+                    "columnId": "Times",
+                    "label": "Successes"
+                  }
+                ]
+              }
+            },
+            "name": "doors table"
+          }
+        ]
+      },
+      "name": "doors",
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "doors"
+      }
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Start = datetime({TimeRange:startISO});\nlet End = datetime({TimeRange:endISO});\nlet Address = (s:string) { coalesce(extract(@\"(\\d+\\.\\d+\\.\\d+\\.\\d+)\", 1, s), s) };\nlet Good = SigninLogs | where TimeGenerated > Start - 30d and ResultType == \"0\" | project TimeGenerated, User = tolower(UserPrincipalName), IPAddress, Location;\nlet Known = materialize(Good | where TimeGenerated < Start | distinct User, IPAddress, Location);\nlet Tried = materialize(SigninLogs\n    | where TimeGenerated between (Start .. End)\n    | project TimeGenerated, User = tolower(UserPrincipalName), IPAddress, Location, ResultType, App = AppDisplayName, Risk = RiskLevelDuringSignIn);\n// IP addresses with failed sign-ins for ten or more accounts. Shared addresses (office, VPN) also have many successful accounts and are left out.\nlet Sprayers = materialize(Tried\n    | summarize Accounts = dcountif(User, ResultType in (\"50126\", \"50053\", \"50055\", \"50056\", \"50034\")), In = dcountif(User, ResultType == \"0\") by IPAddress\n    | where Accounts >= 10 and In * 4 < Accounts);\nlet Refused = Tried | where ResultType == \"500121\" | summarize Refusals = count() by User, IPAddress;\nlet Doors = materialize(Tried\n    | where ResultType == \"0\" or ResultType in (\"500121\", \"50074\", \"50076\", \"50079\", \"50072\", \"53003\", \"530032\", \"50158\")\n    | summarize First = min(TimeGenerated), FirstIn = minif(TimeGenerated, ResultType == \"0\"), LastIn = maxif(TimeGenerated, ResultType == \"0\"), Times = countif(ResultType == \"0\"), Blocked = make_set_if(ResultType, ResultType != \"0\"), Location = take_any(Location), Risky = countif(Risk in (\"medium\", \"high\")) > 0, Apps = make_set_if(App, ResultType == \"0\", 4) by User, IPAddress\n    | join kind=leftanti (Known | distinct User, IPAddress) on User, IPAddress\n    | join kind=inner (Known | summarize Homes = make_set(Location, 40) by User) on User\n    | lookup kind=leftouter Sprayers on IPAddress\n    | join kind=leftouter Refused on User, IPAddress\n    | extend Signs = set_difference(pack_array(\n        iff(isnotempty(Location) and not(set_has_element(Homes, Location)), strcat(\"new country \", Location), \"\"),\n        iff(isnotnull(Accounts), strcat(\"password spray, \", Accounts, \" accounts\"), \"\"),\n        iff(Risky, \"medium or high risk\", \"\"),\n        iff(coalesce(Refusals, 0) >= 3, strcat(Refusals, \" denied MFA prompts\"), \"\")), dynamic([\"\"]))\n    | where array_length(Signs) >= toint(\"{Signs}\")\n    | project User, IPAddress, First, FirstIn, LastIn, Times, Location, Signs, Apps, Blocked);\nlet Ins = materialize(Doors | where isnotnull(FirstIn));\nlet Since = materialize(Ins | summarize From = min(FirstIn) by User);\nlet Clicked = materialize(UrlClickEvents | where TimeGenerated between (Start .. End) and (ActionType == \"ClickAllowed\" or IsClickedThrough) | project TimeGenerated, User = tolower(AccountUpn), Url);\nlet Events = materialize(union\n    (Tried | where IPAddress in ((Sprayers | project IPAddress)) and ResultType != \"0\" | summarize At = min(TimeGenerated), N = count() by User, IPAddress | project User, Stage = 1, At, IPAddress, What = strcat(\"Password spray, \", Some(N, \"attempt\", \"attempts\")), Thing = \"\"),\n    (Clicked | join kind=inner (Doors | distinct User) on User | project User, Stage = 1, At = TimeGenerated, IPAddress = \"\", What = strcat(\"URL click: \", tostring(parse_url(Url).Host)), Thing = Url),\n    (Doors | where array_length(Blocked) > 0 | project User, Stage = 2, At = First, IPAddress, What = strcat(\"Correct password, blocked by \", iff(set_has_element(Blocked, \"53003\"), \"Conditional Access\", \"multifactor authentication\"), \" (\", Location, \")\"), Thing = \"\"),\n    (Ins | project User, Stage = 3, At = FirstIn, IPAddress, What = strcat(\"Sign-in to \", strcat_array(Apps, \", \"), \". Indicators: \", strcat_array(Signs, \", \")), Thing = \"\"),\n    (AuditLogs\n        | where TimeGenerated between (Start .. End)\n        | extend User = tolower(tostring(InitiatedBy.user.userPrincipalName)), IPAddress = tostring(InitiatedBy.user.ipAddress), Thing = coalesce(tostring(TargetResources[0].userPrincipalName), tostring(TargetResources[0].displayName)), Extra = tostring(AdditionalDetails[0].value)\n        | join kind=inner Ins on User, IPAddress\n        | where TimeGenerated >= FirstIn\n        | extend Stage = case(OperationName has_any (\"security info\", \"Register device\", \"password\", \"Consent to application\", \"strong authentication\"), 4, OperationName has_any (\"role\", \"credentials\", \"owner\", \"conditional access\", \"Add application\", \"Add service principal\"), 7, 0)\n        | where Stage > 0\n        | project User, Stage, At = TimeGenerated, IPAddress, What = strcat(OperationName, \": \", Thing, iff(isempty(Extra), \"\", strcat(\" (\", Extra, \")\"))), Thing),\n    (OfficeActivity\n        | where TimeGenerated between (Start .. End) and Operation in (\"New-InboxRule\", \"Set-InboxRule\", \"UpdateInboxRules\", \"Set-Mailbox\")\n        | extend User = tolower(UserId), IPAddress = Address(ClientIP)\n        | join kind=inner Ins on User, IPAddress\n        | extend Name = extract(@'\"Name\":\"Name\",\"Value\":\"([^\"]*)\"', 1, Parameters), Does = case(Parameters has \"DeleteMessage\", \"deletes mail\", Parameters has \"Forward\" or Parameters has \"Redirect\", \"forwards mail\", Parameters has \"MoveToFolder\", \"moves mail\", \"changes mail\"), About = extract(@'\"Name\":\"(?:Subject|Body|From)[A-Za-z]*\",\"Value\":\"([^\"]*)\"', 1, Parameters)\n        | project User, Stage = 5, At = TimeGenerated, IPAddress, What = strcat(\"Inbox rule \\\"\", Name, \"\\\" \", Does, iff(isempty(About), \"\", strcat(\", filter: \", About))), Thing = Name),\n    (OfficeActivity\n        | where TimeGenerated between (Start .. End) and Operation in (\"FileDownloaded\", \"FileSyncDownloadedFull\", \"MailItemsAccessed\")\n        | extend User = tolower(UserId), IPAddress = Address(ClientIP)\n        | join kind=inner Ins on User, IPAddress\n        | summarize At = min(TimeGenerated), N = count(), Files = make_set_if(SourceFileName, isnotempty(SourceFileName), 3) by User, IPAddress, Mail = Operation == \"MailItemsAccessed\", Day = bin(TimeGenerated, 1d)\n        | where N >= 20 or Mail\n        | project User, Stage = 6, At, IPAddress, What = strcat(iff(Mail, strcat(\"Mailbox access, \", N, \" events\"), strcat(N, \" files downloaded, including \", strcat_array(Files, \", \")))), Thing = tostring(N)),\n    (DeviceLogonEvents\n        | where TimeGenerated between (Start - 14d .. End) and ActionType == \"LogonSuccess\"\n        | extend Short = tolower(AccountName), Device = tolower(DeviceName)\n        | join kind=inner (Since | extend Short = tostring(split(User, \"@\")[0])) on Short\n        | summarize At = min(TimeGenerated), AdminAt = minif(TimeGenerated, IsLocalAdmin), From = min(From) by User, Device\n        | extend Moment = case(At between (From .. 10d), At, AdminAt between (From .. 10d), AdminAt, datetime(null))\n        | where isnotnull(Moment)\n        | project User, Stage = 7, At = Moment, IPAddress = \"\", What = strcat(\"First logon to \", Device, iff(AdminAt == Moment, \" with administrator rights\", \"\")), Thing = Device),\n    (AzureActivity\n        | where TimeGenerated between (Start .. End) and OperationNameValue has_any (\"write\", \"delete\", \"action\")\n        | extend User = tolower(Caller), IPAddress = CallerIpAddress\n        | join kind=inner Ins on User, IPAddress\n        | summarize At = min(TimeGenerated), N = count() by User, IPAddress, OperationNameValue\n        | project User, Stage = 7, At, IPAddress, What = strcat(\"Azure: \", OperationNameValue, \" × \", N), Thing = OperationNameValue));\nlet Names = dynamic([\"\", \"Credential access\", \"Valid password\", \"Initial access\", \"Persistence\", \"Defense evasion\", \"Collection\", \"Lateral movement\"]);\n\nTried\n| where ResultType == \"500121\"\n| summarize Refused = count(), First = min(TimeGenerated), Last = max(TimeGenerated), Addresses = make_set(IPAddress, 4) by User, Slot = bin(TimeGenerated, 1h)\n| where Refused >= 2\n| join kind=leftouter (Tried | where ResultType == \"0\" | project User, InAt = TimeGenerated, InFrom = IPAddress) on User\n| summarize After = minif(InAt, InAt > Last and InAt < Last + 1h and set_has_element(Addresses, InFrom)) by User, Refused, First, Last, Addresses = strcat_array(Addresses, \", \")\n| extend Result = iff(isnull(After), \"Not approved\", strcat(\"Approved after \", Took(After - Last)))\n| order by isnull(After) asc, Refused desc\n| project User, Result, Refused, First, Last, Addresses",
+              "size": 0,
+              "title": "Two or more denied MFA prompts within one hour",
+              "noDataMessage": "No repeated denied prompts in the selected time range.",
+              "noDataMessageStyle": 3,
+              "timeContext": {
+                "durationMs": 7776000000
+              },
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "User",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "32ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Result",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "startsWith",
+                          "thresholdValue": "Approved",
+                          "representation": "4",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": "success",
+                          "text": "{0}{1}"
+                        }
+                      ],
+                      "customColumnWidthSetting": "32ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Refused",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange",
+                      "customColumnWidthSetting": "16ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "First",
+                    "formatter": 6,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "20ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Last",
+                    "formatter": 6,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "20ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Addresses",
+                    "formatter": 1
+                  }
+                ],
+                "rowLimit": 250,
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "User",
+                    "label": "Account"
+                  },
+                  {
+                    "columnId": "Refused",
+                    "label": "Denied"
+                  },
+                  {
+                    "columnId": "Addresses",
+                    "label": "IP addresses"
+                  }
+                ]
+              }
+            },
+            "name": "prompts table"
+          }
+        ]
+      },
+      "name": "prompts",
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "prompts"
+      }
+    }
+  ],
+  "isLocked": false,
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}

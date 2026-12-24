@@ -1,0 +1,1304 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 1,
+      "content": {
+        "json": "# Incident correlation\nIncidents linked by shared accounts, devices, IP addresses, files and URLs."
+      },
+      "name": "title"
+    },
+    {
+      "type": 9,
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "crossComponentResources": [
+          "{Workspace}"
+        ],
+        "parameters": [
+          {
+            "id": "b59493da-7d7e-587b-8981-67ecc8bc8108",
+            "version": "KqlParameterItem/1.0",
+            "name": "Home",
+            "type": 5,
+            "isRequired": true,
+            "isHiddenWhenLocked": true,
+            "query": "resources\n| where type =~ 'microsoft.operationalinsights/workspaces'\n| project id\n| take 1",
+            "crossComponentResources": [
+              "value::selected"
+            ],
+            "value": "value::1",
+            "typeSettings": {
+              "resourceTypeFilter": {
+                "microsoft.operationalinsights/workspaces": true
+              },
+              "additionalResourceOptions": [
+                "value::1"
+              ],
+              "showDefault": false
+            },
+            "queryType": 1,
+            "resourceType": "microsoft.resourcegraph/resources"
+          },
+          {
+            "id": "3c9324bc-cfdf-5486-a339-6e82e634da56",
+            "version": "KqlParameterItem/1.0",
+            "name": "Workspace",
+            "type": 5,
+            "label": "Workspaces",
+            "description": "Microsoft Sentinel workspaces you can read.",
+            "isRequired": true,
+            "isGlobal": true,
+            "multiSelect": true,
+            "quote": "'",
+            "delimiter": ",",
+            "query": "resources\n| where type =~ 'microsoft.operationsmanagement/solutions' and name startswith 'SecurityInsights('\n| project id = tolower(tostring(properties.workspaceResourceId))\n| union (resources | where id =~ '{Home}' | project id = tolower(id))\n| distinct id\n| project value = id, label = tostring(split(id, '/')[8]), selected = id =~ '{Home}'\n| order by label asc",
+            "crossComponentResources": [
+              "value::all"
+            ],
+            "typeSettings": {
+              "resourceTypeFilter": {
+                "microsoft.operationalinsights/workspaces": true
+              },
+              "additionalResourceOptions": [
+                "value::all"
+              ],
+              "showDefault": false
+            },
+            "queryType": 1,
+            "resourceType": "microsoft.resourcegraph/resources"
+          },
+          {
+            "id": "ab715f66-c93c-5616-9919-0d5dc10be9bf",
+            "version": "KqlParameterItem/1.0",
+            "name": "TimeRange",
+            "type": 4,
+            "label": "Time range",
+            "isRequired": true,
+            "isGlobal": true,
+            "typeSettings": {
+              "selectableValues": [
+                {
+                  "durationMs": 259200000
+                },
+                {
+                  "durationMs": 604800000
+                },
+                {
+                  "durationMs": 1209600000
+                },
+                {
+                  "durationMs": 2592000000
+                },
+                {
+                  "durationMs": 5184000000
+                },
+                {
+                  "durationMs": 7776000000
+                }
+              ],
+              "allowCustom": true
+            },
+            "value": {
+              "durationMs": 1209600000
+            }
+          },
+          {
+            "id": "56edaaf6-6d9c-5d5b-aa8e-7bab624bc8e0",
+            "version": "KqlParameterItem/1.0",
+            "name": "Hub",
+            "type": 2,
+            "label": "Exclude common entities",
+            "description": "Entities in more incidents than this create no links when they repeat the same few rules.",
+            "isRequired": true,
+            "typeSettings": {
+              "additionalResourceOptions": [],
+              "showDefault": false
+            },
+            "jsonData": "[{\"value\": \"5\", \"label\": \"In more than 5 incidents\"}, {\"value\": \"10\", \"label\": \"In more than 10 incidents\"}, {\"value\": \"20\", \"label\": \"In more than 20 incidents\"}, {\"value\": \"50\", \"label\": \"In more than 50 incidents\"}]",
+            "value": "5"
+          },
+          {
+            "id": "86b88f90-3cdd-54c6-9532-63f7389c7692",
+            "version": "KqlParameterItem/1.0",
+            "name": "On",
+            "type": 2,
+            "label": "Link on",
+            "description": "Entity types used to link incidents.",
+            "isRequired": true,
+            "multiSelect": true,
+            "quote": "'",
+            "delimiter": ",",
+            "typeSettings": {
+              "additionalResourceOptions": [
+                "value::all"
+              ],
+              "showDefault": false
+            },
+            "jsonData": "[{\"value\": \"account\", \"label\": \"Accounts\"}, {\"value\": \"host\", \"label\": \"Devices\"}, {\"value\": \"ip\", \"label\": \"IP addresses\"}, {\"value\": \"mailbox\", \"label\": \"Mailboxes\"}, {\"value\": \"file\", \"label\": \"Files\"}, {\"value\": \"filehash\", \"label\": \"File hashes\"}, {\"value\": \"url\", \"label\": \"URLs\"}, {\"value\": \"dns\", \"label\": \"Domains\"}]",
+            "value": [
+              "value::all"
+            ]
+          },
+          {
+            "id": "381da043-ee45-5e4d-9094-740341905df9",
+            "version": "KqlParameterItem/1.0",
+            "name": "TimeZone",
+            "type": 2,
+            "label": "Time zone",
+            "description": "Used for formatted times and hour-of-day calculations.",
+            "isRequired": true,
+            "typeSettings": {
+              "additionalResourceOptions": [],
+              "showDefault": false
+            },
+            "jsonData": "[{\"value\": \"UTC\", \"label\": \"UTC\"}, {\"value\": \"Europe/London\", \"label\": \"London\"}, {\"value\": \"Europe/Dublin\", \"label\": \"Dublin\"}, {\"value\": \"Europe/Paris\", \"label\": \"Paris, Berlin, Madrid\"}, {\"value\": \"Europe/Helsinki\", \"label\": \"Helsinki, Kyiv\"}, {\"value\": \"Asia/Dubai\", \"label\": \"Dubai\"}, {\"value\": \"Asia/Kolkata\", \"label\": \"India\"}, {\"value\": \"Asia/Singapore\", \"label\": \"Singapore\"}, {\"value\": \"Asia/Tokyo\", \"label\": \"Tokyo\"}, {\"value\": \"Australia/Sydney\", \"label\": \"Sydney\"}, {\"value\": \"America/New_York\", \"label\": \"New York\"}, {\"value\": \"America/Chicago\", \"label\": \"Chicago\"}, {\"value\": \"America/Denver\", \"label\": \"Denver\"}, {\"value\": \"America/Los_Angeles\", \"label\": \"Los Angeles\"}, {\"value\": \"America/Sao_Paulo\", \"label\": \"São Paulo\"}]",
+            "value": "UTC"
+          },
+          {
+            "id": "358d4a42-2e5b-5e1d-933b-e7d75616eb56",
+            "version": "KqlParameterItem/1.0",
+            "name": "Data",
+            "type": 10,
+            "label": "Data",
+            "description": "Live queries the workspace. Sample shows built-in data for an invented company.",
+            "isRequired": true,
+            "isGlobal": true,
+            "typeSettings": {
+              "additionalResourceOptions": [],
+              "showDefault": false
+            },
+            "jsonData": "[{\"value\": \"live\", \"label\": \"Live\"}, {\"value\": \"sample\", \"label\": \"Sample\"}]",
+            "value": "live"
+          },
+          {
+            "id": "8b04bd0a-47fc-55bb-b6a1-ea55a2e53db1",
+            "version": "KqlParameterItem/1.0",
+            "name": "Help",
+            "type": 10,
+            "label": "Help",
+            "isRequired": true,
+            "typeSettings": {
+              "additionalResourceOptions": [],
+              "showDefault": false
+            },
+            "jsonData": "[{\"value\": \"off\", \"label\": \"Off\"}, {\"value\": \"on\", \"label\": \"On\"}]",
+            "value": "off"
+          },
+          {
+            "id": "28bf5610-2e64-5048-a7f6-a930bcb5b369",
+            "version": "KqlParameterItem/1.0",
+            "name": "Source",
+            "type": 1,
+            "isRequired": true,
+            "isHiddenWhenLocked": true,
+            "criteriaData": [
+              {
+                "criteriaContext": {
+                  "leftOperand": "Data",
+                  "operator": "==",
+                  "rightValType": "static",
+                  "rightVal": "sample",
+                  "resultValType": "static",
+                  "resultVal": "let IsSample = true;\nlet T0 = bin(now(), 15m);\nlet Took = (d:timespan) { case(isnull(d), \"\", d < 1m, \"< 1 min\", d < 1h, strcat(toint(d / 1m), \" min\"), d < 1d, strcat(toint(d / 1h), \" h\", iff(d % 1h < 1m, \"\", strcat(\" \", toint((d % 1h) / 1m), \" min\"))), strcat(toint(d / 1d), \" d\", iff(d % 1d < 1h, \"\", strcat(\" \", toint((d % 1d) / 1h), \" h\")))) };\nlet Pad = (n:long) { substring(strcat(\"00\", n), strlen(strcat(\"00\", n)) - 3) };\nlet Thousands = (n:long) { case(n < 1000, tostring(n), n < 1000000, strcat(n / 1000, \",\", Pad(n % 1000)), strcat(n / 1000000, \",\", Pad(n / 1000 % 1000), \",\", Pad(n % 1000))) };\nlet Clock = (t:datetime) { format_datetime(datetime_utc_to_local(t, Zone), \"HH:mm\") };\nlet Day = (t:datetime) { strcat(dynamic([\"Sun\",\"Mon\",\"Tue\",\"Wed\",\"Thu\",\"Fri\",\"Sat\"])[toint(dayofweek(datetime_utc_to_local(t, Zone)) / 1d)], \" \", dayofmonth(datetime_utc_to_local(t, Zone)), \" \", dynamic([\"Jan\",\"Feb\",\"Mar\",\"Apr\",\"May\",\"Jun\",\"Jul\",\"Aug\",\"Sep\",\"Oct\",\"Nov\",\"Dec\"])[monthofyear(datetime_utc_to_local(t, Zone)) - 1]) };\nlet Some = (n:long, one:string, many:string) { strcat(n, \" \", iff(n == 1, one, many)) };\nlet Both = (a:string, b:string) { case(isempty(a), b, isempty(b), a, strcat(a, \". \", b)) };\nlet OwnerOf = (o:dynamic) { coalesce(tostring(o.assignedTo), tostring(o.userPrincipalName), tostring(o.email)) };\nlet SampleRules = datatable(Lo:int, Hi:int, Detection:string, Level:string, Tactic:string, Technique:string, Product:string, Tp:int, Bp:int, Fp:int, Minutes:int, NoisyAccount:string, NoisyHost:string, NoisyIp:string, Share:int, Kinds:string)[\n    0, 240, \"Rare process on a server\", \"Low\", \"Execution\", \"T1059\", \"Azure Sentinel\", 0, 80, 18, 12, \"svc-backup\", \"BKP-01\", \"\", 84, \"account,host\",\n    240, 420, \"Impossible travel\", \"Medium\", \"InitialAccess\", \"T1078\", \"Azure Sentinel\", 2, 34, 60, 21, \"liam.walsh\", \"\", \"192.0.2.44\", 62, \"account,ip\",\n    420, 540, \"Brute force against RDP\", \"Low\", \"CredentialAccess\", \"T1110\", \"Azure Sentinel\", 1, 72, 25, 9, \"svc-scan\", \"SCAN-01\", \"10.20.0.50\", 90, \"account,host,ip\",\n    540, 620, \"Password spray against many accounts\", \"Medium\", \"CredentialAccess\", \"T1110.003\", \"Azure Sentinel\", 20, 22, 42, 31, \"\", \"\", \"\", 0, \"account,ip\",\n    620, 710, \"Sign-in from a country new to the user\", \"Medium\", \"InitialAccess\", \"T1078.004\", \"Azure Sentinel\", 11, 62, 21, 25, \"\", \"\", \"\", 0, \"account,ip\",\n    710, 750, \"Inbox rule hides or forwards mail\", \"Medium\", \"Collection\", \"T1114.003\", \"Azure Sentinel\", 42, 42, 10, 38, \"\", \"\", \"\", 0, \"account\",\n    750, 820, \"Mass download from SharePoint\", \"Medium\", \"Exfiltration\", \"T1567\", \"Azure Sentinel\", 9, 76, 12, 33, \"omar.haddad\", \"\", \"\", 44, \"account,ip\",\n    820, 865, \"Connection to a known bad address\", \"High\", \"CommandAndControl\", \"T1071\", \"Azure Sentinel\", 28, 10, 58, 41, \"\", \"\", \"198.51.100.80\", 35, \"host,ip\",\n    865, 895, \"Privileged role assigned outside PIM\", \"High\", \"PrivilegeEscalation\", \"T1098\", \"Azure Sentinel\", 13, 82, 3, 27, \"tom.reyes\", \"\", \"\", 55, \"account\",\n    895, 920, \"MFA method added after a risky sign-in\", \"Medium\", \"Persistence\", \"T1556.006\", \"Azure Sentinel\", 48, 42, 6, 45, \"\", \"\", \"\", 0, \"account,ip\",\n    920, 980, \"Malware blocked on a device\", \"Medium\", \"Execution\", \"T1204.002\", \"Microsoft Defender for Endpoint\", 64, 18, 15, 18, \"\", \"\", \"\", 0, \"account,host\",\n    980, 1000, \"New local administrator on a device\", \"Medium\", \"PrivilegeEscalation\", \"T1136.001\", \"Azure Sentinel\", 10, 84, 4, 16, \"\", \"\", \"\", 0, \"account,host\"\n];\n\nlet SampleFirst = dynamic([\"aisha\",\"ben\",\"carla\",\"dario\",\"emma\",\"felix\",\"grace\",\"hugo\",\"iris\",\"jack\",\"kira\",\"leon\",\"mina\",\"nils\",\"olga\",\"pavel\",\"rosa\",\"sami\",\"tara\",\"yuri\"]);\nlet SampleLast = dynamic([\"adams\",\"baker\",\"castro\",\"dubois\",\"evans\",\"fischer\",\"gupta\",\"hansen\",\"ito\",\"jensen\",\"kovacs\",\"larsen\",\"moreau\",\"nunez\",\"okafor\",\"patel\",\"quinn\",\"rivera\",\"singh\",\"turner\"]);\nlet SampleAnalysts = dynamic([\"amelia.stone\",\"jonas.berg\",\"noor.malik\",\"diego.luna\"]);\nlet SamplePerson = (N:long) { strcat(SampleFirst[toint(N % 20)], \".\", SampleLast[toint((N * 7 + N / 20) % 20)]) };\n\n// One attack in seven incidents, each closed or missed on its own, and a smaller one that was handled.\nlet SampleStory = datatable(Hours:real, Detection:string, Level:string, Tactic:string, Technique:string, Product:string, State:string, Verdict:string, Why:string, Note:string, Who:string, E:dynamic)[\n    201.3, \"Password spray against many accounts\", \"Medium\", \"CredentialAccess\", \"T1110.003\", \"Azure Sentinel\", \"Closed\", \"Undetermined\", \"\", \"Stopped by itself, no success seen in the first hour.\", \"noor.malik\", dynamic([\"account:maya.chen\",\"account:tom.reyes\",\"account:hana.sato\",\"ip:203.0.113.77\"]),\n    178.2, \"Sign-in from a country new to the user\", \"Medium\", \"InitialAccess\", \"T1078.004\", \"Azure Sentinel\", \"Closed\", \"BenignPositive\", \"SuspiciousButExpected\", \"User travels often.\", \"jonas.berg\", dynamic([\"account:maya.chen\",\"ip:203.0.113.77\"]),\n    177.6, \"MFA method added after a risky sign-in\", \"Medium\", \"Persistence\", \"T1556.006\", \"Azure Sentinel\", \"Closed\", \"FalsePositive\", \"InaccurateData\", \"The help desk resets methods every day.\", \"amelia.stone\", dynamic([\"account:maya.chen\",\"ip:203.0.113.77\"]),\n    130.4, \"Inbox rule hides or forwards mail\", \"Medium\", \"Collection\", \"T1114.003\", \"Azure Sentinel\", \"Closed\", \"BenignPositive\", \"SuspiciousButExpected\", \"Looks like a newsletter rule.\", \"diego.luna\", dynamic([\"account:maya.chen\",\"mailbox:maya.chen@example.com\"]),\n    46.8, \"Mass download from SharePoint\", \"Medium\", \"Exfiltration\", \"T1567\", \"Azure Sentinel\", \"New\", \"\", \"\", \"\", \"\", dynamic([\"account:maya.chen\",\"ip:203.0.113.77\",\"file:Payroll-2026.xlsx\"]),\n    20.9, \"Rare process on a server\", \"Low\", \"Execution\", \"T1059\", \"Azure Sentinel\", \"Closed\", \"BenignPositive\", \"SuspiciousButExpected\", \"Usual backup noise.\", \"jonas.berg\", dynamic([\"account:maya.chen\",\"host:FIN-SQL-02\"]),\n    4.6, \"Connection to a known bad address\", \"High\", \"CommandAndControl\", \"T1071\", \"Azure Sentinel\", \"New\", \"\", \"\", \"\", \"\", dynamic([\"host:FIN-SQL-02\",\"ip:198.51.100.23\"]),\n    62.1, \"Phishing link opened\", \"Medium\", \"InitialAccess\", \"T1566.002\", \"Microsoft Defender for Office 365\", \"Closed\", \"TruePositive\", \"SuspiciousActivity\", \"Link blocked for everyone, password reset.\", \"amelia.stone\", dynamic([\"account:priya.nair\",\"host:HR-LT-203\",\"url:https://login.example.net/verify\"]),\n    61.8, \"Malware blocked on a device\", \"Medium\", \"Execution\", \"T1204.002\", \"Microsoft Defender for Endpoint\", \"Closed\", \"TruePositive\", \"SuspiciousActivity\", \"Cleaned and scanned.\", \"amelia.stone\", dynamic([\"account:priya.nair\",\"host:HR-LT-203\"]),\n    2.2, \"Privileged role assigned outside PIM\", \"High\", \"PrivilegeEscalation\", \"T1098\", \"Azure Sentinel\", \"Active\", \"\", \"\", \"Asked the owner to confirm the change.\", \"amelia.stone\", dynamic([\"account:tom.reyes\"])\n];\nlet SampleIncidents = materialize(\n    range N from 1 to 1500 step 1\n    | extend Pick = toint(hash(strcat(\"rule\", N), 1000)), Day = toint(hash(strcat(\"day\", N), 91)), H = toint(hash(strcat(\"hour\", N), 100)), V = toint(hash(strcat(\"verdict\", N), 100)), S = toint(hash(strcat(\"state\", N), 100)), J = toint(hash(strcat(\"minute\", N), 60)), X = toint(hash(strcat(\"entity\", N), 100)), Key = 1\n    | join kind=inner (SampleRules | extend Key = 1) on Key\n    | where Pick >= Lo and Pick < Hi\n    | extend Hour = case(Detection == \"Rare process on a server\" and H < 70, 2, H < 72, 8 + H % 10, H % 24)\n    | extend Created = startofday(T0) - Day * 1d + Hour * 1h + J * 1m\n    | where Created < T0 and not(dayofweek(Created) in (0d, 6d) and X % 5 > 1)\n    | extend Wait = case(Hour between (8 .. 17), 6.0 + J % 40, Hour between (18 .. 22), 40.0 + J * 2, 140.0 + J * 5) * case(Level == \"High\", 0.4, Level == \"Medium\", 1.0, 2.2)\n    | extend Touched = Created + Wait * 1m\n    | extend Closed = Touched + Minutes * (0.5 + J / 40.0) * 1m + iff(S < 4, 12d, 0d)\n    | extend State = case(Touched > T0, \"New\", Closed > T0, \"Active\", \"Closed\")\n    | extend Verdict = case(State != \"Closed\", \"\", V < Tp, \"TruePositive\", V < Tp + Bp, \"BenignPositive\", V < Tp + Bp + Fp, \"FalsePositive\", \"Undetermined\")\n    | extend Why = case(Verdict == \"TruePositive\", \"SuspiciousActivity\", Verdict == \"BenignPositive\", \"SuspiciousButExpected\", Verdict == \"FalsePositive\", iff(V % 3 == 0, \"InaccurateData\", \"IncorrectAlertLogic\"), \"\")\n    | extend Who = iff(State == \"New\", \"\", tostring(SampleAnalysts[toint(hash(strcat(\"analyst\", N), 4))]))\n    | extend Note = case(State != \"Closed\" or V % 4 == 0, \"\", Verdict == \"FalsePositive\", \"Not what the rule is looking for.\", Verdict == \"BenignPositive\", \"Known activity.\", Verdict == \"TruePositive\", \"Contained.\", \"\")\n    | extend Account = iff(X < Share and isnotempty(NoisyAccount), NoisyAccount, SamplePerson(hash(strcat(\"who\", N), 120)))\n    | extend Host = iff(X < Share and isnotempty(NoisyHost), NoisyHost, iff(N % 3 == 0, strcat(\"SRV-\", 100 + N % 40), strcat(\"LT-\", 1000 + hash(strcat(\"who\", N), 120))))\n    | extend Ip = iff(X < Share and isnotempty(NoisyIp), NoisyIp, strcat(\"198.18.\", hash(strcat(\"a\", N), 250), \".\", hash(strcat(\"b\", N), 250)))\n    | extend E = array_concat(iff(Kinds has \"account\", pack_array(strcat(\"account:\", Account)), dynamic([])), iff(Kinds has \"host\", pack_array(strcat(\"host:\", Host)), dynamic([])), iff(Kinds has \"ip\", pack_array(strcat(\"ip:\", Ip)), dynamic([])))\n    | project Id = strcat(\"sample-\", N), Created, Touched, Closed, Detection, Level, Tactic, Technique, Product, State, Verdict, Why, Note, Who, E\n    | union (SampleStory\n        | extend Id = strcat(\"story-\", toint(Hours * 10)), Created = T0 - Hours * 1h\n        | extend Touched = Created + 38m, Closed = Created + 71m\n        | project Id, Created, Touched, Closed, Detection, Level, Tactic, Technique, Product, State, Verdict, Why, Note, Who, E)\n    | sort by Created asc\n    | extend Number = toint(4000 + row_number()));\nlet SecurityIncident = SampleIncidents\n    | extend LastModifiedTime = case(State == \"Closed\", Closed, State == \"Active\", Touched, Created)\n    | project TimeGenerated = LastModifiedTime, IncidentName = Id, IncidentNumber = Number, Title = Detection, Description = \"\", Severity = Level, Status = State, Classification = Verdict, ClassificationReason = Why, ClassificationComment = iff(State == \"Closed\", Note, \"\"), Owner = iff(isempty(Who), dynamic({\"assignedTo\": null, \"userPrincipalName\": null}), bag_pack(\"assignedTo\", Who, \"userPrincipalName\", strcat(Who, \"@example.com\"))), ProviderName = \"Azure Sentinel\", FirstModifiedTime = iff(State == \"New\", datetime(null), Touched), LastModifiedTime, CreatedTime = Created, ClosedTime = iff(State == \"Closed\", Closed, datetime(null)), RelatedAnalyticRuleIds = pack_array(Detection), AlertIds = pack_array(strcat(\"alert-\", Id)), Comments = iff(State == \"Active\" and isnotempty(Note), pack_array(bag_pack(\"message\", Note, \"author\", bag_pack(\"name\", Who), \"createdTimeUtc\", Touched)), dynamic([])), Labels = dynamic([]), IncidentUrl = \"\", AdditionalData = bag_pack(\"tactics\", pack_array(Tactic), \"techniques\", pack_array(Technique), \"alertsCount\", 1, \"alertProductNames\", pack_array(Product)), ModifiedBy = iff(isempty(Who), \"Incident created from alert\", strcat(Who, \"@example.com\"));\nlet SecurityAlert = SampleIncidents\n    | mv-expand Item = E to typeof(string)\n    | extend Kind = tostring(split(Item, \":\")[0]), Value = substring(Item, indexof(Item, \":\") + 1)\n    | extend Entity = case(\n        Kind == \"account\", bag_pack(\"Type\", \"account\", \"Name\", Value, \"UPNSuffix\", \"example.com\"),\n        Kind == \"ip\", bag_pack(\"Type\", \"ip\", \"Address\", Value),\n        Kind == \"host\", bag_pack(\"Type\", \"host\", \"HostName\", Value),\n        Kind == \"mailbox\", bag_pack(\"Type\", \"mailbox\", \"MailboxPrimaryAddress\", Value),\n        Kind == \"url\", bag_pack(\"Type\", \"url\", \"Url\", Value),\n        bag_pack(\"Type\", \"file\", \"Name\", Value))\n    | summarize Entities = tostring(make_list(Entity)), arg_max(Created, Detection, Level, Tactic, Technique, Product) by Id\n    | project TimeGenerated = Created + 2m, StartTime = Created - 9m, SystemAlertId = strcat(\"alert-\", Id), AlertName = Detection, DisplayName = Detection, AlertSeverity = Level, Description = \"\", ProductName = Product, ProviderName = iff(Product == \"Azure Sentinel\", \"ASI Scheduled Alerts\", \"MDATP\"), Tactics = Tactic, Techniques = tostring(pack_array(Technique)), Entities, ExtendedProperties = tostring(bag_pack(\"Analytic Rule Name\", Detection)), Status = \"New\";\n"
+                }
+              },
+              {
+                "criteriaContext": {
+                  "operator": "Default",
+                  "resultValType": "static",
+                  "resultVal": "let IsSample = false;\nlet T0 = now();\nlet SecurityIncident = union isfuzzy=true (datatable(TimeGenerated:datetime, IncidentName:string, IncidentNumber:int, Title:string, Description:string, Severity:string, Status:string, Classification:string, ClassificationReason:string, ClassificationComment:string, Owner:dynamic, ProviderName:string, FirstModifiedTime:datetime, LastModifiedTime:datetime, CreatedTime:datetime, ClosedTime:datetime, RelatedAnalyticRuleIds:dynamic, AlertIds:dynamic, Comments:dynamic, Labels:dynamic, IncidentUrl:string, AdditionalData:dynamic, ModifiedBy:string)[]), (SecurityIncident);\nlet SecurityAlert = union isfuzzy=true (datatable(TimeGenerated:datetime, StartTime:datetime, SystemAlertId:string, AlertName:string, DisplayName:string, AlertSeverity:string, Description:string, ProductName:string, ProviderName:string, Tactics:string, Techniques:string, Entities:string, ExtendedProperties:string, Status:string)[]), (SecurityAlert);\nlet Took = (d:timespan) { case(isnull(d), \"\", d < 1m, \"< 1 min\", d < 1h, strcat(toint(d / 1m), \" min\"), d < 1d, strcat(toint(d / 1h), \" h\", iff(d % 1h < 1m, \"\", strcat(\" \", toint((d % 1h) / 1m), \" min\"))), strcat(toint(d / 1d), \" d\", iff(d % 1d < 1h, \"\", strcat(\" \", toint((d % 1d) / 1h), \" h\")))) };\nlet Pad = (n:long) { substring(strcat(\"00\", n), strlen(strcat(\"00\", n)) - 3) };\nlet Thousands = (n:long) { case(n < 1000, tostring(n), n < 1000000, strcat(n / 1000, \",\", Pad(n % 1000)), strcat(n / 1000000, \",\", Pad(n / 1000 % 1000), \",\", Pad(n % 1000))) };\nlet Clock = (t:datetime) { format_datetime(datetime_utc_to_local(t, Zone), \"HH:mm\") };\nlet Day = (t:datetime) { strcat(dynamic([\"Sun\",\"Mon\",\"Tue\",\"Wed\",\"Thu\",\"Fri\",\"Sat\"])[toint(dayofweek(datetime_utc_to_local(t, Zone)) / 1d)], \" \", dayofmonth(datetime_utc_to_local(t, Zone)), \" \", dynamic([\"Jan\",\"Feb\",\"Mar\",\"Apr\",\"May\",\"Jun\",\"Jul\",\"Aug\",\"Sep\",\"Oct\",\"Nov\",\"Dec\"])[monthofyear(datetime_utc_to_local(t, Zone)) - 1]) };\nlet Some = (n:long, one:string, many:string) { strcat(n, \" \", iff(n == 1, one, many)) };\nlet Both = (a:string, b:string) { case(isempty(a), b, isempty(b), a, strcat(a, \". \", b)) };\nlet OwnerOf = (o:dynamic) { coalesce(tostring(o.assignedTo), tostring(o.userPrincipalName), tostring(o.email)) };\n"
+                }
+              }
+            ]
+          },
+          {
+            "id": "4f3bd8dc-0070-5854-993d-5dbd2c89093b",
+            "version": "KqlParameterItem/1.0",
+            "name": "EntityBook",
+            "type": 1,
+            "isHiddenWhenLocked": true,
+            "query": "resources\n| where type =~ 'microsoft.insights/workbooks'\n| where tostring(properties.displayName) == 'Entity investigation' and tostring(properties.sourceId) =~ '{Home}'\n| project id\n| take 1",
+            "crossComponentResources": [
+              "value::all"
+            ],
+            "queryType": 1,
+            "resourceType": "microsoft.resourcegraph/resources"
+          }
+        ],
+        "style": "pills",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces"
+      },
+      "name": "settings"
+    },
+    {
+      "type": 1,
+      "content": {
+        "json": "**Sample data**: all names, devices and addresses are invented. Set **Data** to **Live** to query the workspace.",
+        "style": "upsell"
+      },
+      "name": "sample banner",
+      "conditionalVisibility": {
+        "parameterName": "Data",
+        "comparison": "isEqualTo",
+        "value": "sample"
+      }
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "### Definitions\n- **Group**: incidents whose alerts share an entity, directly or through other incidents in the group. A group has at least two different incident titles.\n- **Exclude common entities**: entities in more than this number of incidents create no links when they repeat the same few rules, for example a backup account or an office IP address. An entity in many different incident types still links.\n- **Score**: tactics, highest severity, number of owners and open incidents.\n- **Entity risk**: points per alert by severity, counted once per rule and day, multiplied by the number of tactics. Alerts on closed incidents count."
+            },
+            "name": "help text"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nunion isfuzzy=true\n    (SecurityIncident | summarize Rows = count(), Newest = max(TimeGenerated) | extend Table = \"SecurityIncident\", [\"Used for\"] = \"Incidents, classification and owner\", [\"How to connect\"] = \"Connect Microsoft Sentinel to the workspace\"),\n    (SecurityAlert | summarize Rows = count(), Newest = max(TimeGenerated) | extend Table = \"SecurityAlert\", [\"Used for\"] = \"Entities that link incidents\", [\"How to connect\"] = \"Enable analytics rules or the Microsoft Defender XDR connector\")\n| extend State = case(Rows == 0, \"No data\", Newest < T0 - 1d, \"Stale\", \"Receiving\")\n| project Table, State, Newest, [\"Used for\"], [\"How to connect\"]\n| order by State desc, Table asc",
+              "size": 4,
+              "title": "Tables used, last 7 days",
+              "timeContext": {
+                "durationMs": 604800000
+              },
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "State",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Receiving",
+                          "representation": "success",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Stale",
+                          "representation": "2",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "No data",
+                          "representation": "disabled",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": "Blank",
+                          "text": "{0}{1}"
+                        }
+                      ],
+                      "customColumnWidthSetting": "16ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Table",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "26ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Newest",
+                    "formatter": 6,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "22ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Used for",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "42ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "How to connect",
+                    "formatter": 1
+                  }
+                ],
+                "rowLimit": 250,
+                "labelSettings": [
+                  {
+                    "columnId": "State",
+                    "label": "Status"
+                  },
+                  {
+                    "columnId": "Newest",
+                    "label": "Last record"
+                  }
+                ]
+              }
+            },
+            "name": "sources"
+          }
+        ]
+      },
+      "name": "help",
+      "conditionalVisibility": {
+        "parameterName": "Help",
+        "comparison": "isEqualTo",
+        "value": "on"
+      },
+      "styleSettings": {
+        "showBorder": true
+      }
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Start = datetime({TimeRange:startISO});\nlet End = datetime({TimeRange:endISO});\n\nlet EntityRows = (T:(SystemAlertId:string, Entities:string)) {\n    T\n    | mv-expand E = parse_json(Entities)\n    | extend Kind = tolower(tostring(E.Type))\n    | extend Entity = tolower(case(\n        Kind == \"account\", case(\n            isnotempty(E.Name) and isnotempty(E.UPNSuffix), strcat(E.Name, \"@\", E.UPNSuffix),\n            isnotempty(E.UserPrincipalName), tostring(E.UserPrincipalName),\n            isnotempty(E.Name), tostring(E.Name),\n            tostring(E.AadUserId)),\n        Kind == \"ip\", tostring(E.Address),\n        Kind == \"host\", tostring(E.HostName),\n        Kind == \"file\", tostring(E.Name),\n        Kind == \"filehash\", tostring(E.Value),\n        Kind == \"url\", tostring(E.Url),\n        Kind == \"dns\", tostring(E.DomainName),\n        Kind == \"mailbox\", tostring(E.MailboxPrimaryAddress),\n        Kind == \"azure-resource\", tostring(split(tostring(E.ResourceId), \"/\")[-1]),\n        Kind == \"process\", tostring(E.CommandLine),\n        \"\"))\n    | where isnotempty(Entity)\n    | distinct SystemAlertId, Kind, Entity\n};\n\nlet Cases = materialize(SecurityIncident\n    | where TimeGenerated > Start\n    | summarize arg_max(LastModifiedTime, *) by IncidentName\n    | where CreatedTime between (Start .. End)\n    | extend Tactic = tostring(AdditionalData.tactics[0]), Owned = OwnerOf(Owner)\n    | extend Verdict = case(Status != \"Closed\", \"Open\", Classification == \"TruePositive\", \"True positive\", Classification == \"BenignPositive\", \"Benign positive\", Classification == \"FalsePositive\", \"False positive\", \"Undetermined\"));\nlet Named = materialize(SecurityAlert\n    | where TimeGenerated > Start\n    | summarize arg_max(TimeGenerated, Entities) by SystemAlertId\n    | project SystemAlertId, Entities\n    | invoke EntityRows()\n    | where Kind in ({On})\n    | join kind=inner (Cases | mv-expand Alert = AlertIds to typeof(string) | project IncidentName, Alert) on $left.SystemAlertId == $right.Alert\n    | distinct IncidentName, Kind, Entity);\n// Repeats of one rule on one account are routine. Many different rules on it are the opposite, so it still links.\nlet Common = Named\n    | join kind=inner (Cases | project IncidentName, Title) on IncidentName\n    | summarize N = dcount(IncidentName), Titles = dcount(Title) by Entity\n    | where N > toint(\"{Hub}\") and (Titles * 2 < N or N > 4 * toint(\"{Hub}\"))\n    | project Entity;\nlet Ties = materialize(Named | where Entity !in (Common) | extend Thing = strcat(Kind, \" \", Entity));\nlet Groups = materialize(Ties\n    | make-graph IncidentName --> Thing with_node_id = Id\n    | graph-mark-components with_component_id = Part\n    | graph-to-table nodes\n    | project Id, Part\n    | join kind=inner Cases on $left.Id == $right.IncidentName\n    | as Members\n    | join kind=inner (Members | summarize arg_min(CreatedTime, First = IncidentName), Size = count(), Titles = dcount(Title) by Part) on Part\n    | where Size > 1 and Titles > 1\n    | project-away Part1, CreatedTime1);\nlet Words = (s:string) { replace_regex(s, @\"([a-z])([A-Z])\", @\"\\1 \\2\") };\n\nlet Path = Groups\n    | summarize At = min(CreatedTime) by First, Tactic = Words(Tactic)\n    | sort by At asc\n    | summarize Reached = make_list(Tactic) by First;\nlet Summed = materialize(Groups\n    | sort by CreatedTime asc\n    | summarize Incidents = count(), Open = countif(Verdict == \"Open\"), Real = countif(Verdict == \"True positive\"), Quietly = countif(Verdict in (\"Benign positive\", \"False positive\", \"Undetermined\")), People = make_set_if(Owned, isnotempty(Owned)), Tactics = dcount(Tactic), Worst = max(case(Severity == \"High\", 3, Severity == \"Medium\", 2, Severity == \"Low\", 1, 0)), Began = min(CreatedTime), Latest = max(CreatedTime), Titles = make_list(Title) by First\n    | join kind=inner (Groups | project IncidentName, First | join kind=inner Ties on IncidentName | summarize Shared = dcount(IncidentName) by First, Kind, Entity | where Shared > 1 | order by Shared desc | summarize Links = make_list(Entity, 6) by First) on First\n    | join kind=inner Path on First\n    | extend Handlers = array_length(People)\n    | extend Score = Tactics * Tactics * (1 + Worst) + 2 * Handlers + 4 * Open);\n\nlet Total = toscalar(Cases | count);\nlet Top = Summed | top 1 by Score desc;\nunion\n    (Summed | summarize G = count(), I = sum(Incidents), Wide = countif(Tactics > 2)\n        | project O = 1, State = case(Wide > 0, \"Critical\", G > 0, \"Warning\", \"Healthy\"), Check = \"Incident groups\", Result = Some(G, \"group\", \"groups\"), Details = strcat(I, \" of \", Total, \" incidents. \", Wide, \" with three or more tactics\")),\n    (Top | project O = 2, State = case(Tactics > 2, \"Critical\", Tactics > 1, \"Warning\", \"Info\"), Check = \"Highest score\", Result = strcat(Incidents, \" incidents, \", Tactics, \" tactics, \", Took(Latest - Began)), Details = strcat_array(Reached, \" → \")),\n    (Top | where Handlers > 1 | project O = 3, State = \"Warning\", Check = \"Handled separately\", Result = strcat(Handlers, \" owners\"), Details = strcat(Quietly, \" closed as benign, false positive or undetermined\")),\n    (Top | project O = 4, State = \"Info\", Check = \"Shared entities\", Result = strcat(array_length(Links), \" entities\"), Details = strcat_array(Links, \", \"))\n| order by O asc\n| project State, Check, Result, Details",
+        "size": 3,
+        "title": "Summary",
+        "timeContext": {
+          "durationMs": 7776000000
+        },
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "{Workspace}"
+        ],
+        "visualization": "table",
+        "gridSettings": {
+          "formatters": [
+            {
+              "columnMatch": "State",
+              "formatter": 18,
+              "formatOptions": {
+                "thresholdsOptions": "icons",
+                "thresholdsGrid": [
+                  {
+                    "operator": "==",
+                    "thresholdValue": "Critical",
+                    "representation": "4",
+                    "text": "{0}{1}"
+                  },
+                  {
+                    "operator": "==",
+                    "thresholdValue": "Warning",
+                    "representation": "2",
+                    "text": "{0}{1}"
+                  },
+                  {
+                    "operator": "==",
+                    "thresholdValue": "Healthy",
+                    "representation": "success",
+                    "text": "{0}{1}"
+                  },
+                  {
+                    "operator": "Default",
+                    "thresholdValue": null,
+                    "representation": "info",
+                    "text": "{0}{1}"
+                  }
+                ],
+                "customColumnWidthSetting": "13ch"
+              }
+            },
+            {
+              "columnMatch": "Check",
+              "formatter": 1,
+              "formatOptions": {
+                "customColumnWidthSetting": "27ch"
+              }
+            },
+            {
+              "columnMatch": "Result",
+              "formatter": 1,
+              "formatOptions": {
+                "customColumnWidthSetting": "44ch"
+              }
+            },
+            {
+              "columnMatch": "Details",
+              "formatter": 1
+            }
+          ],
+          "rowLimit": 250,
+          "labelSettings": [
+            {
+              "columnId": "State",
+              "label": "Status"
+            },
+            {
+              "columnId": "Details",
+              "label": "Details"
+            }
+          ]
+        }
+      },
+      "name": "summary",
+      "styleSettings": {
+        "margin": "0 0 8px 0"
+      }
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Start = datetime({TimeRange:startISO});\nlet End = datetime({TimeRange:endISO});\n\nlet EntityRows = (T:(SystemAlertId:string, Entities:string)) {\n    T\n    | mv-expand E = parse_json(Entities)\n    | extend Kind = tolower(tostring(E.Type))\n    | extend Entity = tolower(case(\n        Kind == \"account\", case(\n            isnotempty(E.Name) and isnotempty(E.UPNSuffix), strcat(E.Name, \"@\", E.UPNSuffix),\n            isnotempty(E.UserPrincipalName), tostring(E.UserPrincipalName),\n            isnotempty(E.Name), tostring(E.Name),\n            tostring(E.AadUserId)),\n        Kind == \"ip\", tostring(E.Address),\n        Kind == \"host\", tostring(E.HostName),\n        Kind == \"file\", tostring(E.Name),\n        Kind == \"filehash\", tostring(E.Value),\n        Kind == \"url\", tostring(E.Url),\n        Kind == \"dns\", tostring(E.DomainName),\n        Kind == \"mailbox\", tostring(E.MailboxPrimaryAddress),\n        Kind == \"azure-resource\", tostring(split(tostring(E.ResourceId), \"/\")[-1]),\n        Kind == \"process\", tostring(E.CommandLine),\n        \"\"))\n    | where isnotempty(Entity)\n    | distinct SystemAlertId, Kind, Entity\n};\n\nlet Cases = materialize(SecurityIncident\n    | where TimeGenerated > Start\n    | summarize arg_max(LastModifiedTime, *) by IncidentName\n    | where CreatedTime between (Start .. End)\n    | extend Tactic = tostring(AdditionalData.tactics[0]), Owned = OwnerOf(Owner)\n    | extend Verdict = case(Status != \"Closed\", \"Open\", Classification == \"TruePositive\", \"True positive\", Classification == \"BenignPositive\", \"Benign positive\", Classification == \"FalsePositive\", \"False positive\", \"Undetermined\"));\nlet Named = materialize(SecurityAlert\n    | where TimeGenerated > Start\n    | summarize arg_max(TimeGenerated, Entities) by SystemAlertId\n    | project SystemAlertId, Entities\n    | invoke EntityRows()\n    | where Kind in ({On})\n    | join kind=inner (Cases | mv-expand Alert = AlertIds to typeof(string) | project IncidentName, Alert) on $left.SystemAlertId == $right.Alert\n    | distinct IncidentName, Kind, Entity);\n// Repeats of one rule on one account are routine. Many different rules on it are the opposite, so it still links.\nlet Common = Named\n    | join kind=inner (Cases | project IncidentName, Title) on IncidentName\n    | summarize N = dcount(IncidentName), Titles = dcount(Title) by Entity\n    | where N > toint(\"{Hub}\") and (Titles * 2 < N or N > 4 * toint(\"{Hub}\"))\n    | project Entity;\nlet Ties = materialize(Named | where Entity !in (Common) | extend Thing = strcat(Kind, \" \", Entity));\nlet Groups = materialize(Ties\n    | make-graph IncidentName --> Thing with_node_id = Id\n    | graph-mark-components with_component_id = Part\n    | graph-to-table nodes\n    | project Id, Part\n    | join kind=inner Cases on $left.Id == $right.IncidentName\n    | as Members\n    | join kind=inner (Members | summarize arg_min(CreatedTime, First = IncidentName), Size = count(), Titles = dcount(Title) by Part) on Part\n    | where Size > 1 and Titles > 1\n    | project-away Part1, CreatedTime1);\nlet Words = (s:string) { replace_regex(s, @\"([a-z])([A-Z])\", @\"\\1 \\2\") };\n\nlet Path = Groups\n    | summarize At = min(CreatedTime) by First, Tactic = Words(Tactic)\n    | sort by At asc\n    | summarize Reached = make_list(Tactic) by First;\nlet Summed = materialize(Groups\n    | sort by CreatedTime asc\n    | summarize Incidents = count(), Open = countif(Verdict == \"Open\"), Real = countif(Verdict == \"True positive\"), Quietly = countif(Verdict in (\"Benign positive\", \"False positive\", \"Undetermined\")), People = make_set_if(Owned, isnotempty(Owned)), Tactics = dcount(Tactic), Worst = max(case(Severity == \"High\", 3, Severity == \"Medium\", 2, Severity == \"Low\", 1, 0)), Began = min(CreatedTime), Latest = max(CreatedTime), Titles = make_list(Title) by First\n    | join kind=inner (Groups | project IncidentName, First | join kind=inner Ties on IncidentName | summarize Shared = dcount(IncidentName) by First, Kind, Entity | where Shared > 1 | order by Shared desc | summarize Links = make_list(Entity, 6) by First) on First\n    | join kind=inner Path on First\n    | extend Handlers = array_length(People)\n    | extend Score = Tactics * Tactics * (1 + Worst) + 2 * Handlers + 4 * Open);\n\nSummed\n| extend Kind = case(Tactics > 2, \"Multiple tactics\", Tactics > 1, \"Two tactics\", \"Single tactic\")\n| order by Score desc\n| take 50\n| project Kind, Name = strcat(Titles[0], \" (+\", Incidents - 1, \")\"), Incidents, Tactics, Reached = strcat_array(Reached, \" → \"), Shared = strcat_array(Links, \", \"), Severity = case(Worst == 3, \"High\", Worst == 2, \"Medium\", Worst == 1, \"Low\", \"Informational\"), Open, Handlers, Began, Latest, First",
+        "size": 1,
+        "title": "Incident groups",
+        "noDataMessage": "No incident groups in the selected time range.",
+        "noDataMessageStyle": 3,
+        "timeContext": {
+          "durationMs": 7776000000
+        },
+        "exportedParameters": [
+          {
+            "fieldName": "First",
+            "parameterName": "Group",
+            "parameterType": 1,
+            "defaultValue": ""
+          },
+          {
+            "fieldName": "Name",
+            "parameterName": "GroupName",
+            "parameterType": 1,
+            "defaultValue": ""
+          }
+        ],
+        "showExportToExcel": true,
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "{Workspace}"
+        ],
+        "visualization": "table",
+        "gridSettings": {
+          "formatters": [
+            {
+              "columnMatch": "Kind",
+              "formatter": 18,
+              "formatOptions": {
+                "thresholdsOptions": "icons",
+                "thresholdsGrid": [
+                  {
+                    "operator": "==",
+                    "thresholdValue": "Multiple tactics",
+                    "representation": "4",
+                    "text": "{0}{1}"
+                  },
+                  {
+                    "operator": "==",
+                    "thresholdValue": "Two tactics",
+                    "representation": "2",
+                    "text": "{0}{1}"
+                  },
+                  {
+                    "operator": "==",
+                    "thresholdValue": "Single tactic",
+                    "representation": "info",
+                    "text": "{0}{1}"
+                  },
+                  {
+                    "operator": "Default",
+                    "thresholdValue": null,
+                    "representation": "Blank",
+                    "text": "{0}{1}"
+                  }
+                ],
+                "customColumnWidthSetting": "19ch"
+              }
+            },
+            {
+              "columnMatch": "Name",
+              "formatter": 1,
+              "formatOptions": {
+                "customColumnWidthSetting": "44ch"
+              }
+            },
+            {
+              "columnMatch": "Incidents",
+              "formatter": 4,
+              "formatOptions": {
+                "min": 0,
+                "palette": "blue",
+                "customColumnWidthSetting": "12ch"
+              }
+            },
+            {
+              "columnMatch": "Tactics",
+              "formatter": 8,
+              "formatOptions": {
+                "min": 0,
+                "palette": "orange",
+                "customColumnWidthSetting": "10ch"
+              }
+            },
+            {
+              "columnMatch": "Reached",
+              "formatter": 1,
+              "formatOptions": {
+                "customColumnWidthSetting": "54ch"
+              }
+            },
+            {
+              "columnMatch": "Shared",
+              "formatter": 1,
+              "formatOptions": {
+                "customColumnWidthSetting": "36ch"
+              }
+            },
+            {
+              "columnMatch": "Severity",
+              "formatter": 18,
+              "formatOptions": {
+                "thresholdsOptions": "icons",
+                "thresholdsGrid": [
+                  {
+                    "operator": "==",
+                    "thresholdValue": "High",
+                    "representation": "Sev0",
+                    "text": "{0}{1}"
+                  },
+                  {
+                    "operator": "==",
+                    "thresholdValue": "Medium",
+                    "representation": "Sev1",
+                    "text": "{0}{1}"
+                  },
+                  {
+                    "operator": "==",
+                    "thresholdValue": "Low",
+                    "representation": "Sev2",
+                    "text": "{0}{1}"
+                  },
+                  {
+                    "operator": "==",
+                    "thresholdValue": "Informational",
+                    "representation": "Sev3",
+                    "text": "{0}{1}"
+                  },
+                  {
+                    "operator": "Default",
+                    "thresholdValue": null,
+                    "representation": "Blank",
+                    "text": "{0}{1}"
+                  }
+                ],
+                "customColumnWidthSetting": "13ch"
+              }
+            },
+            {
+              "columnMatch": "Open",
+              "formatter": 1,
+              "formatOptions": {
+                "customColumnWidthSetting": "8ch"
+              }
+            },
+            {
+              "columnMatch": "Handlers",
+              "formatter": 1,
+              "formatOptions": {
+                "customColumnWidthSetting": "12ch"
+              }
+            },
+            {
+              "columnMatch": "Began",
+              "formatter": 6,
+              "formatOptions": {
+                "customColumnWidthSetting": "20ch"
+              }
+            },
+            {
+              "columnMatch": "Latest",
+              "formatter": 6,
+              "formatOptions": {
+                "customColumnWidthSetting": "20ch"
+              }
+            },
+            {
+              "columnMatch": "First",
+              "formatter": 5
+            }
+          ],
+          "rowLimit": 250,
+          "filter": true,
+          "labelSettings": [
+            {
+              "columnId": "Kind",
+              "label": "Scope"
+            },
+            {
+              "columnId": "Name",
+              "label": "Group"
+            },
+            {
+              "columnId": "Reached",
+              "label": "Tactic sequence"
+            },
+            {
+              "columnId": "Shared",
+              "label": "Shared entities"
+            },
+            {
+              "columnId": "Handlers",
+              "label": "Owners"
+            },
+            {
+              "columnId": "Began",
+              "label": "First incident"
+            },
+            {
+              "columnId": "Latest",
+              "label": "Last incident"
+            }
+          ]
+        }
+      },
+      "name": "groups"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "title": "{GroupName}",
+        "items": [
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Start = datetime({TimeRange:startISO});\nlet End = datetime({TimeRange:endISO});\n\nlet EntityRows = (T:(SystemAlertId:string, Entities:string)) {\n    T\n    | mv-expand E = parse_json(Entities)\n    | extend Kind = tolower(tostring(E.Type))\n    | extend Entity = tolower(case(\n        Kind == \"account\", case(\n            isnotempty(E.Name) and isnotempty(E.UPNSuffix), strcat(E.Name, \"@\", E.UPNSuffix),\n            isnotempty(E.UserPrincipalName), tostring(E.UserPrincipalName),\n            isnotempty(E.Name), tostring(E.Name),\n            tostring(E.AadUserId)),\n        Kind == \"ip\", tostring(E.Address),\n        Kind == \"host\", tostring(E.HostName),\n        Kind == \"file\", tostring(E.Name),\n        Kind == \"filehash\", tostring(E.Value),\n        Kind == \"url\", tostring(E.Url),\n        Kind == \"dns\", tostring(E.DomainName),\n        Kind == \"mailbox\", tostring(E.MailboxPrimaryAddress),\n        Kind == \"azure-resource\", tostring(split(tostring(E.ResourceId), \"/\")[-1]),\n        Kind == \"process\", tostring(E.CommandLine),\n        \"\"))\n    | where isnotempty(Entity)\n    | distinct SystemAlertId, Kind, Entity\n};\n\nlet Cases = materialize(SecurityIncident\n    | where TimeGenerated > Start\n    | summarize arg_max(LastModifiedTime, *) by IncidentName\n    | where CreatedTime between (Start .. End)\n    | extend Tactic = tostring(AdditionalData.tactics[0]), Owned = OwnerOf(Owner)\n    | extend Verdict = case(Status != \"Closed\", \"Open\", Classification == \"TruePositive\", \"True positive\", Classification == \"BenignPositive\", \"Benign positive\", Classification == \"FalsePositive\", \"False positive\", \"Undetermined\"));\nlet Named = materialize(SecurityAlert\n    | where TimeGenerated > Start\n    | summarize arg_max(TimeGenerated, Entities) by SystemAlertId\n    | project SystemAlertId, Entities\n    | invoke EntityRows()\n    | where Kind in ({On})\n    | join kind=inner (Cases | mv-expand Alert = AlertIds to typeof(string) | project IncidentName, Alert) on $left.SystemAlertId == $right.Alert\n    | distinct IncidentName, Kind, Entity);\n// Repeats of one rule on one account are routine. Many different rules on it are the opposite, so it still links.\nlet Common = Named\n    | join kind=inner (Cases | project IncidentName, Title) on IncidentName\n    | summarize N = dcount(IncidentName), Titles = dcount(Title) by Entity\n    | where N > toint(\"{Hub}\") and (Titles * 2 < N or N > 4 * toint(\"{Hub}\"))\n    | project Entity;\nlet Ties = materialize(Named | where Entity !in (Common) | extend Thing = strcat(Kind, \" \", Entity));\nlet Groups = materialize(Ties\n    | make-graph IncidentName --> Thing with_node_id = Id\n    | graph-mark-components with_component_id = Part\n    | graph-to-table nodes\n    | project Id, Part\n    | join kind=inner Cases on $left.Id == $right.IncidentName\n    | as Members\n    | join kind=inner (Members | summarize arg_min(CreatedTime, First = IncidentName), Size = count(), Titles = dcount(Title) by Part) on Part\n    | where Size > 1 and Titles > 1\n    | project-away Part1, CreatedTime1);\nlet Words = (s:string) { replace_regex(s, @\"([a-z])([A-Z])\", @\"\\1 \\2\") };\n\nlet Part_ = Groups | where First == \"{Group}\";\nlet Edges = Ties | join kind=inner (Part_ | project IncidentName) on IncidentName | project IncidentName, Kind, Entity, Thing;\nlet Used = Edges | summarize N = dcount(IncidentName) by Thing, Kind, Entity | order by N desc | take 45;\nlet Fit = (s:string) { iff(strlen(s) > 28, strcat(substring(s, 0, 27), \"…\"), s) };\nunion\n    (Part_ | project Id = IncidentName, Name = Fit(Title), Kind = strcat(\"#\", IncidentNumber), Detail = strcat(Day(CreatedTime), \", \", Clock(CreatedTime)), State = Verdict, Size = 90),\n    (Used | project Id = Thing, Name = Fit(Entity), Kind = case(Kind == \"account\", \"Account\", Kind == \"host\", \"Device\", Kind == \"ip\", \"IP address\", Kind == \"mailbox\", \"Mailbox\", Kind == \"url\", \"URL\", Kind == \"dns\", \"Domain\", \"File\"), Detail = Some(N, \"incident\", \"incidents\"), State = \"Entity\", Size = 55 + 5 * N),\n    (Edges | where Thing in ((Used | project Thing)) | project Source = IncidentName, Target = Thing, Weight = 1)",
+              "size": 0,
+              "title": "Shared entities",
+              "timeContext": {
+                "durationMs": 7776000000
+              },
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "graph",
+              "graphSettings": {
+                "type": 0,
+                "topContent": {
+                  "columnMatch": "Kind",
+                  "formatter": 1
+                },
+                "centerContent": {
+                  "columnMatch": "Name",
+                  "formatter": 1
+                },
+                "bottomContent": {
+                  "columnMatch": "Detail",
+                  "formatter": 1
+                },
+                "nodeIdField": "Id",
+                "sourceIdField": "Source",
+                "targetIdField": "Target",
+                "graphOrientation": 3,
+                "showOrientationToggles": true,
+                "nodeSize": {
+                  "sizeField": "Size",
+                  "minSize": 50,
+                  "maxSize": 110
+                },
+                "staticNodeSize": 70,
+                "colorSettings": {
+                  "nodeColorField": "State",
+                  "type": 3,
+                  "thresholdsGrid": [
+                    {
+                      "operator": "==",
+                      "thresholdValue": "True positive",
+                      "representation": "redBright"
+                    },
+                    {
+                      "operator": "==",
+                      "thresholdValue": "Open",
+                      "representation": "orange"
+                    },
+                    {
+                      "operator": "==",
+                      "thresholdValue": "Benign positive",
+                      "representation": "green"
+                    },
+                    {
+                      "operator": "==",
+                      "thresholdValue": "False positive",
+                      "representation": "gray"
+                    },
+                    {
+                      "operator": "==",
+                      "thresholdValue": "Undetermined",
+                      "representation": "yellow"
+                    },
+                    {
+                      "operator": "==",
+                      "thresholdValue": "Entity",
+                      "representation": "blue"
+                    },
+                    {
+                      "operator": "Default",
+                      "thresholdValue": null,
+                      "representation": "gray"
+                    }
+                  ]
+                },
+                "hivesMargin": 5
+              }
+            },
+            "name": "group graph",
+            "customWidth": "50"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Start = datetime({TimeRange:startISO});\nlet End = datetime({TimeRange:endISO});\n\nlet EntityRows = (T:(SystemAlertId:string, Entities:string)) {\n    T\n    | mv-expand E = parse_json(Entities)\n    | extend Kind = tolower(tostring(E.Type))\n    | extend Entity = tolower(case(\n        Kind == \"account\", case(\n            isnotempty(E.Name) and isnotempty(E.UPNSuffix), strcat(E.Name, \"@\", E.UPNSuffix),\n            isnotempty(E.UserPrincipalName), tostring(E.UserPrincipalName),\n            isnotempty(E.Name), tostring(E.Name),\n            tostring(E.AadUserId)),\n        Kind == \"ip\", tostring(E.Address),\n        Kind == \"host\", tostring(E.HostName),\n        Kind == \"file\", tostring(E.Name),\n        Kind == \"filehash\", tostring(E.Value),\n        Kind == \"url\", tostring(E.Url),\n        Kind == \"dns\", tostring(E.DomainName),\n        Kind == \"mailbox\", tostring(E.MailboxPrimaryAddress),\n        Kind == \"azure-resource\", tostring(split(tostring(E.ResourceId), \"/\")[-1]),\n        Kind == \"process\", tostring(E.CommandLine),\n        \"\"))\n    | where isnotempty(Entity)\n    | distinct SystemAlertId, Kind, Entity\n};\n\nlet Cases = materialize(SecurityIncident\n    | where TimeGenerated > Start\n    | summarize arg_max(LastModifiedTime, *) by IncidentName\n    | where CreatedTime between (Start .. End)\n    | extend Tactic = tostring(AdditionalData.tactics[0]), Owned = OwnerOf(Owner)\n    | extend Verdict = case(Status != \"Closed\", \"Open\", Classification == \"TruePositive\", \"True positive\", Classification == \"BenignPositive\", \"Benign positive\", Classification == \"FalsePositive\", \"False positive\", \"Undetermined\"));\nlet Named = materialize(SecurityAlert\n    | where TimeGenerated > Start\n    | summarize arg_max(TimeGenerated, Entities) by SystemAlertId\n    | project SystemAlertId, Entities\n    | invoke EntityRows()\n    | where Kind in ({On})\n    | join kind=inner (Cases | mv-expand Alert = AlertIds to typeof(string) | project IncidentName, Alert) on $left.SystemAlertId == $right.Alert\n    | distinct IncidentName, Kind, Entity);\n// Repeats of one rule on one account are routine. Many different rules on it are the opposite, so it still links.\nlet Common = Named\n    | join kind=inner (Cases | project IncidentName, Title) on IncidentName\n    | summarize N = dcount(IncidentName), Titles = dcount(Title) by Entity\n    | where N > toint(\"{Hub}\") and (Titles * 2 < N or N > 4 * toint(\"{Hub}\"))\n    | project Entity;\nlet Ties = materialize(Named | where Entity !in (Common) | extend Thing = strcat(Kind, \" \", Entity));\nlet Groups = materialize(Ties\n    | make-graph IncidentName --> Thing with_node_id = Id\n    | graph-mark-components with_component_id = Part\n    | graph-to-table nodes\n    | project Id, Part\n    | join kind=inner Cases on $left.Id == $right.IncidentName\n    | as Members\n    | join kind=inner (Members | summarize arg_min(CreatedTime, First = IncidentName), Size = count(), Titles = dcount(Title) by Part) on Part\n    | where Size > 1 and Titles > 1\n    | project-away Part1, CreatedTime1);\nlet Words = (s:string) { replace_regex(s, @\"([a-z])([A-Z])\", @\"\\1 \\2\") };\n\nGroups\n| where First == \"{Group}\"\n| order by CreatedTime asc\n| project Time = CreatedTime, Tactic = Words(Tactic), Incident = strcat(\"#\", IncidentNumber, \"  \", Title), Severity, Verdict, By = iff(isempty(Owned), \"Unassigned\", Owned), Why = ClassificationComment, Link = coalesce(tostring(AdditionalData.providerIncidentUrl), IncidentUrl)",
+              "size": 0,
+              "title": "Timeline",
+              "timeContext": {
+                "durationMs": 7776000000
+              },
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Time",
+                    "formatter": 6,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "20ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Tactic",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "22ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Incident",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "40ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Severity",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "High",
+                          "representation": "Sev0",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Medium",
+                          "representation": "Sev1",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Low",
+                          "representation": "Sev2",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Informational",
+                          "representation": "Sev3",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": "Blank",
+                          "text": "{0}{1}"
+                        }
+                      ],
+                      "customColumnWidthSetting": "13ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Verdict",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "True positive",
+                          "representation": "4",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Open",
+                          "representation": "pending",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Benign positive",
+                          "representation": "success",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "False positive",
+                          "representation": "disabled",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": "unknown",
+                          "text": "{0}{1}"
+                        }
+                      ],
+                      "customColumnWidthSetting": "18ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "By",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "15ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Why",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "40ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Link",
+                    "formatter": 7,
+                    "formatOptions": {
+                      "linkTarget": "Url",
+                      "linkLabel": "Open",
+                      "customColumnWidthSetting": "10ch"
+                    }
+                  }
+                ],
+                "rowLimit": 250,
+                "labelSettings": [
+                  {
+                    "columnId": "Verdict",
+                    "label": "Classification"
+                  },
+                  {
+                    "columnId": "By",
+                    "label": "Owner"
+                  },
+                  {
+                    "columnId": "Why",
+                    "label": "Closing comment"
+                  },
+                  {
+                    "columnId": "Link",
+                    "label": "Link"
+                  }
+                ]
+              }
+            },
+            "name": "group steps",
+            "customWidth": "50"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Start = datetime({TimeRange:startISO});\nlet End = datetime({TimeRange:endISO});\n\nlet EntityRows = (T:(SystemAlertId:string, Entities:string)) {\n    T\n    | mv-expand E = parse_json(Entities)\n    | extend Kind = tolower(tostring(E.Type))\n    | extend Entity = tolower(case(\n        Kind == \"account\", case(\n            isnotempty(E.Name) and isnotempty(E.UPNSuffix), strcat(E.Name, \"@\", E.UPNSuffix),\n            isnotempty(E.UserPrincipalName), tostring(E.UserPrincipalName),\n            isnotempty(E.Name), tostring(E.Name),\n            tostring(E.AadUserId)),\n        Kind == \"ip\", tostring(E.Address),\n        Kind == \"host\", tostring(E.HostName),\n        Kind == \"file\", tostring(E.Name),\n        Kind == \"filehash\", tostring(E.Value),\n        Kind == \"url\", tostring(E.Url),\n        Kind == \"dns\", tostring(E.DomainName),\n        Kind == \"mailbox\", tostring(E.MailboxPrimaryAddress),\n        Kind == \"azure-resource\", tostring(split(tostring(E.ResourceId), \"/\")[-1]),\n        Kind == \"process\", tostring(E.CommandLine),\n        \"\"))\n    | where isnotempty(Entity)\n    | distinct SystemAlertId, Kind, Entity\n};\n\nlet Cases = materialize(SecurityIncident\n    | where TimeGenerated > Start\n    | summarize arg_max(LastModifiedTime, *) by IncidentName\n    | where CreatedTime between (Start .. End)\n    | extend Tactic = tostring(AdditionalData.tactics[0]), Owned = OwnerOf(Owner)\n    | extend Verdict = case(Status != \"Closed\", \"Open\", Classification == \"TruePositive\", \"True positive\", Classification == \"BenignPositive\", \"Benign positive\", Classification == \"FalsePositive\", \"False positive\", \"Undetermined\"));\nlet Named = materialize(SecurityAlert\n    | where TimeGenerated > Start\n    | summarize arg_max(TimeGenerated, Entities) by SystemAlertId\n    | project SystemAlertId, Entities\n    | invoke EntityRows()\n    | where Kind in ({On})\n    | join kind=inner (Cases | mv-expand Alert = AlertIds to typeof(string) | project IncidentName, Alert) on $left.SystemAlertId == $right.Alert\n    | distinct IncidentName, Kind, Entity);\n// Repeats of one rule on one account are routine. Many different rules on it are the opposite, so it still links.\nlet Common = Named\n    | join kind=inner (Cases | project IncidentName, Title) on IncidentName\n    | summarize N = dcount(IncidentName), Titles = dcount(Title) by Entity\n    | where N > toint(\"{Hub}\") and (Titles * 2 < N or N > 4 * toint(\"{Hub}\"))\n    | project Entity;\nlet Ties = materialize(Named | where Entity !in (Common) | extend Thing = strcat(Kind, \" \", Entity));\nlet Groups = materialize(Ties\n    | make-graph IncidentName --> Thing with_node_id = Id\n    | graph-mark-components with_component_id = Part\n    | graph-to-table nodes\n    | project Id, Part\n    | join kind=inner Cases on $left.Id == $right.IncidentName\n    | as Members\n    | join kind=inner (Members | summarize arg_min(CreatedTime, First = IncidentName), Size = count(), Titles = dcount(Title) by Part) on Part\n    | where Size > 1 and Titles > 1\n    | project-away Part1, CreatedTime1);\nlet Words = (s:string) { replace_regex(s, @\"([a-z])([A-Z])\", @\"\\1 \\2\") };\n\nlet Mine = materialize(Groups | where First == \"{Group}\" | order by CreatedTime asc);\nlet Things = Ties | join kind=inner (Mine | project IncidentName) on IncidentName | summarize N = dcount(IncidentName) by Kind, Entity | order by N desc | summarize Items = make_list(strcat(Entity, \" (\", N, \")\"), 12) by Kind | extend Label = case(Kind == \"account\", \"Accounts\", Kind == \"host\", \"Devices\", Kind == \"ip\", \"IP addresses\", Kind == \"mailbox\", \"Mailboxes\", Kind == \"url\", \"URLs\", Kind == \"dns\", \"Domains\", \"Files\") | summarize T = strcat_array(make_list(strcat(Label, \": \", strcat_array(Items, \", \"))), \"\\n\");\nlet Head = Mine | summarize N = count(), B = min(CreatedTime), L = max(CreatedTime), Tactics = dcount(Tactic), Who = make_set_if(Owned, isnotempty(Owned)), Shut = make_list_if(strcat(\"#\", IncidentNumber), Verdict in (\"Benign positive\", \"False positive\", \"Undetermined\")), Live = make_list_if(strcat(\"#\", IncidentNumber), Verdict == \"Open\")\n    | project T = strcat(\"Correlated incidents: \", N, \"\\nPeriod: \", Day(B), \" \", Clock(B), \" to \", Day(L), \" \", Clock(L), \"\\nTactics: \", Tactics, \"\\nOwners: \", iff(array_length(Who) == 0, \"unassigned\", strcat_array(Who, \", \")), iff(array_length(Shut) > 0, strcat(\"\\nClosed as benign, false positive or undetermined: \", strcat_array(Shut, \", \")), \"\"), iff(array_length(Live) > 0, strcat(\"\\nOpen: \", strcat_array(Live, \", \")), \"\"));\nlet Steps = Mine | summarize T = strcat_array(make_list(strcat(\"- \", Day(CreatedTime), \" \", Clock(CreatedTime), \"  \", Words(Tactic), \": \", Title, \" (#\", IncidentNumber, \", \", tolower(Verdict), iff(isempty(ClassificationComment), \"\", strcat(\": \", ClassificationComment)), \")\")), \"\\n\");\nprint Text = strcat(toscalar(Head), \"\\n\\nTimeline\\n\", toscalar(Steps), \"\\n\\nShared entities (incidents)\\n\", toscalar(Things))",
+              "size": 0,
+              "title": "Case text",
+              "timeContext": {
+                "durationMs": 7776000000
+              },
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "card",
+              "textSettings": {
+                "style": "editor"
+              }
+            },
+            "name": "group case"
+          }
+        ]
+      },
+      "name": "group",
+      "conditionalVisibility": {
+        "parameterName": "Group",
+        "comparison": "isNotEqualTo",
+        "value": ""
+      },
+      "styleSettings": {
+        "margin": "8px 0",
+        "showBorder": true
+      }
+    },
+    {
+      "type": 11,
+      "content": {
+        "version": "LinkItem/1.0",
+        "style": "tabs",
+        "links": [
+          {
+            "id": "1af6bc61-e6bb-511a-a448-b81e93ef91a7",
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Entity risk",
+            "subTarget": "ledger",
+            "style": "link"
+          },
+          {
+            "id": "bebabf1e-8b16-50ee-b310-2124c47f09b9",
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "All groups",
+            "subTarget": "map",
+            "style": "link"
+          }
+        ]
+      },
+      "name": "tabs"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Start = datetime({TimeRange:startISO});\nlet End = datetime({TimeRange:endISO});\n\nlet EntityRows = (T:(SystemAlertId:string, Entities:string)) {\n    T\n    | mv-expand E = parse_json(Entities)\n    | extend Kind = tolower(tostring(E.Type))\n    | extend Entity = tolower(case(\n        Kind == \"account\", case(\n            isnotempty(E.Name) and isnotempty(E.UPNSuffix), strcat(E.Name, \"@\", E.UPNSuffix),\n            isnotempty(E.UserPrincipalName), tostring(E.UserPrincipalName),\n            isnotempty(E.Name), tostring(E.Name),\n            tostring(E.AadUserId)),\n        Kind == \"ip\", tostring(E.Address),\n        Kind == \"host\", tostring(E.HostName),\n        Kind == \"file\", tostring(E.Name),\n        Kind == \"filehash\", tostring(E.Value),\n        Kind == \"url\", tostring(E.Url),\n        Kind == \"dns\", tostring(E.DomainName),\n        Kind == \"mailbox\", tostring(E.MailboxPrimaryAddress),\n        Kind == \"azure-resource\", tostring(split(tostring(E.ResourceId), \"/\")[-1]),\n        Kind == \"process\", tostring(E.CommandLine),\n        \"\"))\n    | where isnotempty(Entity)\n    | distinct SystemAlertId, Kind, Entity\n};\n\nlet Alerts = materialize(SecurityAlert | where TimeGenerated between (Start .. End) | summarize arg_max(TimeGenerated, DisplayName, AlertSeverity, Tactics, Entities) by SystemAlertId);\nlet Points = materialize(Alerts\n    | project SystemAlertId, Entities\n    | invoke EntityRows()\n    | where Kind in (\"account\", \"host\")\n    | join kind=inner (Alerts | project-away Entities) on SystemAlertId\n    | summarize P = max(case(AlertSeverity == \"High\", 10, AlertSeverity == \"Medium\", 5, AlertSeverity == \"Low\", 2, 1)), Tactic = take_any(tostring(split(Tactics, \",\")[0])) by Kind, Entity, DisplayName, Day = bin(TimeGenerated, 1d));\nlet Trend = Points | make-series Daily = sum(P) default = 0 on Day from bin(Start, 1d) to bin(End, 1d) + 1d step 1d by Kind, Entity;\nPoints\n| summarize Points = sum(P), Rules = dcount(DisplayName), Tactics = dcount(Tactic), Signs = make_set(DisplayName, 6), Last = max(Day) by Kind, Entity\n| extend Score = toint(Points * (1 + 0.6 * (Tactics - 1)))\n| top 50 by Score desc\n| join kind=inner Trend on Kind, Entity\n| extend Type = iff(Kind == \"account\", \"Account\", \"Device\")\n| order by Score desc\n| project Type, Entity, Score, Rules, Tactics, Daily, Signs = strcat_array(Signs, \", \")",
+              "size": 0,
+              "title": "Entity risk",
+              "noDataMessage": "No alerts with an account or device in the selected time range.",
+              "noDataMessageStyle": 4,
+              "timeContext": {
+                "durationMs": 7776000000
+              },
+              "exportedParameters": [
+                {
+                  "fieldName": "Entity",
+                  "parameterName": "PickedEntity",
+                  "parameterType": 1,
+                  "defaultValue": ""
+                }
+              ],
+              "showExportToExcel": true,
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Type",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Account",
+                          "representation": "info",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Device",
+                          "representation": "Normal",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": "Blank",
+                          "text": "{0}{1}"
+                        }
+                      ],
+                      "customColumnWidthSetting": "12ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Entity",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "34ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Score",
+                    "formatter": 3,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange",
+                      "customColumnWidthSetting": "22ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Rules",
+                    "formatter": 8,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue",
+                      "customColumnWidthSetting": "12ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Tactics",
+                    "formatter": 8,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange",
+                      "customColumnWidthSetting": "10ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Daily",
+                    "formatter": 21,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange",
+                      "customColumnWidthSetting": "26ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Signs",
+                    "formatter": 1
+                  }
+                ],
+                "rowLimit": 250,
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "Daily",
+                    "label": "Points per day"
+                  },
+                  {
+                    "columnId": "Signs",
+                    "label": "Alerts"
+                  }
+                ]
+              }
+            },
+            "name": "ledger table"
+          },
+          {
+            "type": 11,
+            "content": {
+              "version": "LinkItem/1.0",
+              "style": "nav",
+              "links": [
+                {
+                  "id": "12867013-e231-50fe-98c6-f91466632534",
+                  "cellValue": "{EntityBook}",
+                  "linkTarget": "WorkbookTemplate",
+                  "linkLabel": "Open entity investigation: {PickedEntity}",
+                  "style": "primary",
+                  "linkIsContextBlade": true,
+                  "workbookContext": {
+                    "componentIdSource": "workbook",
+                    "resourceIdsSource": "workbook",
+                    "templateIdSource": "parameter",
+                    "templateId": "EntityBook",
+                    "typeSource": "static",
+                    "type": "sentinel",
+                    "gallerySource": "workbook",
+                    "locationSource": "default",
+                    "viewerMode": true,
+                    "passSpecificParams": true,
+                    "templateParameters": [
+                      {
+                        "name": "Entity",
+                        "source": "parameter",
+                        "value": "PickedEntity"
+                      },
+                      {
+                        "name": "Workspace",
+                        "source": "parameter",
+                        "value": "Workspace"
+                      },
+                      {
+                        "name": "Data",
+                        "source": "parameter",
+                        "value": "Data"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "name": "ledger link",
+            "conditionalVisibilities": [
+              {
+                "parameterName": "EntityBook",
+                "comparison": "isNotEqualTo",
+                "value": ""
+              },
+              {
+                "parameterName": "PickedEntity",
+                "comparison": "isNotEqualTo",
+                "value": ""
+              }
+            ]
+          }
+        ]
+      },
+      "name": "ledger",
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "ledger"
+      }
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "Incidents: red true positive, orange open, green benign positive, grey false positive, yellow undetermined. Entities: blue."
+            },
+            "name": "map key"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Start = datetime({TimeRange:startISO});\nlet End = datetime({TimeRange:endISO});\n\nlet EntityRows = (T:(SystemAlertId:string, Entities:string)) {\n    T\n    | mv-expand E = parse_json(Entities)\n    | extend Kind = tolower(tostring(E.Type))\n    | extend Entity = tolower(case(\n        Kind == \"account\", case(\n            isnotempty(E.Name) and isnotempty(E.UPNSuffix), strcat(E.Name, \"@\", E.UPNSuffix),\n            isnotempty(E.UserPrincipalName), tostring(E.UserPrincipalName),\n            isnotempty(E.Name), tostring(E.Name),\n            tostring(E.AadUserId)),\n        Kind == \"ip\", tostring(E.Address),\n        Kind == \"host\", tostring(E.HostName),\n        Kind == \"file\", tostring(E.Name),\n        Kind == \"filehash\", tostring(E.Value),\n        Kind == \"url\", tostring(E.Url),\n        Kind == \"dns\", tostring(E.DomainName),\n        Kind == \"mailbox\", tostring(E.MailboxPrimaryAddress),\n        Kind == \"azure-resource\", tostring(split(tostring(E.ResourceId), \"/\")[-1]),\n        Kind == \"process\", tostring(E.CommandLine),\n        \"\"))\n    | where isnotempty(Entity)\n    | distinct SystemAlertId, Kind, Entity\n};\n\nlet Cases = materialize(SecurityIncident\n    | where TimeGenerated > Start\n    | summarize arg_max(LastModifiedTime, *) by IncidentName\n    | where CreatedTime between (Start .. End)\n    | extend Tactic = tostring(AdditionalData.tactics[0]), Owned = OwnerOf(Owner)\n    | extend Verdict = case(Status != \"Closed\", \"Open\", Classification == \"TruePositive\", \"True positive\", Classification == \"BenignPositive\", \"Benign positive\", Classification == \"FalsePositive\", \"False positive\", \"Undetermined\"));\nlet Named = materialize(SecurityAlert\n    | where TimeGenerated > Start\n    | summarize arg_max(TimeGenerated, Entities) by SystemAlertId\n    | project SystemAlertId, Entities\n    | invoke EntityRows()\n    | where Kind in ({On})\n    | join kind=inner (Cases | mv-expand Alert = AlertIds to typeof(string) | project IncidentName, Alert) on $left.SystemAlertId == $right.Alert\n    | distinct IncidentName, Kind, Entity);\n// Repeats of one rule on one account are routine. Many different rules on it are the opposite, so it still links.\nlet Common = Named\n    | join kind=inner (Cases | project IncidentName, Title) on IncidentName\n    | summarize N = dcount(IncidentName), Titles = dcount(Title) by Entity\n    | where N > toint(\"{Hub}\") and (Titles * 2 < N or N > 4 * toint(\"{Hub}\"))\n    | project Entity;\nlet Ties = materialize(Named | where Entity !in (Common) | extend Thing = strcat(Kind, \" \", Entity));\nlet Groups = materialize(Ties\n    | make-graph IncidentName --> Thing with_node_id = Id\n    | graph-mark-components with_component_id = Part\n    | graph-to-table nodes\n    | project Id, Part\n    | join kind=inner Cases on $left.Id == $right.IncidentName\n    | as Members\n    | join kind=inner (Members | summarize arg_min(CreatedTime, First = IncidentName), Size = count(), Titles = dcount(Title) by Part) on Part\n    | where Size > 1 and Titles > 1\n    | project-away Part1, CreatedTime1);\nlet Words = (s:string) { replace_regex(s, @\"([a-z])([A-Z])\", @\"\\1 \\2\") };\n\nlet Path = Groups\n    | summarize At = min(CreatedTime) by First, Tactic = Words(Tactic)\n    | sort by At asc\n    | summarize Reached = make_list(Tactic) by First;\nlet Summed = materialize(Groups\n    | sort by CreatedTime asc\n    | summarize Incidents = count(), Open = countif(Verdict == \"Open\"), Real = countif(Verdict == \"True positive\"), Quietly = countif(Verdict in (\"Benign positive\", \"False positive\", \"Undetermined\")), People = make_set_if(Owned, isnotempty(Owned)), Tactics = dcount(Tactic), Worst = max(case(Severity == \"High\", 3, Severity == \"Medium\", 2, Severity == \"Low\", 1, 0)), Began = min(CreatedTime), Latest = max(CreatedTime), Titles = make_list(Title) by First\n    | join kind=inner (Groups | project IncidentName, First | join kind=inner Ties on IncidentName | summarize Shared = dcount(IncidentName) by First, Kind, Entity | where Shared > 1 | order by Shared desc | summarize Links = make_list(Entity, 6) by First) on First\n    | join kind=inner Path on First\n    | extend Handlers = array_length(People)\n    | extend Score = Tactics * Tactics * (1 + Worst) + 2 * Handlers + 4 * Open);\n\nlet Best = Summed | top 12 by Score desc | project First;\nlet Mine = materialize(Groups | where First in (Best));\nlet Edges = materialize(Ties | join kind=inner (Mine | project IncidentName) on IncidentName | project IncidentName, Kind, Entity, Thing);\nlet Used = Edges | summarize N = dcount(IncidentName) by Thing, Kind, Entity | where N > 1 | order by N desc | take 60;\nlet Fit = (s:string) { iff(strlen(s) > 24, strcat(substring(s, 0, 23), \"…\"), s) };\nunion\n    (Mine | take 90 | project Id = IncidentName, Name = Fit(Title), Kind = strcat(\"#\", IncidentNumber), Detail = Words(Tactic), State = Verdict, Size = 70),\n    (Used | project Id = Thing, Name = Fit(Entity), Kind = case(Kind == \"account\", \"Account\", Kind == \"host\", \"Device\", Kind == \"ip\", \"IP address\", Kind), Detail = Some(N, \"incident\", \"incidents\"), State = \"Entity\", Size = 45 + 6 * N),\n    (Edges | where Thing in ((Used | project Thing)) | project Source = IncidentName, Target = Thing, Weight = 1)",
+              "size": 2,
+              "title": "12 highest scoring groups",
+              "noDataMessage": "No incident groups in the selected time range.",
+              "noDataMessageStyle": 4,
+              "timeContext": {
+                "durationMs": 7776000000
+              },
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "graph",
+              "graphSettings": {
+                "type": 0,
+                "topContent": {
+                  "columnMatch": "Kind",
+                  "formatter": 1
+                },
+                "centerContent": {
+                  "columnMatch": "Name",
+                  "formatter": 1
+                },
+                "bottomContent": {
+                  "columnMatch": "Detail",
+                  "formatter": 1
+                },
+                "nodeIdField": "Id",
+                "sourceIdField": "Source",
+                "targetIdField": "Target",
+                "graphOrientation": 3,
+                "showOrientationToggles": true,
+                "nodeSize": {
+                  "sizeField": "Size",
+                  "minSize": 50,
+                  "maxSize": 110
+                },
+                "staticNodeSize": 70,
+                "colorSettings": {
+                  "nodeColorField": "State",
+                  "type": 3,
+                  "thresholdsGrid": [
+                    {
+                      "operator": "==",
+                      "thresholdValue": "True positive",
+                      "representation": "redBright"
+                    },
+                    {
+                      "operator": "==",
+                      "thresholdValue": "Open",
+                      "representation": "orange"
+                    },
+                    {
+                      "operator": "==",
+                      "thresholdValue": "Benign positive",
+                      "representation": "green"
+                    },
+                    {
+                      "operator": "==",
+                      "thresholdValue": "False positive",
+                      "representation": "gray"
+                    },
+                    {
+                      "operator": "==",
+                      "thresholdValue": "Undetermined",
+                      "representation": "yellow"
+                    },
+                    {
+                      "operator": "==",
+                      "thresholdValue": "Entity",
+                      "representation": "blue"
+                    },
+                    {
+                      "operator": "Default",
+                      "thresholdValue": null,
+                      "representation": "gray"
+                    }
+                  ]
+                },
+                "hivesMargin": 5
+              }
+            },
+            "name": "map graph"
+          }
+        ]
+      },
+      "name": "map",
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "map"
+      }
+    }
+  ],
+  "isLocked": false,
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}

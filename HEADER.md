@@ -114,6 +114,8 @@ no change to it.
 - [`examples/complete`](./examples/complete) - the baseline tuned through overrides, a custom
   workbook from inline JSON, a gallery template in the Sentinel Templates tab, and the example
   incidents seeded so everything renders in full flow.
+- [`examples/suite`](./examples/suite) - fourteen workbooks for operations, identity, detection
+  coverage, cost and the Defender products, with sample data built in.
 
 ## Developing
 

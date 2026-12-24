@@ -1,0 +1,1700 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 1,
+      "content": {
+        "json": "# Ingestion cost\nBillable volume and cost per table, tables without rules, volume reduction and commitment tiers."
+      },
+      "name": "title"
+    },
+    {
+      "type": 9,
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "crossComponentResources": [
+          "{Workspace}"
+        ],
+        "parameters": [
+          {
+            "id": "2f8fae49-b363-5ad2-b9d0-d6e62546d6fe",
+            "version": "KqlParameterItem/1.0",
+            "name": "Home",
+            "type": 5,
+            "isRequired": true,
+            "isHiddenWhenLocked": true,
+            "query": "resources\n| where type =~ 'microsoft.operationalinsights/workspaces'\n| project id\n| take 1",
+            "crossComponentResources": [
+              "value::selected"
+            ],
+            "value": "value::1",
+            "typeSettings": {
+              "resourceTypeFilter": {
+                "microsoft.operationalinsights/workspaces": true
+              },
+              "additionalResourceOptions": [
+                "value::1"
+              ],
+              "showDefault": false
+            },
+            "queryType": 1,
+            "resourceType": "microsoft.resourcegraph/resources"
+          },
+          {
+            "id": "fdd4b67a-ec60-5bb9-8b37-8593bf1d4f9c",
+            "version": "KqlParameterItem/1.0",
+            "name": "Workspace",
+            "type": 5,
+            "label": "Workspace",
+            "description": "A Microsoft Sentinel workspace you can read.",
+            "isRequired": true,
+            "isGlobal": true,
+            "query": "resources\n| where type =~ 'microsoft.operationsmanagement/solutions' and name startswith 'SecurityInsights('\n| project id = tolower(tostring(properties.workspaceResourceId))\n| union (resources | where id =~ '{Home}' | project id = tolower(id))\n| distinct id\n| project value = id, label = tostring(split(id, '/')[8]), selected = id =~ '{Home}'\n| order by label asc",
+            "crossComponentResources": [
+              "value::all"
+            ],
+            "typeSettings": {
+              "resourceTypeFilter": {
+                "microsoft.operationalinsights/workspaces": true
+              },
+              "additionalResourceOptions": [],
+              "showDefault": false
+            },
+            "queryType": 1,
+            "resourceType": "microsoft.resourcegraph/resources"
+          },
+          {
+            "id": "7bd2cee8-39c0-52b8-9c34-0b7d98e0e877",
+            "version": "KqlParameterItem/1.0",
+            "name": "TimeRange",
+            "type": 4,
+            "label": "Period",
+            "isRequired": true,
+            "isGlobal": true,
+            "typeSettings": {
+              "selectableValues": [
+                {
+                  "durationMs": 604800000
+                },
+                {
+                  "durationMs": 1209600000
+                },
+                {
+                  "durationMs": 2592000000
+                },
+                {
+                  "durationMs": 3888000000
+                }
+              ],
+              "allowCustom": true
+            },
+            "value": {
+              "durationMs": 2592000000
+            }
+          },
+          {
+            "id": "bc3780d9-676d-544d-a60b-2b00fd290581",
+            "version": "KqlParameterItem/1.0",
+            "name": "Currency",
+            "type": 1,
+            "label": "Currency",
+            "description": "Symbol shown before amounts.",
+            "value": "$"
+          },
+          {
+            "id": "7f4a8fcb-d1b8-57c1-a664-a8a9ba0418e6",
+            "version": "KqlParameterItem/1.0",
+            "name": "Price",
+            "type": 1,
+            "label": "Price per GB",
+            "description": "Pay-as-you-go price for the Analytics tier in your region. List price in December 2026: 4.30 USD in East US, 4.10 GBP in UK South.",
+            "typeSettings": {
+              "paramValidationRules": [
+                {
+                  "regExp": "^[0-9]+(\\.[0-9]+)?$",
+                  "match": true,
+                  "message": "Number, for example 4.30"
+                }
+              ]
+            },
+            "value": "4.30"
+          },
+          {
+            "id": "533832d9-691a-51fe-a680-fea44a23d0d2",
+            "version": "KqlParameterItem/1.0",
+            "name": "Tier",
+            "type": 2,
+            "label": "Commitment tier",
+            "isRequired": true,
+            "typeSettings": {
+              "additionalResourceOptions": [],
+              "showDefault": false
+            },
+            "jsonData": "[{\"value\": \"auto\", \"label\": \"Workspace setting\"}, {\"value\": \"0\", \"label\": \"Pay-as-you-go\"}, {\"value\": \"50\", \"label\": \"50 GB per day\"}, {\"value\": \"100\", \"label\": \"100 GB per day\"}, {\"value\": \"200\", \"label\": \"200 GB per day\"}, {\"value\": \"300\", \"label\": \"300 GB per day\"}, {\"value\": \"400\", \"label\": \"400 GB per day\"}, {\"value\": \"500\", \"label\": \"500 GB per day\"}, {\"value\": \"1000\", \"label\": \"1,000 GB per day\"}, {\"value\": \"2000\", \"label\": \"2,000 GB per day\"}, {\"value\": \"5000\", \"label\": \"5,000 GB per day\"}, {\"value\": \"10000\", \"label\": \"10,000 GB per day\"}, {\"value\": \"25000\", \"label\": \"25,000 GB per day\"}, {\"value\": \"50000\", \"label\": \"50,000 GB per day\"}]",
+            "value": "auto"
+          },
+          {
+            "id": "1c846b66-3d4b-521d-b45b-d49b9095f370",
+            "version": "KqlParameterItem/1.0",
+            "name": "Users",
+            "type": 1,
+            "label": "Microsoft 365 E5 users",
+            "description": "Number of licensed users, for the data grant of 5 MB per user and day.",
+            "typeSettings": {
+              "paramValidationRules": [
+                {
+                  "regExp": "^[0-9]+$",
+                  "match": true,
+                  "message": "Whole number"
+                }
+              ]
+            },
+            "value": "0"
+          },
+          {
+            "id": "f34537f2-be22-5dc6-a128-3cd8a4fcfcb8",
+            "version": "KqlParameterItem/1.0",
+            "name": "TimeZone",
+            "type": 2,
+            "label": "Time zone",
+            "description": "Used for formatted times and hour-of-day calculations.",
+            "isRequired": true,
+            "typeSettings": {
+              "additionalResourceOptions": [],
+              "showDefault": false
+            },
+            "jsonData": "[{\"value\": \"UTC\", \"label\": \"UTC\"}, {\"value\": \"Europe/London\", \"label\": \"London\"}, {\"value\": \"Europe/Dublin\", \"label\": \"Dublin\"}, {\"value\": \"Europe/Paris\", \"label\": \"Paris, Berlin, Madrid\"}, {\"value\": \"Europe/Helsinki\", \"label\": \"Helsinki, Kyiv\"}, {\"value\": \"Asia/Dubai\", \"label\": \"Dubai\"}, {\"value\": \"Asia/Kolkata\", \"label\": \"India\"}, {\"value\": \"Asia/Singapore\", \"label\": \"Singapore\"}, {\"value\": \"Asia/Tokyo\", \"label\": \"Tokyo\"}, {\"value\": \"Australia/Sydney\", \"label\": \"Sydney\"}, {\"value\": \"America/New_York\", \"label\": \"New York\"}, {\"value\": \"America/Chicago\", \"label\": \"Chicago\"}, {\"value\": \"America/Denver\", \"label\": \"Denver\"}, {\"value\": \"America/Los_Angeles\", \"label\": \"Los Angeles\"}, {\"value\": \"America/Sao_Paulo\", \"label\": \"São Paulo\"}]",
+            "value": "UTC"
+          },
+          {
+            "id": "79b276a4-eb39-56b4-8c07-50bc15b7e77c",
+            "version": "KqlParameterItem/1.0",
+            "name": "Data",
+            "type": 10,
+            "label": "Data",
+            "description": "Live queries the workspace. Sample shows built-in data for an invented company.",
+            "isRequired": true,
+            "isGlobal": true,
+            "typeSettings": {
+              "additionalResourceOptions": [],
+              "showDefault": false
+            },
+            "jsonData": "[{\"value\": \"live\", \"label\": \"Live\"}, {\"value\": \"sample\", \"label\": \"Sample\"}]",
+            "value": "live"
+          },
+          {
+            "id": "3955444c-0953-5b48-a46b-875da56a6ff7",
+            "version": "KqlParameterItem/1.0",
+            "name": "Help",
+            "type": 10,
+            "label": "Help",
+            "isRequired": true,
+            "typeSettings": {
+              "additionalResourceOptions": [],
+              "showDefault": false
+            },
+            "jsonData": "[{\"value\": \"off\", \"label\": \"Off\"}, {\"value\": \"on\", \"label\": \"On\"}]",
+            "value": "off"
+          },
+          {
+            "id": "fe038661-4d4c-529e-a657-e4bb9ba95a6d",
+            "version": "KqlParameterItem/1.0",
+            "name": "Source",
+            "type": 1,
+            "isRequired": true,
+            "isHiddenWhenLocked": true,
+            "criteriaData": [
+              {
+                "criteriaContext": {
+                  "leftOperand": "Data",
+                  "operator": "==",
+                  "rightValType": "static",
+                  "rightVal": "sample",
+                  "resultValType": "static",
+                  "resultVal": "let IsSample = true;\nlet T0 = bin(now(), 15m);\nlet Took = (d:timespan) { case(isnull(d), \"\", d < 1m, \"< 1 min\", d < 1h, strcat(toint(d / 1m), \" min\"), d < 1d, strcat(toint(d / 1h), \" h\", iff(d % 1h < 1m, \"\", strcat(\" \", toint((d % 1h) / 1m), \" min\"))), strcat(toint(d / 1d), \" d\", iff(d % 1d < 1h, \"\", strcat(\" \", toint((d % 1d) / 1h), \" h\")))) };\nlet Pad = (n:long) { substring(strcat(\"00\", n), strlen(strcat(\"00\", n)) - 3) };\nlet Thousands = (n:long) { case(n < 1000, tostring(n), n < 1000000, strcat(n / 1000, \",\", Pad(n % 1000)), strcat(n / 1000000, \",\", Pad(n / 1000 % 1000), \",\", Pad(n % 1000))) };\nlet Clock = (t:datetime) { format_datetime(datetime_utc_to_local(t, Zone), \"HH:mm\") };\nlet Day = (t:datetime) { strcat(dynamic([\"Sun\",\"Mon\",\"Tue\",\"Wed\",\"Thu\",\"Fri\",\"Sat\"])[toint(dayofweek(datetime_utc_to_local(t, Zone)) / 1d)], \" \", dayofmonth(datetime_utc_to_local(t, Zone)), \" \", dynamic([\"Jan\",\"Feb\",\"Mar\",\"Apr\",\"May\",\"Jun\",\"Jul\",\"Aug\",\"Sep\",\"Oct\",\"Nov\",\"Dec\"])[monthofyear(datetime_utc_to_local(t, Zone)) - 1]) };\nlet Some = (n:long, one:string, many:string) { strcat(n, \" \", iff(n == 1, one, many)) };\nlet Both = (a:string, b:string) { case(isempty(a), b, isempty(b), a, strcat(a, \". \", b)) };\nlet OwnerOf = (o:dynamic) { coalesce(tostring(o.assignedTo), tostring(o.userPrincipalName), tostring(o.email)) };\nlet SampleRules = datatable(Lo:int, Hi:int, Detection:string, Level:string, Tactic:string, Technique:string, Product:string, Tp:int, Bp:int, Fp:int, Minutes:int, NoisyAccount:string, NoisyHost:string, NoisyIp:string, Share:int, Kinds:string)[\n    0, 240, \"Rare process on a server\", \"Low\", \"Execution\", \"T1059\", \"Azure Sentinel\", 0, 80, 18, 12, \"svc-backup\", \"BKP-01\", \"\", 84, \"account,host\",\n    240, 420, \"Impossible travel\", \"Medium\", \"InitialAccess\", \"T1078\", \"Azure Sentinel\", 2, 34, 60, 21, \"liam.walsh\", \"\", \"192.0.2.44\", 62, \"account,ip\",\n    420, 540, \"Brute force against RDP\", \"Low\", \"CredentialAccess\", \"T1110\", \"Azure Sentinel\", 1, 72, 25, 9, \"svc-scan\", \"SCAN-01\", \"10.20.0.50\", 90, \"account,host,ip\",\n    540, 620, \"Password spray against many accounts\", \"Medium\", \"CredentialAccess\", \"T1110.003\", \"Azure Sentinel\", 20, 22, 42, 31, \"\", \"\", \"\", 0, \"account,ip\",\n    620, 710, \"Sign-in from a country new to the user\", \"Medium\", \"InitialAccess\", \"T1078.004\", \"Azure Sentinel\", 11, 62, 21, 25, \"\", \"\", \"\", 0, \"account,ip\",\n    710, 750, \"Inbox rule hides or forwards mail\", \"Medium\", \"Collection\", \"T1114.003\", \"Azure Sentinel\", 42, 42, 10, 38, \"\", \"\", \"\", 0, \"account\",\n    750, 820, \"Mass download from SharePoint\", \"Medium\", \"Exfiltration\", \"T1567\", \"Azure Sentinel\", 9, 76, 12, 33, \"omar.haddad\", \"\", \"\", 44, \"account,ip\",\n    820, 865, \"Connection to a known bad address\", \"High\", \"CommandAndControl\", \"T1071\", \"Azure Sentinel\", 28, 10, 58, 41, \"\", \"\", \"198.51.100.80\", 35, \"host,ip\",\n    865, 895, \"Privileged role assigned outside PIM\", \"High\", \"PrivilegeEscalation\", \"T1098\", \"Azure Sentinel\", 13, 82, 3, 27, \"tom.reyes\", \"\", \"\", 55, \"account\",\n    895, 920, \"MFA method added after a risky sign-in\", \"Medium\", \"Persistence\", \"T1556.006\", \"Azure Sentinel\", 48, 42, 6, 45, \"\", \"\", \"\", 0, \"account,ip\",\n    920, 980, \"Malware blocked on a device\", \"Medium\", \"Execution\", \"T1204.002\", \"Microsoft Defender for Endpoint\", 64, 18, 15, 18, \"\", \"\", \"\", 0, \"account,host\",\n    980, 1000, \"New local administrator on a device\", \"Medium\", \"PrivilegeEscalation\", \"T1136.001\", \"Azure Sentinel\", 10, 84, 4, 16, \"\", \"\", \"\", 0, \"account,host\"\n];\n\nlet SampleFirst = dynamic([\"aisha\",\"ben\",\"carla\",\"dario\",\"emma\",\"felix\",\"grace\",\"hugo\",\"iris\",\"jack\",\"kira\",\"leon\",\"mina\",\"nils\",\"olga\",\"pavel\",\"rosa\",\"sami\",\"tara\",\"yuri\"]);\nlet SampleLast = dynamic([\"adams\",\"baker\",\"castro\",\"dubois\",\"evans\",\"fischer\",\"gupta\",\"hansen\",\"ito\",\"jensen\",\"kovacs\",\"larsen\",\"moreau\",\"nunez\",\"okafor\",\"patel\",\"quinn\",\"rivera\",\"singh\",\"turner\"]);\nlet SampleAnalysts = dynamic([\"amelia.stone\",\"jonas.berg\",\"noor.malik\",\"diego.luna\"]);\nlet SamplePerson = (N:long) { strcat(SampleFirst[toint(N % 20)], \".\", SampleLast[toint((N * 7 + N / 20) % 20)]) };\n\n// One attack in seven incidents, each closed or missed on its own, and a smaller one that was handled.\nlet SampleStory = datatable(Hours:real, Detection:string, Level:string, Tactic:string, Technique:string, Product:string, State:string, Verdict:string, Why:string, Note:string, Who:string, E:dynamic)[\n    201.3, \"Password spray against many accounts\", \"Medium\", \"CredentialAccess\", \"T1110.003\", \"Azure Sentinel\", \"Closed\", \"Undetermined\", \"\", \"Stopped by itself, no success seen in the first hour.\", \"noor.malik\", dynamic([\"account:maya.chen\",\"account:tom.reyes\",\"account:hana.sato\",\"ip:203.0.113.77\"]),\n    178.2, \"Sign-in from a country new to the user\", \"Medium\", \"InitialAccess\", \"T1078.004\", \"Azure Sentinel\", \"Closed\", \"BenignPositive\", \"SuspiciousButExpected\", \"User travels often.\", \"jonas.berg\", dynamic([\"account:maya.chen\",\"ip:203.0.113.77\"]),\n    177.6, \"MFA method added after a risky sign-in\", \"Medium\", \"Persistence\", \"T1556.006\", \"Azure Sentinel\", \"Closed\", \"FalsePositive\", \"InaccurateData\", \"The help desk resets methods every day.\", \"amelia.stone\", dynamic([\"account:maya.chen\",\"ip:203.0.113.77\"]),\n    130.4, \"Inbox rule hides or forwards mail\", \"Medium\", \"Collection\", \"T1114.003\", \"Azure Sentinel\", \"Closed\", \"BenignPositive\", \"SuspiciousButExpected\", \"Looks like a newsletter rule.\", \"diego.luna\", dynamic([\"account:maya.chen\",\"mailbox:maya.chen@example.com\"]),\n    46.8, \"Mass download from SharePoint\", \"Medium\", \"Exfiltration\", \"T1567\", \"Azure Sentinel\", \"New\", \"\", \"\", \"\", \"\", dynamic([\"account:maya.chen\",\"ip:203.0.113.77\",\"file:Payroll-2026.xlsx\"]),\n    20.9, \"Rare process on a server\", \"Low\", \"Execution\", \"T1059\", \"Azure Sentinel\", \"Closed\", \"BenignPositive\", \"SuspiciousButExpected\", \"Usual backup noise.\", \"jonas.berg\", dynamic([\"account:maya.chen\",\"host:FIN-SQL-02\"]),\n    4.6, \"Connection to a known bad address\", \"High\", \"CommandAndControl\", \"T1071\", \"Azure Sentinel\", \"New\", \"\", \"\", \"\", \"\", dynamic([\"host:FIN-SQL-02\",\"ip:198.51.100.23\"]),\n    62.1, \"Phishing link opened\", \"Medium\", \"InitialAccess\", \"T1566.002\", \"Microsoft Defender for Office 365\", \"Closed\", \"TruePositive\", \"SuspiciousActivity\", \"Link blocked for everyone, password reset.\", \"amelia.stone\", dynamic([\"account:priya.nair\",\"host:HR-LT-203\",\"url:https://login.example.net/verify\"]),\n    61.8, \"Malware blocked on a device\", \"Medium\", \"Execution\", \"T1204.002\", \"Microsoft Defender for Endpoint\", \"Closed\", \"TruePositive\", \"SuspiciousActivity\", \"Cleaned and scanned.\", \"amelia.stone\", dynamic([\"account:priya.nair\",\"host:HR-LT-203\"]),\n    2.2, \"Privileged role assigned outside PIM\", \"High\", \"PrivilegeEscalation\", \"T1098\", \"Azure Sentinel\", \"Active\", \"\", \"\", \"Asked the owner to confirm the change.\", \"amelia.stone\", dynamic([\"account:tom.reyes\"])\n];\nlet SampleIncidents = materialize(\n    range N from 1 to 1500 step 1\n    | extend Pick = toint(hash(strcat(\"rule\", N), 1000)), Day = toint(hash(strcat(\"day\", N), 91)), H = toint(hash(strcat(\"hour\", N), 100)), V = toint(hash(strcat(\"verdict\", N), 100)), S = toint(hash(strcat(\"state\", N), 100)), J = toint(hash(strcat(\"minute\", N), 60)), X = toint(hash(strcat(\"entity\", N), 100)), Key = 1\n    | join kind=inner (SampleRules | extend Key = 1) on Key\n    | where Pick >= Lo and Pick < Hi\n    | extend Hour = case(Detection == \"Rare process on a server\" and H < 70, 2, H < 72, 8 + H % 10, H % 24)\n    | extend Created = startofday(T0) - Day * 1d + Hour * 1h + J * 1m\n    | where Created < T0 and not(dayofweek(Created) in (0d, 6d) and X % 5 > 1)\n    | extend Wait = case(Hour between (8 .. 17), 6.0 + J % 40, Hour between (18 .. 22), 40.0 + J * 2, 140.0 + J * 5) * case(Level == \"High\", 0.4, Level == \"Medium\", 1.0, 2.2)\n    | extend Touched = Created + Wait * 1m\n    | extend Closed = Touched + Minutes * (0.5 + J / 40.0) * 1m + iff(S < 4, 12d, 0d)\n    | extend State = case(Touched > T0, \"New\", Closed > T0, \"Active\", \"Closed\")\n    | extend Verdict = case(State != \"Closed\", \"\", V < Tp, \"TruePositive\", V < Tp + Bp, \"BenignPositive\", V < Tp + Bp + Fp, \"FalsePositive\", \"Undetermined\")\n    | extend Why = case(Verdict == \"TruePositive\", \"SuspiciousActivity\", Verdict == \"BenignPositive\", \"SuspiciousButExpected\", Verdict == \"FalsePositive\", iff(V % 3 == 0, \"InaccurateData\", \"IncorrectAlertLogic\"), \"\")\n    | extend Who = iff(State == \"New\", \"\", tostring(SampleAnalysts[toint(hash(strcat(\"analyst\", N), 4))]))\n    | extend Note = case(State != \"Closed\" or V % 4 == 0, \"\", Verdict == \"FalsePositive\", \"Not what the rule is looking for.\", Verdict == \"BenignPositive\", \"Known activity.\", Verdict == \"TruePositive\", \"Contained.\", \"\")\n    | extend Account = iff(X < Share and isnotempty(NoisyAccount), NoisyAccount, SamplePerson(hash(strcat(\"who\", N), 120)))\n    | extend Host = iff(X < Share and isnotempty(NoisyHost), NoisyHost, iff(N % 3 == 0, strcat(\"SRV-\", 100 + N % 40), strcat(\"LT-\", 1000 + hash(strcat(\"who\", N), 120))))\n    | extend Ip = iff(X < Share and isnotempty(NoisyIp), NoisyIp, strcat(\"198.18.\", hash(strcat(\"a\", N), 250), \".\", hash(strcat(\"b\", N), 250)))\n    | extend E = array_concat(iff(Kinds has \"account\", pack_array(strcat(\"account:\", Account)), dynamic([])), iff(Kinds has \"host\", pack_array(strcat(\"host:\", Host)), dynamic([])), iff(Kinds has \"ip\", pack_array(strcat(\"ip:\", Ip)), dynamic([])))\n    | project Id = strcat(\"sample-\", N), Created, Touched, Closed, Detection, Level, Tactic, Technique, Product, State, Verdict, Why, Note, Who, E\n    | union (SampleStory\n        | extend Id = strcat(\"story-\", toint(Hours * 10)), Created = T0 - Hours * 1h\n        | extend Touched = Created + 38m, Closed = Created + 71m\n        | project Id, Created, Touched, Closed, Detection, Level, Tactic, Technique, Product, State, Verdict, Why, Note, Who, E)\n    | sort by Created asc\n    | extend Number = toint(4000 + row_number()));\nlet SecurityIncident = SampleIncidents\n    | extend LastModifiedTime = case(State == \"Closed\", Closed, State == \"Active\", Touched, Created)\n    | project TimeGenerated = LastModifiedTime, IncidentName = Id, IncidentNumber = Number, Title = Detection, Description = \"\", Severity = Level, Status = State, Classification = Verdict, ClassificationReason = Why, ClassificationComment = iff(State == \"Closed\", Note, \"\"), Owner = iff(isempty(Who), dynamic({\"assignedTo\": null, \"userPrincipalName\": null}), bag_pack(\"assignedTo\", Who, \"userPrincipalName\", strcat(Who, \"@example.com\"))), ProviderName = \"Azure Sentinel\", FirstModifiedTime = iff(State == \"New\", datetime(null), Touched), LastModifiedTime, CreatedTime = Created, ClosedTime = iff(State == \"Closed\", Closed, datetime(null)), RelatedAnalyticRuleIds = pack_array(Detection), AlertIds = pack_array(strcat(\"alert-\", Id)), Comments = iff(State == \"Active\" and isnotempty(Note), pack_array(bag_pack(\"message\", Note, \"author\", bag_pack(\"name\", Who), \"createdTimeUtc\", Touched)), dynamic([])), Labels = dynamic([]), IncidentUrl = \"\", AdditionalData = bag_pack(\"tactics\", pack_array(Tactic), \"techniques\", pack_array(Technique), \"alertsCount\", 1, \"alertProductNames\", pack_array(Product)), ModifiedBy = iff(isempty(Who), \"Incident created from alert\", strcat(Who, \"@example.com\"));\nlet SecurityAlert = SampleIncidents\n    | mv-expand Item = E to typeof(string)\n    | extend Kind = tostring(split(Item, \":\")[0]), Value = substring(Item, indexof(Item, \":\") + 1)\n    | extend Entity = case(\n        Kind == \"account\", bag_pack(\"Type\", \"account\", \"Name\", Value, \"UPNSuffix\", \"example.com\"),\n        Kind == \"ip\", bag_pack(\"Type\", \"ip\", \"Address\", Value),\n        Kind == \"host\", bag_pack(\"Type\", \"host\", \"HostName\", Value),\n        Kind == \"mailbox\", bag_pack(\"Type\", \"mailbox\", \"MailboxPrimaryAddress\", Value),\n        Kind == \"url\", bag_pack(\"Type\", \"url\", \"Url\", Value),\n        bag_pack(\"Type\", \"file\", \"Name\", Value))\n    | summarize Entities = tostring(make_list(Entity)), arg_max(Created, Detection, Level, Tactic, Technique, Product) by Id\n    | project TimeGenerated = Created + 2m, StartTime = Created - 9m, SystemAlertId = strcat(\"alert-\", Id), AlertName = Detection, DisplayName = Detection, AlertSeverity = Level, Description = \"\", ProductName = Product, ProviderName = iff(Product == \"Azure Sentinel\", \"ASI Scheduled Alerts\", \"MDATP\"), Tactics = Tactic, Techniques = tostring(pack_array(Technique)), Entities, ExtendedProperties = tostring(bag_pack(\"Analytic Rule Name\", Detection)), Status = \"New\";\nlet SampleTables = datatable(Table:string, Mb:real, Swing:real, Growth:real, Plan:string)[\n    \"CommonSecurityLog\", 5200, 0.55, 0.0, \"Analytics\",\n    \"AADNonInteractiveUserSignInLogs\", 1500, 0.6, 0.0, \"Analytics\",\n    \"SecurityEvent\", 1350, 0.35, 0.0, \"Analytics\",\n    \"DeviceProcessEvents\", 900, 0.5, 0.0, \"Analytics\",\n    \"AzureDiagnostics\", 760, 0.2, 0.9, \"Analytics\",\n    \"DeviceNetworkEvents\", 640, 0.5, 0.0, \"Analytics\",\n    \"SigninLogs\", 210, 0.65, 0.0, \"Analytics\",\n    \"OfficeActivity\", 160, 0.7, 0.0, \"Analytics\",\n    \"Syslog\", 340, 0.15, 0.0, \"Analytics\",\n    \"AuditLogs\", 48, 0.6, 0.0, \"Analytics\",\n    \"CloudAppEvents\", 260, 0.6, 0.0, \"Analytics\",\n    \"ContainerLogV2\", 420, 0.1, 0.0, \"Basic\",\n    \"AWSCloudTrail\", 95, 0.2, 0.0, \"Analytics\",\n    \"SecurityAlert\", 3, 0.3, 0.0, \"Analytics\",\n    \"SecurityIncident\", 2, 0.3, 0.0, \"Analytics\",\n    \"AzureActivity\", 22, 0.5, 0.0, \"Analytics\",\n    \"AADServicePrincipalSignInLogs\", 130, 0.1, 0.0, \"Analytics\",\n    \"EmailEvents\", 95, 0.7, 0.0, \"Analytics\",\n    \"EmailUrlInfo\", 60, 0.7, 0.0, \"Analytics\",\n    \"UrlClickEvents\", 7, 0.8, 0.0, \"Analytics\",\n    \"DeviceFileEvents\", 410, 0.5, 0.0, \"Analytics\",\n    \"DeviceRegistryEvents\", 330, 0.4, 0.0, \"Analytics\",\n    \"DeviceEvents\", 390, 0.5, 0.0, \"Analytics\",\n    \"DeviceLogonEvents\", 105, 0.6, 0.0, \"Analytics\",\n    \"IdentityLogonEvents\", 140, 0.6, 0.0, \"Analytics\",\n    \"ThreatIntelIndicators\", 18, 0.1, 0.0, \"Analytics\"\n];\nlet Usage = materialize(\n    range Hour from bin(T0, 1h) - 62d to bin(T0, 1h) - 1h step 1h\n    | extend Key = 1\n    | join kind=inner (SampleTables | extend Key = 1) on Key\n    | extend OfDay = (Hour - startofday(Hour)) / 1h, Weekend = dayofweek(Hour) in (0d, 6d), Age = (T0 - Hour) / 1d\n    | extend Shape = (1.0 - Swing) + Swing * exp(-pow((OfDay - 13.0) / 4.5, 2)) * iff(Weekend, 0.25, 1.0)\n    | extend Quantity = Mb * Shape * (1.0 + Growth * (35.0 - Age) / 35.0) * (0.92 + hash(strcat(Table, Hour), 16) / 100.0)\n    | extend Quantity = Quantity * case(Table == \"IdentityLogonEvents\" and Hour > T0 - 30h, 0.14, Table == \"ContainerLogV2\" and Hour > T0 - 26h, 3.3, 1.0)\n    | where not(Table == \"CommonSecurityLog\" and Hour > T0 - 5h) and not(Table == \"AWSCloudTrail\" and Hour > T0 - 3d)\n    | project TimeGenerated = Hour, DataType = Table, Quantity, IsBillable = Table != \"SecurityAlert\", Plan, Solution = \"Security\");\nlet LAQueryLogs = datatable(TimeGenerated:datetime, AADEmail:string, RequestClientApp:string, QueryText:string)[\n    datetime(2026-01-01), \"noor.malik@example.com\", \"M365D_AdvancedHunting\", \"DeviceNetworkEvents | where RemoteIP == '198.51.100.23'\", datetime(2026-01-01), \"amelia.stone@example.com\", \"M365D_AdvancedHunting\", \"DeviceFileEvents | where FileName endswith '.ps1'\",\n    datetime(2026-01-01), \"jonas.berg@example.com\", \"AppAnalytics\", \"AzureDiagnostics | where Category == 'AuditEvent'\", datetime(2026-01-01), \"diego.luna@example.com\", \"AppAnalytics\", \"Syslog | where Facility == 'auth'\", datetime(2026-01-01), \"noor.malik@example.com\", \"AppAnalytics\", \"SigninLogs | where ResultType != 0\"]\n    | serialize | extend TimeGenerated = T0 - row_number() * 5h;\nlet RuleText = datatable(Rule:string, Query:string)[\n    \"Rare process on a server\", \"DeviceProcessEvents | join SecurityEvent | where EventID == 4688\", \"Impossible travel\", \"SigninLogs\", \"Brute force against RDP\", \"SecurityEvent | where EventID == 4625 and LogonType == 10\",\n    \"Password spray against many accounts\", \"SigninLogs | union AADNonInteractiveUserSignInLogs\", \"Inbox rule hides or forwards mail\", \"OfficeActivity | where Operation has 'InboxRule'\", \"Connection to a known bad address\", \"CommonSecurityLog | where DeviceAction != 'deny' | join ThreatIntelIndicators\",\n    \"Privileged role assigned outside PIM\", \"AuditLogs\", \"New local administrator on a device\", \"DeviceEvents\", \"Backup service started\", \"SecurityEvent | where EventID == 4663 and ObjectName has 'ntds.dit'\"];\nlet SampleValues = datatable(Table:string, Field:string, Value:string, Type:string, Share:real, Distinct:long)[\n    \"SecurityEvent\", \"EventID\", \"5156\", \"long\", 34.2, 48, \"SecurityEvent\", \"EventID\", \"4663\", \"long\", 22.8, 48, \"SecurityEvent\", \"Process\", \"backup-agent.exe\", \"string\", 19.3, 96, \"SecurityEvent\", \"EventID\", \"4624\", \"long\", 11.5, 48, \"SecurityEvent\", \"EventID\", \"4688\", \"long\", 9.4, 48, \"SecurityEvent\", \"Computer\", \"dc-01\", \"string\", 28.1, 6,\n    \"CommonSecurityLog\", \"Activity\", \"TRAFFIC\", \"string\", 71.2, 9, \"CommonSecurityLog\", \"DeviceAction\", \"allow\", \"string\", 63.4, 7, \"CommonSecurityLog\", \"DeviceProduct\", \"NSSWeblog\", \"string\", 41.6, 2, \"CommonSecurityLog\", \"DestinationPort\", \"443\", \"int\", 39.0, 180, \"CommonSecurityLog\", \"DeviceEventClassID\", \"end\", \"string\", 58.1, 12,\n    \"AADNonInteractiveUserSignInLogs\", \"ResultType\", \"0\", \"string\", 91.0, 24, \"AADNonInteractiveUserSignInLogs\", \"ResourceDisplayName\", \"Microsoft Graph\", \"string\", 38.4, 60, \"AADNonInteractiveUserSignInLogs\", \"AppDisplayName\", \"Microsoft Office\", \"string\", 29.7, 88,\n    \"ContainerLogV2\", \"PodNamespace\", \"kube-system\", \"string\", 48.7, 14, \"ContainerLogV2\", \"ContainerName\", \"debug-proxy\", \"string\", 41.0, 40, \"ContainerLogV2\", \"LogSource\", \"stdout\", \"string\", 82.3, 2,\n    \"AzureDiagnostics\", \"Category\", \"kube-audit\", \"string\", 52.6, 11, \"AzureDiagnostics\", \"Category\", \"SQLSecurityAuditEvents\", \"string\", 21.4, 11, \"AzureDiagnostics\", \"ResourceProvider\", \"MICROSOFT.CONTAINERSERVICE\", \"string\", 57.0, 5];\nlet SampleFields = datatable(Table:string, Field:string, Share:real)[\n    \"SecurityEvent\", \"EventData\", 31.4, \"SecurityEvent\", \"Activity\", 8.6, \"SecurityEvent\", \"TargetLogonGuid\", 3.1, \"CommonSecurityLog\", \"AdditionalExtensions\", 46.0, \"CommonSecurityLog\", \"RequestURL\", 9.7, \"CommonSecurityLog\", \"OriginalLogSeverity\", 2.0,\n    \"AADNonInteractiveUserSignInLogs\", \"ConditionalAccessPolicies\", 57.3, \"AADNonInteractiveUserSignInLogs\", \"AuthenticationProcessingDetails\", 7.2, \"AADNonInteractiveUserSignInLogs\", \"DeviceDetail\", 5.1, \"ContainerLogV2\", \"LogMessage\", 64.0, \"ContainerLogV2\", \"KubernetesMetadata\", 21.5, \"AzureDiagnostics\", \"log_s\", 61.3, \"AzureDiagnostics\", \"stream_s\", 1.2];\n"
+                }
+              },
+              {
+                "criteriaContext": {
+                  "operator": "Default",
+                  "resultValType": "static",
+                  "resultVal": "let IsSample = false;\nlet T0 = now();\nlet Usage = union isfuzzy=true (datatable(TimeGenerated:datetime, DataType:string, Quantity:real, IsBillable:bool, Plan:string, Solution:string)[]), (Usage);\nlet LAQueryLogs = union isfuzzy=true (datatable(TimeGenerated:datetime, AADEmail:string, RequestClientApp:string, QueryText:string, StatsDataProcessedKB:real, ResponseCode:int)[]), (LAQueryLogs);\nlet SecurityAlert = union isfuzzy=true (datatable(TimeGenerated:datetime, StartTime:datetime, SystemAlertId:string, AlertName:string, DisplayName:string, AlertSeverity:string, Description:string, ProductName:string, ProviderName:string, Tactics:string, Techniques:string, Entities:string, ExtendedProperties:string, Status:string)[]), (SecurityAlert);\nlet SentinelAudit = union isfuzzy=true (datatable(TimeGenerated:datetime, OperationName:string, SentinelResourceId:string, SentinelResourceName:string, Status:string, Description:string, SentinelResourceType:string, SentinelResourceKind:string, ExtendedProperties:dynamic)[]), (SentinelAudit);\nlet Took = (d:timespan) { case(isnull(d), \"\", d < 1m, \"< 1 min\", d < 1h, strcat(toint(d / 1m), \" min\"), d < 1d, strcat(toint(d / 1h), \" h\", iff(d % 1h < 1m, \"\", strcat(\" \", toint((d % 1h) / 1m), \" min\"))), strcat(toint(d / 1d), \" d\", iff(d % 1d < 1h, \"\", strcat(\" \", toint((d % 1d) / 1h), \" h\")))) };\nlet Pad = (n:long) { substring(strcat(\"00\", n), strlen(strcat(\"00\", n)) - 3) };\nlet Thousands = (n:long) { case(n < 1000, tostring(n), n < 1000000, strcat(n / 1000, \",\", Pad(n % 1000)), strcat(n / 1000000, \",\", Pad(n / 1000 % 1000), \",\", Pad(n % 1000))) };\nlet Clock = (t:datetime) { format_datetime(datetime_utc_to_local(t, Zone), \"HH:mm\") };\nlet Day = (t:datetime) { strcat(dynamic([\"Sun\",\"Mon\",\"Tue\",\"Wed\",\"Thu\",\"Fri\",\"Sat\"])[toint(dayofweek(datetime_utc_to_local(t, Zone)) / 1d)], \" \", dayofmonth(datetime_utc_to_local(t, Zone)), \" \", dynamic([\"Jan\",\"Feb\",\"Mar\",\"Apr\",\"May\",\"Jun\",\"Jul\",\"Aug\",\"Sep\",\"Oct\",\"Nov\",\"Dec\"])[monthofyear(datetime_utc_to_local(t, Zone)) - 1]) };\nlet Some = (n:long, one:string, many:string) { strcat(n, \" \", iff(n == 1, one, many)) };\nlet Both = (a:string, b:string) { case(isempty(a), b, isempty(b), a, strcat(a, \". \", b)) };\nlet OwnerOf = (o:dynamic) { coalesce(tostring(o.assignedTo), tostring(o.userPrincipalName), tostring(o.email)) };\n\n// The query of each rule, from its last alert or its last recorded change.\nlet RuleText = materialize(union isfuzzy=true\n    (SecurityAlert\n        | where TimeGenerated > T0 - 90d and ProductName has \"Sentinel\"\n        | extend X = parse_json(ExtendedProperties)\n        | where isnotempty(X.Query)\n        | project At = TimeGenerated, Rule = coalesce(trim(@'[\\[\\]\"\\s]+', tostring(X[\"Analytic Rule Name\"])), AlertName), Query = tostring(X.Query), Tactics = split(replace_string(Tactics, \" \", \"\"), \",\"), Ids = extract_all(@\"(T\\d{4})\", Techniques)),\n    (SentinelAudit\n        | where TimeGenerated > T0 - 90d and OperationName has \"alertRules\"\n        | extend After = parse_json(tostring(todynamic(ExtendedProperties).UpdatedResourceState)).properties\n        | where isnotempty(After.query)\n        | project At = TimeGenerated, Rule = coalesce(SentinelResourceName, tostring(After.displayName)), Query = tostring(After.query), Tactics = todynamic(After.tactics), Ids = extract_all(@\"(T\\d{4})\", tostring(After.techniques)))\n    | summarize arg_max(At, Query, Tactics, Ids) by Rule);\n"
+                }
+              }
+            ]
+          },
+          {
+            "id": "18357204-2b53-5119-a89e-194e21f1db44",
+            "version": "KqlParameterItem/1.0",
+            "name": "TierNow",
+            "type": 1,
+            "isHiddenWhenLocked": true,
+            "query": "resources\n| where type =~ 'microsoft.operationalinsights/workspaces' and id =~ '{Workspace}'\n| project Level = tostring(coalesce(toint(properties.sku.capacityReservationLevel), 0))",
+            "crossComponentResources": [
+              "value::all"
+            ],
+            "queryType": 1,
+            "resourceType": "microsoft.resourcegraph/resources"
+          }
+        ],
+        "style": "pills",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces"
+      },
+      "name": "settings"
+    },
+    {
+      "type": 1,
+      "content": {
+        "json": "**Sample data**: all names, devices and addresses are invented. Set **Data** to **Live** to query the workspace.",
+        "style": "upsell"
+      },
+      "name": "sample banner",
+      "conditionalVisibility": {
+        "parameterName": "Data",
+        "comparison": "isEqualTo",
+        "value": "sample"
+      }
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "### Definitions\n- **Period**: complete days, without today.\n- **Cost**: billable volume multiplied by the price per GB and the discount of the commitment tier. 1 GB is 10⁹ bytes. Taxes, retention, search jobs and negotiated discounts are not included.\n- **Tier discounts**: ratio of the list prices in East US, December 2026. Basic plan 23% and data lake tier 3.5% of the pay-as-you-go price.\n- **Rules**: analytics rules whose query names the table, from alerts and the audit log.\n- **Queries**: queries that name the table, from **LAQueryLogs**. Empty when query auditing is off.\n- **Data lake tier**: suggested for tables that no known rule reads. Hunting queries, UEBA and workbooks can also depend on a table; check before changing its tier.\n- **Data grant**: 5 MB per user and day for Microsoft 365 E5, A5, F5 and G5. Covers Microsoft Entra ID and Defender tables.\n\nFiltering with a transformation has no processing charge on workspaces with Microsoft Sentinel."
+            },
+            "name": "help text"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nunion isfuzzy=true\n    (Usage | summarize Rows = count(), Newest = max(TimeGenerated) | extend Table = \"Usage\", [\"Used for\"] = \"Volume per table and day\", [\"How to connect\"] = \"Created with the workspace\"),\n    (LAQueryLogs | summarize Rows = count(), Newest = max(TimeGenerated) | extend Table = \"LAQueryLogs\", [\"Used for\"] = \"Queries per table\", [\"How to connect\"] = \"Workspace diagnostic settings, category Audit\"),\n    (SecurityAlert | summarize Rows = count(), Newest = max(TimeGenerated) | extend Table = \"SecurityAlert\", [\"Used for\"] = \"Tables used by rules with alerts\", [\"How to connect\"] = \"Enable analytics rules\"),\n    (SentinelAudit | summarize Rows = count(), Newest = max(TimeGenerated) | extend Table = \"SentinelAudit\", [\"Used for\"] = \"Tables used by changed rules\", [\"How to connect\"] = \"Sentinel settings, Auditing and health monitoring\")\n| extend State = case(Rows == 0, \"No data\", Newest < T0 - 1d, \"Stale\", \"Receiving\")\n| project Table, State, Newest, [\"Used for\"], [\"How to connect\"]\n| order by State desc, Table asc",
+              "size": 4,
+              "title": "Tables used, last 7 days",
+              "timeContext": {
+                "durationMs": 604800000
+              },
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "State",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Receiving",
+                          "representation": "success",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Stale",
+                          "representation": "2",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "No data",
+                          "representation": "disabled",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": "Blank",
+                          "text": "{0}{1}"
+                        }
+                      ],
+                      "customColumnWidthSetting": "16ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Table",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "26ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Newest",
+                    "formatter": 6,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "22ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Used for",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "42ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "How to connect",
+                    "formatter": 1
+                  }
+                ],
+                "rowLimit": 250,
+                "labelSettings": [
+                  {
+                    "columnId": "State",
+                    "label": "Status"
+                  },
+                  {
+                    "columnId": "Newest",
+                    "label": "Last record"
+                  }
+                ]
+              }
+            },
+            "name": "sources"
+          }
+        ]
+      },
+      "name": "help",
+      "conditionalVisibility": {
+        "parameterName": "Help",
+        "comparison": "isEqualTo",
+        "value": "on"
+      },
+      "styleSettings": {
+        "showBorder": true
+      }
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Start = startofday(datetime({TimeRange:startISO}));\nlet End = startofday(datetime({TimeRange:endISO}));\nlet Length = End - Start;\nlet Price = iff(todouble(\"{Price}\") > 0, todouble(\"{Price}\"), 4.3);\nlet Money = (x:real) { strcat(\"{Currency}\", Thousands(tolong(round(x, 0)))) };\nlet Cents = (x:real) { strcat(\"{Currency}\", tostring(tolong(round(x * 100)) / 100), \".\", substring(tostring(100 + tolong(round(x * 100)) % 100), 1, 2)) };\nlet Tiers = datatable(Tier:long, Factor:real)[0, 1.0, 50, 0.75, 100, 0.6884, 200, 0.6372, 300, 0.6202, 400, 0.6031, 500, 0.5884, 1000, 0.5767, 2000, 0.5581, 5000, 0.5372, 10000, 0.5172, 25000, 0.4972, 50000, 0.4772];\nlet Level = coalesce(tolong(iff(\"{Tier}\" == \"auto\", \"{TierNow}\", \"{Tier}\")), 0);\nlet PerGb = Price * coalesce(toscalar(Tiers | where Tier <= Level | top 1 by Tier desc | project Factor), 1.0);\nlet Eligible = dynamic([\"SigninLogs\", \"AuditLogs\", \"AADNonInteractiveUserSignInLogs\", \"AADServicePrincipalSignInLogs\", \"AADManagedIdentitySignInLogs\", \"AADProvisioningLogs\", \"ADFSSignInLogs\", \"McasShadowItReporting\", \"DeviceEvents\", \"DeviceFileEvents\", \"DeviceImageLoadEvents\", \"DeviceInfo\", \"DeviceLogonEvents\", \"DeviceNetworkEvents\", \"DeviceNetworkInfo\", \"DeviceProcessEvents\", \"DeviceRegistryEvents\", \"DeviceFileCertificateInfo\", \"DynamicEventCollection\", \"CloudAppEvents\", \"EmailAttachmentInfo\", \"EmailEvents\", \"EmailPostDeliveryEvents\", \"EmailUrlInfo\", \"IdentityLogonEvents\", \"IdentityQueryEvents\", \"IdentityDirectoryEvents\", \"AlertEvidence\"]);\nlet Grant = coalesce(tolong(\"{Users}\"), 0) * 0.005;\nlet Daily = Usage\n    | where TimeGenerated >= Start - Length and TimeGenerated < End\n    | summarize Gb = sum(Quantity) / 1000.0, Paid = sumif(Quantity, IsBillable) / 1000.0, Plan = take_any(Plan) by Table = DataType, Day = startofday(TimeGenerated)\n    | extend Now = Day >= Start, Plan = iff(isempty(Plan), \"Analytics\", Plan);\nlet Bill = materialize(Daily\n    | join kind=leftouter (Daily | where Table in (Eligible) | summarize Total = sum(Paid) by Day) on Day\n    | extend Covered = iff(Table in (Eligible) and Total > 0, Paid * min_of(1.0, Grant / Total), 0.0)\n    | extend Rate = case(Plan =~ \"Basic\", Price * 0.23, Plan in~ (\"Auxiliary\", \"Lake\", \"DataLake\"), Price * 0.035, PerGb)\n    | project Table, Day, Now, Plan, Gb, Paid, Covered, Rate, Cost = (Paid - Covered) * Rate);\nlet Whole = max_of(toscalar(Bill | where Now | summarize dcount(Day)), 1);\nlet Past = toscalar(Bill | where not(Now) | summarize dcount(Day));\nlet Compare = Past >= Whole * 0.75;\n\nlet Seen = toscalar(Bill | summarize make_set(Table, 2000));\nlet Use = RuleText\n    | extend Needs = set_intersect(extract_all(@\"\\b([A-Z][A-Za-z0-9_]{3,60})\\b\", replace_regex(Query, @\"//[^\\n]*\", \"\")), Seen)\n    | mv-expand Table = Needs to typeof(string)\n    | summarize Rules = dcount(Rule), RuleNames = make_set(Rule, 5) by Table;\nlet Asked = LAQueryLogs\n    | where TimeGenerated > T0 - 30d\n    | summarize Times = count(), Who = make_set(AADEmail, 20) by QueryText\n    | extend Needs = set_intersect(extract_all(@\"\\b([A-Z][A-Za-z0-9_]{3,60})\\b\", QueryText), Seen)\n    | mv-expand Table = Needs to typeof(string)\n    | summarize Queries = sum(Times) by Table;\nlet Audited = toscalar(LAQueryLogs | where TimeGenerated > T0 - 30d | take 1 | count) > 0;\nlet Tables = materialize(Bill\n    | summarize Gb = sumif(Gb, Now), Paid = sumif(Paid, Now), Cost = sumif(Cost, Now), Covered = sumif(Covered, Now), Before = sumif(Gb, not(Now)), Plan = take_any(Plan), Rate = max(Rate) by Table\n    | where Gb > 0\n    | join kind=leftouter Use on Table\n    | join kind=leftouter Asked on Table\n    | extend Rules = coalesce(Rules, 0), Month = Cost / Whole * 30\n    | extend Advice = case(\n        Paid == 0, \"Free\",\n        Table in (dynamic([\"SecurityAlert\", \"SecurityIncident\", \"ThreatIntelIndicators\", \"ThreatIntelObjects\", \"IdentityInfo\", \"BehaviorAnalytics\", \"UserPeerAnalytics\", \"Anomalies\", \"Watchlist\", \"SentinelHealth\", \"SentinelAudit\", \"Heartbeat\", \"Usage\", \"Operation\", \"LAQueryLogs\"])), \"Keep\",\n        Plan !~ \"Analytics\", strcat(Plan, \" plan\"),\n        Rules > 0, \"Keep\",\n        Table in (dynamic([\"SigninLogs\", \"AuditLogs\", \"AzureActivity\", \"SecurityEvent\"])), \"Keep, UEBA source\",\n        \"Data lake tier\")\n    | extend Saving = iff(Advice == \"Data lake tier\", Month * (1.0 - Price * 0.035 / Rate), 0.0));\n\nlet Total = toscalar(Bill | summarize bag_pack(\"Gb\", sumif(Paid, Now), \"Free\", sumif(Gb - Paid, Now), \"Before\", sumif(Paid, not(Now)), \"Cost\", sumif(Cost, Now), \"Covered\", sumif(Covered, Now), \"Eligible\", sumif(Paid, Now and Table in (Eligible)), \"Other\", sumif(Cost, Now and Plan !~ \"Analytics\")));\nlet PerDay = todouble(Total.Gb) / Whole;\nlet ByDay = Bill | where Now and Plan =~ \"Analytics\" | summarize Use = sum(Paid - Covered) by Day | extend K = 1;\nlet Options = Tiers | extend K = 1 | join kind=inner ByDay on K | summarize Month = avg(iff(Tier == 0, Use * Price, max_of(todouble(Tier), Use) * Price * Factor)) * 30 by Tier;\nlet Best = toscalar(Options | top 1 by Month asc | project bag_pack(\"Tier\", Tier, \"Month\", Month));\nlet Mine = toscalar(Options | where Tier == Level | project Month);\nlet Checks = union\n    (print O = 1, State = \"Info\", Check = \"Billable volume\", Result = strcat(round(PerDay, 1), \" GB per day\"), Details = strcat(round(todouble(Total.Gb) / 1000, 2), \" TB in \", Whole, \" days, \", round(todouble(Total.Free), 1), \" GB free\", iff(Compare and todouble(Total.Before) > 0, strcat(\". Change against the previous period: \", iff(PerDay * Past >= todouble(Total.Before), \"+\", \"\"), toint(round(100.0 * (PerDay * Past - todouble(Total.Before)) / todouble(Total.Before), 0)), \"%\"), \"\"))),\n    (print O = 2, State = \"Info\", Check = \"Cost, 30 days\", Result = Money(coalesce(Mine, 0.0) + todouble(Total.Other) / Whole * 30), Details = strcat(iff(Level == 0, \"Pay-as-you-go\", strcat(Level, \" GB commitment tier\")), \", \", Cents(PerGb), \" per GB\")),\n    (print Tier = tolong(Best.Tier), Month = todouble(Best.Month) | extend Saves = Mine - Month\n        | project O = 3, State = iff(Saves > 0.03 * Mine, \"Warning\", \"Healthy\"), Check = \"Commitment tier\", Result = iff(Saves > 0.03 * Mine, strcat(iff(Tier == 0, \"Pay-as-you-go\", strcat(Tier, \" GB per day\")), \" is cheaper\"), \"Current tier is the cheapest\"), Details = iff(Saves > 0.03 * Mine, strcat(\"Saves \", Money(Saves), \" per month\"), \"\")),\n    (Tables | where Advice == \"Data lake tier\" and Month > 0 | order by Month desc | summarize N = count(), Sum = sum(Saving), L = make_list(Table, 4)\n        | project O = 4, State = iff(N > 0, \"Warning\", \"Healthy\"), Check = \"Tables without a rule\", Result = iff(N == 0, \"None\", strcat(Some(N, \"table\", \"tables\"), \", up to \", Money(Sum), \" per month\")), Details = strcat_array(L, \", \")),\n    (Tables | where Compare and Before > 0 | extend Was = Before / Past * Whole | extend Up = (Gb - Was) / Whole | top 1 by Up desc | where Up > 0.1\n        | project O = 5, State = iff(Gb > 1.5 * Was, \"Warning\", \"Info\"), Check = \"Largest increase\", Result = strcat(Table, \" +\", toint(round(100.0 * (Gb - Was) / Was, 0)), \"%\"), Details = strcat(\"+\", round(Up, 1), \" GB per day, \", Money(Up * 30 * Rate), \" per month\")),\n    (print Can = todouble(Total.Eligible) / Whole, Got = todouble(Total.Covered) / Whole\n        | project O = 6, State = \"Info\", Check = \"Microsoft 365 data grant\", Result = iff(Grant == 0, \"Users not set\", strcat(round(Got, 1), \" of \", round(Grant, 1), \" GB per day used\")), Details = strcat(round(Can, 1), \" GB per day eligible\", iff(Grant > 0, strcat(\", saves \", Money(Got * 30 * PerGb), \" per month\"), \"\")));\nChecks\n| order by O asc\n| project State, Check, Result, Details",
+        "size": 3,
+        "title": "Summary",
+        "timeContext": {
+          "durationMs": 7776000000
+        },
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "{Workspace}"
+        ],
+        "visualization": "table",
+        "gridSettings": {
+          "formatters": [
+            {
+              "columnMatch": "State",
+              "formatter": 18,
+              "formatOptions": {
+                "thresholdsOptions": "icons",
+                "thresholdsGrid": [
+                  {
+                    "operator": "==",
+                    "thresholdValue": "Critical",
+                    "representation": "4",
+                    "text": "{0}{1}"
+                  },
+                  {
+                    "operator": "==",
+                    "thresholdValue": "Warning",
+                    "representation": "2",
+                    "text": "{0}{1}"
+                  },
+                  {
+                    "operator": "==",
+                    "thresholdValue": "Healthy",
+                    "representation": "success",
+                    "text": "{0}{1}"
+                  },
+                  {
+                    "operator": "Default",
+                    "thresholdValue": null,
+                    "representation": "info",
+                    "text": "{0}{1}"
+                  }
+                ],
+                "customColumnWidthSetting": "13ch"
+              }
+            },
+            {
+              "columnMatch": "Check",
+              "formatter": 1,
+              "formatOptions": {
+                "customColumnWidthSetting": "27ch"
+              }
+            },
+            {
+              "columnMatch": "Result",
+              "formatter": 1,
+              "formatOptions": {
+                "customColumnWidthSetting": "44ch"
+              }
+            },
+            {
+              "columnMatch": "Details",
+              "formatter": 1
+            }
+          ],
+          "rowLimit": 250,
+          "labelSettings": [
+            {
+              "columnId": "State",
+              "label": "Status"
+            },
+            {
+              "columnId": "Details",
+              "label": "Details"
+            }
+          ]
+        }
+      },
+      "name": "summary",
+      "styleSettings": {
+        "margin": "0 0 8px 0"
+      }
+    },
+    {
+      "type": 11,
+      "content": {
+        "version": "LinkItem/1.0",
+        "style": "tabs",
+        "links": [
+          {
+            "id": "285df0f9-04d8-5cd6-a997-da4a6a85d816",
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Tables",
+            "subTarget": "tables",
+            "style": "link"
+          },
+          {
+            "id": "02d9f65c-8ba3-5753-b9f1-b57c59b83606",
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Volume reduction",
+            "subTarget": "reduce",
+            "style": "link"
+          },
+          {
+            "id": "a0031cd3-cd1e-5667-a407-fa8a06024483",
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Trend and spikes",
+            "subTarget": "trend",
+            "style": "link"
+          },
+          {
+            "id": "4a95eb08-ebb1-52a5-b206-2092ec5d9743",
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Commitment tiers",
+            "subTarget": "tier",
+            "style": "link"
+          }
+        ]
+      },
+      "name": "tabs"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Start = startofday(datetime({TimeRange:startISO}));\nlet End = startofday(datetime({TimeRange:endISO}));\nlet Length = End - Start;\nlet Price = iff(todouble(\"{Price}\") > 0, todouble(\"{Price}\"), 4.3);\nlet Money = (x:real) { strcat(\"{Currency}\", Thousands(tolong(round(x, 0)))) };\nlet Cents = (x:real) { strcat(\"{Currency}\", tostring(tolong(round(x * 100)) / 100), \".\", substring(tostring(100 + tolong(round(x * 100)) % 100), 1, 2)) };\nlet Tiers = datatable(Tier:long, Factor:real)[0, 1.0, 50, 0.75, 100, 0.6884, 200, 0.6372, 300, 0.6202, 400, 0.6031, 500, 0.5884, 1000, 0.5767, 2000, 0.5581, 5000, 0.5372, 10000, 0.5172, 25000, 0.4972, 50000, 0.4772];\nlet Level = coalesce(tolong(iff(\"{Tier}\" == \"auto\", \"{TierNow}\", \"{Tier}\")), 0);\nlet PerGb = Price * coalesce(toscalar(Tiers | where Tier <= Level | top 1 by Tier desc | project Factor), 1.0);\nlet Eligible = dynamic([\"SigninLogs\", \"AuditLogs\", \"AADNonInteractiveUserSignInLogs\", \"AADServicePrincipalSignInLogs\", \"AADManagedIdentitySignInLogs\", \"AADProvisioningLogs\", \"ADFSSignInLogs\", \"McasShadowItReporting\", \"DeviceEvents\", \"DeviceFileEvents\", \"DeviceImageLoadEvents\", \"DeviceInfo\", \"DeviceLogonEvents\", \"DeviceNetworkEvents\", \"DeviceNetworkInfo\", \"DeviceProcessEvents\", \"DeviceRegistryEvents\", \"DeviceFileCertificateInfo\", \"DynamicEventCollection\", \"CloudAppEvents\", \"EmailAttachmentInfo\", \"EmailEvents\", \"EmailPostDeliveryEvents\", \"EmailUrlInfo\", \"IdentityLogonEvents\", \"IdentityQueryEvents\", \"IdentityDirectoryEvents\", \"AlertEvidence\"]);\nlet Grant = coalesce(tolong(\"{Users}\"), 0) * 0.005;\nlet Daily = Usage\n    | where TimeGenerated >= Start - Length and TimeGenerated < End\n    | summarize Gb = sum(Quantity) / 1000.0, Paid = sumif(Quantity, IsBillable) / 1000.0, Plan = take_any(Plan) by Table = DataType, Day = startofday(TimeGenerated)\n    | extend Now = Day >= Start, Plan = iff(isempty(Plan), \"Analytics\", Plan);\nlet Bill = materialize(Daily\n    | join kind=leftouter (Daily | where Table in (Eligible) | summarize Total = sum(Paid) by Day) on Day\n    | extend Covered = iff(Table in (Eligible) and Total > 0, Paid * min_of(1.0, Grant / Total), 0.0)\n    | extend Rate = case(Plan =~ \"Basic\", Price * 0.23, Plan in~ (\"Auxiliary\", \"Lake\", \"DataLake\"), Price * 0.035, PerGb)\n    | project Table, Day, Now, Plan, Gb, Paid, Covered, Rate, Cost = (Paid - Covered) * Rate);\nlet Whole = max_of(toscalar(Bill | where Now | summarize dcount(Day)), 1);\nlet Past = toscalar(Bill | where not(Now) | summarize dcount(Day));\nlet Compare = Past >= Whole * 0.75;\n\nlet Seen = toscalar(Bill | summarize make_set(Table, 2000));\nlet Use = RuleText\n    | extend Needs = set_intersect(extract_all(@\"\\b([A-Z][A-Za-z0-9_]{3,60})\\b\", replace_regex(Query, @\"//[^\\n]*\", \"\")), Seen)\n    | mv-expand Table = Needs to typeof(string)\n    | summarize Rules = dcount(Rule), RuleNames = make_set(Rule, 5) by Table;\nlet Asked = LAQueryLogs\n    | where TimeGenerated > T0 - 30d\n    | summarize Times = count(), Who = make_set(AADEmail, 20) by QueryText\n    | extend Needs = set_intersect(extract_all(@\"\\b([A-Z][A-Za-z0-9_]{3,60})\\b\", QueryText), Seen)\n    | mv-expand Table = Needs to typeof(string)\n    | summarize Queries = sum(Times) by Table;\nlet Audited = toscalar(LAQueryLogs | where TimeGenerated > T0 - 30d | take 1 | count) > 0;\nlet Tables = materialize(Bill\n    | summarize Gb = sumif(Gb, Now), Paid = sumif(Paid, Now), Cost = sumif(Cost, Now), Covered = sumif(Covered, Now), Before = sumif(Gb, not(Now)), Plan = take_any(Plan), Rate = max(Rate) by Table\n    | where Gb > 0\n    | join kind=leftouter Use on Table\n    | join kind=leftouter Asked on Table\n    | extend Rules = coalesce(Rules, 0), Month = Cost / Whole * 30\n    | extend Advice = case(\n        Paid == 0, \"Free\",\n        Table in (dynamic([\"SecurityAlert\", \"SecurityIncident\", \"ThreatIntelIndicators\", \"ThreatIntelObjects\", \"IdentityInfo\", \"BehaviorAnalytics\", \"UserPeerAnalytics\", \"Anomalies\", \"Watchlist\", \"SentinelHealth\", \"SentinelAudit\", \"Heartbeat\", \"Usage\", \"Operation\", \"LAQueryLogs\"])), \"Keep\",\n        Plan !~ \"Analytics\", strcat(Plan, \" plan\"),\n        Rules > 0, \"Keep\",\n        Table in (dynamic([\"SigninLogs\", \"AuditLogs\", \"AzureActivity\", \"SecurityEvent\"])), \"Keep, UEBA source\",\n        \"Data lake tier\")\n    | extend Saving = iff(Advice == \"Data lake tier\", Month * (1.0 - Price * 0.035 / Rate), 0.0));\n\nlet Trend = Bill | where Now | make-series Trend = sum(Gb) default=0 on Day from Start to End step 1d by Table;\nlet All = toscalar(Tables | summarize sum(Cost));\nTables\n| join kind=leftouter Trend on Table\n| order by Cost desc, Gb desc\n| serialize\n| extend Running = 100.0 * row_cumsum(Cost) / All\n| project Table, Plan, Daily = round(Gb / Whole, 2), Trend, Month = round(Month, 0), Running = round(Running, 0), Rules, Queries = iff(Audited, tostring(coalesce(Queries, 0)), \"\"), Advice, Saving = iff(Saving > 0, Money(Saving), \"\")",
+              "size": 0,
+              "title": "Tables by cost",
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "exportedParameters": [
+                {
+                  "fieldName": "Table",
+                  "parameterName": "Table",
+                  "parameterType": 1,
+                  "defaultValue": ""
+                }
+              ],
+              "showExportToExcel": true,
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Table",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "34ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Plan",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "12ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Daily",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue",
+                      "customColumnWidthSetting": "13ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Trend",
+                    "formatter": 9,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue",
+                      "customColumnWidthSetting": "18ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Month",
+                    "formatter": 8,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange",
+                      "customColumnWidthSetting": "17ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Running",
+                    "formatter": 8,
+                    "formatOptions": {
+                      "min": 0,
+                      "max": 100,
+                      "palette": "gray",
+                      "customColumnWidthSetting": "13ch"
+                    },
+                    "numberFormat": {
+                      "unit": 1,
+                      "options": {
+                        "style": "decimal",
+                        "useGrouping": true,
+                        "maximumFractionDigits": 0
+                      }
+                    }
+                  },
+                  {
+                    "columnMatch": "Rules",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "purple",
+                      "customColumnWidthSetting": "9ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Queries",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "17ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Advice",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Data lake tier",
+                          "representation": "Important",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Free",
+                          "representation": "success",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": "Blank",
+                          "text": "{0}{1}"
+                        }
+                      ],
+                      "customColumnWidthSetting": "24ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Saving",
+                    "formatter": 1
+                  }
+                ],
+                "rowLimit": 1000,
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "Daily",
+                    "label": "GB per day"
+                  },
+                  {
+                    "columnId": "Month",
+                    "label": "Cost per month"
+                  },
+                  {
+                    "columnId": "Running",
+                    "label": "Cumulative"
+                  },
+                  {
+                    "columnId": "Queries",
+                    "label": "Queries, 30 days"
+                  },
+                  {
+                    "columnId": "Advice",
+                    "label": "Suggestion"
+                  },
+                  {
+                    "columnId": "Saving",
+                    "label": "Saving per month"
+                  }
+                ]
+              }
+            },
+            "name": "tables table"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Start = startofday(datetime({TimeRange:startISO}));\nlet End = startofday(datetime({TimeRange:endISO}));\nlet Length = End - Start;\nlet Price = iff(todouble(\"{Price}\") > 0, todouble(\"{Price}\"), 4.3);\nlet Money = (x:real) { strcat(\"{Currency}\", Thousands(tolong(round(x, 0)))) };\nlet Cents = (x:real) { strcat(\"{Currency}\", tostring(tolong(round(x * 100)) / 100), \".\", substring(tostring(100 + tolong(round(x * 100)) % 100), 1, 2)) };\nlet Tiers = datatable(Tier:long, Factor:real)[0, 1.0, 50, 0.75, 100, 0.6884, 200, 0.6372, 300, 0.6202, 400, 0.6031, 500, 0.5884, 1000, 0.5767, 2000, 0.5581, 5000, 0.5372, 10000, 0.5172, 25000, 0.4972, 50000, 0.4772];\nlet Level = coalesce(tolong(iff(\"{Tier}\" == \"auto\", \"{TierNow}\", \"{Tier}\")), 0);\nlet PerGb = Price * coalesce(toscalar(Tiers | where Tier <= Level | top 1 by Tier desc | project Factor), 1.0);\nlet Eligible = dynamic([\"SigninLogs\", \"AuditLogs\", \"AADNonInteractiveUserSignInLogs\", \"AADServicePrincipalSignInLogs\", \"AADManagedIdentitySignInLogs\", \"AADProvisioningLogs\", \"ADFSSignInLogs\", \"McasShadowItReporting\", \"DeviceEvents\", \"DeviceFileEvents\", \"DeviceImageLoadEvents\", \"DeviceInfo\", \"DeviceLogonEvents\", \"DeviceNetworkEvents\", \"DeviceNetworkInfo\", \"DeviceProcessEvents\", \"DeviceRegistryEvents\", \"DeviceFileCertificateInfo\", \"DynamicEventCollection\", \"CloudAppEvents\", \"EmailAttachmentInfo\", \"EmailEvents\", \"EmailPostDeliveryEvents\", \"EmailUrlInfo\", \"IdentityLogonEvents\", \"IdentityQueryEvents\", \"IdentityDirectoryEvents\", \"AlertEvidence\"]);\nlet Grant = coalesce(tolong(\"{Users}\"), 0) * 0.005;\nlet Daily = Usage\n    | where TimeGenerated >= Start - Length and TimeGenerated < End\n    | summarize Gb = sum(Quantity) / 1000.0, Paid = sumif(Quantity, IsBillable) / 1000.0, Plan = take_any(Plan) by Table = DataType, Day = startofday(TimeGenerated)\n    | extend Now = Day >= Start, Plan = iff(isempty(Plan), \"Analytics\", Plan);\nlet Bill = materialize(Daily\n    | join kind=leftouter (Daily | where Table in (Eligible) | summarize Total = sum(Paid) by Day) on Day\n    | extend Covered = iff(Table in (Eligible) and Total > 0, Paid * min_of(1.0, Grant / Total), 0.0)\n    | extend Rate = case(Plan =~ \"Basic\", Price * 0.23, Plan in~ (\"Auxiliary\", \"Lake\", \"DataLake\"), Price * 0.035, PerGb)\n    | project Table, Day, Now, Plan, Gb, Paid, Covered, Rate, Cost = (Paid - Covered) * Rate);\nlet Whole = max_of(toscalar(Bill | where Now | summarize dcount(Day)), 1);\nlet Past = toscalar(Bill | where not(Now) | summarize dcount(Day));\nlet Compare = Past >= Whole * 0.75;\n\nlet Top = toscalar(Bill | where Now | summarize C = sum(Gb) by Table | top 9 by C desc | summarize make_list(Table));\nBill | where Now | summarize Gb = sum(Gb) by Day, Table = iff(Table in (Top), Table, \"Other\")",
+              "size": 0,
+              "title": "GB per day by table",
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "barchart",
+              "chartSettings": {
+                "showLegend": true,
+                "ySettings": {
+                  "numberFormatSettings": {
+                    "unit": 17,
+                    "options": {
+                      "style": "decimal",
+                      "useGrouping": true
+                    }
+                  }
+                }
+              }
+            },
+            "name": "tables chart"
+          }
+        ]
+      },
+      "name": "tables",
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "tables"
+      }
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 9,
+            "content": {
+              "version": "KqlParameterItem/1.0",
+              "parameters": [
+                {
+                  "id": "68f555a7-71ff-5e3b-a964-33d1ce1cacbe",
+                  "version": "KqlParameterItem/1.0",
+                  "name": "Reduce",
+                  "type": 2,
+                  "label": "Table",
+                  "description": "Table to analyze.",
+                  "isRequired": true,
+                  "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Start = startofday(datetime({TimeRange:startISO}));\nlet End = startofday(datetime({TimeRange:endISO}));\nlet Length = End - Start;\nlet Price = iff(todouble(\"{Price}\") > 0, todouble(\"{Price}\"), 4.3);\nlet Money = (x:real) { strcat(\"{Currency}\", Thousands(tolong(round(x, 0)))) };\nlet Cents = (x:real) { strcat(\"{Currency}\", tostring(tolong(round(x * 100)) / 100), \".\", substring(tostring(100 + tolong(round(x * 100)) % 100), 1, 2)) };\nlet Tiers = datatable(Tier:long, Factor:real)[0, 1.0, 50, 0.75, 100, 0.6884, 200, 0.6372, 300, 0.6202, 400, 0.6031, 500, 0.5884, 1000, 0.5767, 2000, 0.5581, 5000, 0.5372, 10000, 0.5172, 25000, 0.4972, 50000, 0.4772];\nlet Level = coalesce(tolong(iff(\"{Tier}\" == \"auto\", \"{TierNow}\", \"{Tier}\")), 0);\nlet PerGb = Price * coalesce(toscalar(Tiers | where Tier <= Level | top 1 by Tier desc | project Factor), 1.0);\nlet Eligible = dynamic([\"SigninLogs\", \"AuditLogs\", \"AADNonInteractiveUserSignInLogs\", \"AADServicePrincipalSignInLogs\", \"AADManagedIdentitySignInLogs\", \"AADProvisioningLogs\", \"ADFSSignInLogs\", \"McasShadowItReporting\", \"DeviceEvents\", \"DeviceFileEvents\", \"DeviceImageLoadEvents\", \"DeviceInfo\", \"DeviceLogonEvents\", \"DeviceNetworkEvents\", \"DeviceNetworkInfo\", \"DeviceProcessEvents\", \"DeviceRegistryEvents\", \"DeviceFileCertificateInfo\", \"DynamicEventCollection\", \"CloudAppEvents\", \"EmailAttachmentInfo\", \"EmailEvents\", \"EmailPostDeliveryEvents\", \"EmailUrlInfo\", \"IdentityLogonEvents\", \"IdentityQueryEvents\", \"IdentityDirectoryEvents\", \"AlertEvidence\"]);\nlet Grant = coalesce(tolong(\"{Users}\"), 0) * 0.005;\nlet Daily = Usage\n    | where TimeGenerated >= Start - Length and TimeGenerated < End\n    | summarize Gb = sum(Quantity) / 1000.0, Paid = sumif(Quantity, IsBillable) / 1000.0, Plan = take_any(Plan) by Table = DataType, Day = startofday(TimeGenerated)\n    | extend Now = Day >= Start, Plan = iff(isempty(Plan), \"Analytics\", Plan);\nlet Bill = materialize(Daily\n    | join kind=leftouter (Daily | where Table in (Eligible) | summarize Total = sum(Paid) by Day) on Day\n    | extend Covered = iff(Table in (Eligible) and Total > 0, Paid * min_of(1.0, Grant / Total), 0.0)\n    | extend Rate = case(Plan =~ \"Basic\", Price * 0.23, Plan in~ (\"Auxiliary\", \"Lake\", \"DataLake\"), Price * 0.035, PerGb)\n    | project Table, Day, Now, Plan, Gb, Paid, Covered, Rate, Cost = (Paid - Covered) * Rate);\nlet Whole = max_of(toscalar(Bill | where Now | summarize dcount(Day)), 1);\nlet Past = toscalar(Bill | where not(Now) | summarize dcount(Day));\nlet Compare = Past >= Whole * 0.75;\n\nBill | where Now | summarize Cost = sum(Cost), Gb = sum(Gb) by Table | where Gb > 0 | order by Cost desc | serialize | extend N = row_number()\n| project value = Table, label = strcat(Table, \" (\", round(Gb / Whole, 1), \" GB per day)\"), selected = N == 1",
+                  "crossComponentResources": [
+                    "{Workspace}"
+                  ],
+                  "typeSettings": {
+                    "additionalResourceOptions": [
+                      "value::1"
+                    ],
+                    "showDefault": false
+                  },
+                  "queryType": 0,
+                  "resourceType": "microsoft.operationalinsights/workspaces",
+                  "timeContext": {
+                    "durationMs": 0
+                  },
+                  "timeContextFromParameter": "TimeRange"
+                }
+              ],
+              "style": "pills",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces"
+            },
+            "name": "reduce settings"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Start = startofday(datetime({TimeRange:startISO}));\nlet End = startofday(datetime({TimeRange:endISO}));\nlet Length = End - Start;\nlet Price = iff(todouble(\"{Price}\") > 0, todouble(\"{Price}\"), 4.3);\nlet Money = (x:real) { strcat(\"{Currency}\", Thousands(tolong(round(x, 0)))) };\nlet Cents = (x:real) { strcat(\"{Currency}\", tostring(tolong(round(x * 100)) / 100), \".\", substring(tostring(100 + tolong(round(x * 100)) % 100), 1, 2)) };\nlet Tiers = datatable(Tier:long, Factor:real)[0, 1.0, 50, 0.75, 100, 0.6884, 200, 0.6372, 300, 0.6202, 400, 0.6031, 500, 0.5884, 1000, 0.5767, 2000, 0.5581, 5000, 0.5372, 10000, 0.5172, 25000, 0.4972, 50000, 0.4772];\nlet Level = coalesce(tolong(iff(\"{Tier}\" == \"auto\", \"{TierNow}\", \"{Tier}\")), 0);\nlet PerGb = Price * coalesce(toscalar(Tiers | where Tier <= Level | top 1 by Tier desc | project Factor), 1.0);\nlet Eligible = dynamic([\"SigninLogs\", \"AuditLogs\", \"AADNonInteractiveUserSignInLogs\", \"AADServicePrincipalSignInLogs\", \"AADManagedIdentitySignInLogs\", \"AADProvisioningLogs\", \"ADFSSignInLogs\", \"McasShadowItReporting\", \"DeviceEvents\", \"DeviceFileEvents\", \"DeviceImageLoadEvents\", \"DeviceInfo\", \"DeviceLogonEvents\", \"DeviceNetworkEvents\", \"DeviceNetworkInfo\", \"DeviceProcessEvents\", \"DeviceRegistryEvents\", \"DeviceFileCertificateInfo\", \"DynamicEventCollection\", \"CloudAppEvents\", \"EmailAttachmentInfo\", \"EmailEvents\", \"EmailPostDeliveryEvents\", \"EmailUrlInfo\", \"IdentityLogonEvents\", \"IdentityQueryEvents\", \"IdentityDirectoryEvents\", \"AlertEvidence\"]);\nlet Grant = coalesce(tolong(\"{Users}\"), 0) * 0.005;\nlet Daily = Usage\n    | where TimeGenerated >= Start - Length and TimeGenerated < End\n    | summarize Gb = sum(Quantity) / 1000.0, Paid = sumif(Quantity, IsBillable) / 1000.0, Plan = take_any(Plan) by Table = DataType, Day = startofday(TimeGenerated)\n    | extend Now = Day >= Start, Plan = iff(isempty(Plan), \"Analytics\", Plan);\nlet Bill = materialize(Daily\n    | join kind=leftouter (Daily | where Table in (Eligible) | summarize Total = sum(Paid) by Day) on Day\n    | extend Covered = iff(Table in (Eligible) and Total > 0, Paid * min_of(1.0, Grant / Total), 0.0)\n    | extend Rate = case(Plan =~ \"Basic\", Price * 0.23, Plan in~ (\"Auxiliary\", \"Lake\", \"DataLake\"), Price * 0.035, PerGb)\n    | project Table, Day, Now, Plan, Gb, Paid, Covered, Rate, Cost = (Paid - Covered) * Rate);\nlet Whole = max_of(toscalar(Bill | where Now | summarize dcount(Day)), 1);\nlet Past = toscalar(Bill | where not(Now) | summarize dcount(Day));\nlet Compare = Past >= Whole * 0.75;\n\nlet Table30 = toscalar(Bill | where Now and Table == \"{Reduce}\" | summarize sum(Cost)) / Whole * 30;\nlet Naming = RuleText | where Query has \"{Reduce}\" | project Rule, Query;\n\nlet Rows = materialize({Reduce} | where TimeGenerated > T0 - 1d | sample 4000 | extend Size = _BilledSize | extend Bag = pack_all() | project Size, Bag);\nlet All = toscalar(Rows | summarize sum(Size));\nlet Values = Rows\n    | mv-expand kind=array Pair = Bag\n    | extend Field = tostring(Pair[0]), Value = tostring(Pair[1]), Type = gettype(Pair[1])\n    | where Field !in (\"Size\", \"TenantId\", \"TimeGenerated\", \"Type\", \"SourceSystem\") and Type in (\"string\", \"long\", \"int\", \"real\", \"bool\") and strlen(Value) between (1 .. 120)\n    | summarize Bytes = sum(Size), Type = take_any(Type) by Field, Value;\nValues\n| join kind=inner (Values | summarize Distinct = count() by Field) on Field\n| where Distinct between (2 .. 200)\n| extend Share = round(100.0 * Bytes / All, 1)\n| where Share >= 3\n| top 40 by Share desc\n| extend K = 1\n| join kind=leftouter (Naming | extend K = 1) on K\n| summarize Rules = make_set_if(Rule, Query has Value, 4) by Field, Value, Type, Share\n| order by Share desc\n| project Field, Value, Share, Saving = Money(Table30 * Share / 100), Rules = strcat_array(Rules, \", \"), Type",
+              "size": 0,
+              "title": "{Reduce}: values by share of volume, sample of 4,000 records",
+              "noDataMessage": "No records in the last 24 hours.",
+              "noDataMessageStyle": 5,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "exportedParameters": [
+                {
+                  "fieldName": "Field",
+                  "parameterName": "Field",
+                  "parameterType": 1,
+                  "defaultValue": ""
+                },
+                {
+                  "fieldName": "Value",
+                  "parameterName": "Value",
+                  "parameterType": 1,
+                  "defaultValue": ""
+                },
+                {
+                  "fieldName": "Type",
+                  "parameterName": "Kind",
+                  "parameterType": 1,
+                  "defaultValue": ""
+                }
+              ],
+              "showExportToExcel": true,
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Field",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "26ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Value",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "42ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Share",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange",
+                      "customColumnWidthSetting": "13ch"
+                    },
+                    "numberFormat": {
+                      "unit": 1,
+                      "options": {
+                        "style": "decimal",
+                        "useGrouping": true
+                      }
+                    }
+                  },
+                  {
+                    "columnMatch": "Saving",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "17ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Rules",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "",
+                          "representation": "Blank",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": "Important",
+                          "text": "{0}{1}"
+                        }
+                      ],
+                      "customColumnWidthSetting": "42ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Type",
+                    "formatter": 5
+                  }
+                ],
+                "rowLimit": 250,
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "Field",
+                    "label": "Column"
+                  },
+                  {
+                    "columnId": "Share",
+                    "label": "Of volume"
+                  },
+                  {
+                    "columnId": "Saving",
+                    "label": "Cost per month"
+                  },
+                  {
+                    "columnId": "Rules",
+                    "label": "Rules that name the value"
+                  }
+                ]
+              }
+            },
+            "name": "reduce values",
+            "conditionalVisibilities": [
+              {
+                "parameterName": "Data",
+                "comparison": "isEqualTo",
+                "value": "live"
+              },
+              {
+                "parameterName": "Reduce",
+                "comparison": "isNotEqualTo",
+                "value": ""
+              }
+            ],
+            "customWidth": "60"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Start = startofday(datetime({TimeRange:startISO}));\nlet End = startofday(datetime({TimeRange:endISO}));\nlet Length = End - Start;\nlet Price = iff(todouble(\"{Price}\") > 0, todouble(\"{Price}\"), 4.3);\nlet Money = (x:real) { strcat(\"{Currency}\", Thousands(tolong(round(x, 0)))) };\nlet Cents = (x:real) { strcat(\"{Currency}\", tostring(tolong(round(x * 100)) / 100), \".\", substring(tostring(100 + tolong(round(x * 100)) % 100), 1, 2)) };\nlet Tiers = datatable(Tier:long, Factor:real)[0, 1.0, 50, 0.75, 100, 0.6884, 200, 0.6372, 300, 0.6202, 400, 0.6031, 500, 0.5884, 1000, 0.5767, 2000, 0.5581, 5000, 0.5372, 10000, 0.5172, 25000, 0.4972, 50000, 0.4772];\nlet Level = coalesce(tolong(iff(\"{Tier}\" == \"auto\", \"{TierNow}\", \"{Tier}\")), 0);\nlet PerGb = Price * coalesce(toscalar(Tiers | where Tier <= Level | top 1 by Tier desc | project Factor), 1.0);\nlet Eligible = dynamic([\"SigninLogs\", \"AuditLogs\", \"AADNonInteractiveUserSignInLogs\", \"AADServicePrincipalSignInLogs\", \"AADManagedIdentitySignInLogs\", \"AADProvisioningLogs\", \"ADFSSignInLogs\", \"McasShadowItReporting\", \"DeviceEvents\", \"DeviceFileEvents\", \"DeviceImageLoadEvents\", \"DeviceInfo\", \"DeviceLogonEvents\", \"DeviceNetworkEvents\", \"DeviceNetworkInfo\", \"DeviceProcessEvents\", \"DeviceRegistryEvents\", \"DeviceFileCertificateInfo\", \"DynamicEventCollection\", \"CloudAppEvents\", \"EmailAttachmentInfo\", \"EmailEvents\", \"EmailPostDeliveryEvents\", \"EmailUrlInfo\", \"IdentityLogonEvents\", \"IdentityQueryEvents\", \"IdentityDirectoryEvents\", \"AlertEvidence\"]);\nlet Grant = coalesce(tolong(\"{Users}\"), 0) * 0.005;\nlet Daily = Usage\n    | where TimeGenerated >= Start - Length and TimeGenerated < End\n    | summarize Gb = sum(Quantity) / 1000.0, Paid = sumif(Quantity, IsBillable) / 1000.0, Plan = take_any(Plan) by Table = DataType, Day = startofday(TimeGenerated)\n    | extend Now = Day >= Start, Plan = iff(isempty(Plan), \"Analytics\", Plan);\nlet Bill = materialize(Daily\n    | join kind=leftouter (Daily | where Table in (Eligible) | summarize Total = sum(Paid) by Day) on Day\n    | extend Covered = iff(Table in (Eligible) and Total > 0, Paid * min_of(1.0, Grant / Total), 0.0)\n    | extend Rate = case(Plan =~ \"Basic\", Price * 0.23, Plan in~ (\"Auxiliary\", \"Lake\", \"DataLake\"), Price * 0.035, PerGb)\n    | project Table, Day, Now, Plan, Gb, Paid, Covered, Rate, Cost = (Paid - Covered) * Rate);\nlet Whole = max_of(toscalar(Bill | where Now | summarize dcount(Day)), 1);\nlet Past = toscalar(Bill | where not(Now) | summarize dcount(Day));\nlet Compare = Past >= Whole * 0.75;\n\nlet Table30 = toscalar(Bill | where Now and Table == \"{Reduce}\" | summarize sum(Cost)) / Whole * 30;\nlet Naming = RuleText | where Query has \"{Reduce}\" | project Rule, Query;\n\nSampleValues | where Table == \"{Reduce}\" \n| extend K = 1\n| join kind=leftouter (Naming | extend K = 1) on K\n| summarize Rules = make_set_if(Rule, Query has Value, 4) by Field, Value, Type, Share\n| order by Share desc\n| project Field, Value, Share, Saving = Money(Table30 * Share / 100), Rules = strcat_array(Rules, \", \"), Type",
+              "size": 0,
+              "title": "{Reduce}: values by share of volume, sample of 4,000 records",
+              "noDataMessage": "The sample data has values for CommonSecurityLog, SecurityEvent, AADNonInteractiveUserSignInLogs, AzureDiagnostics and ContainerLogV2.",
+              "noDataMessageStyle": 4,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "exportedParameters": [
+                {
+                  "fieldName": "Field",
+                  "parameterName": "Field",
+                  "parameterType": 1,
+                  "defaultValue": ""
+                },
+                {
+                  "fieldName": "Value",
+                  "parameterName": "Value",
+                  "parameterType": 1,
+                  "defaultValue": ""
+                },
+                {
+                  "fieldName": "Type",
+                  "parameterName": "Kind",
+                  "parameterType": 1,
+                  "defaultValue": ""
+                }
+              ],
+              "showExportToExcel": true,
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Field",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "26ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Value",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "42ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Share",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange",
+                      "customColumnWidthSetting": "13ch"
+                    },
+                    "numberFormat": {
+                      "unit": 1,
+                      "options": {
+                        "style": "decimal",
+                        "useGrouping": true
+                      }
+                    }
+                  },
+                  {
+                    "columnMatch": "Saving",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "17ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Rules",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "",
+                          "representation": "Blank",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": "Important",
+                          "text": "{0}{1}"
+                        }
+                      ],
+                      "customColumnWidthSetting": "42ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Type",
+                    "formatter": 5
+                  }
+                ],
+                "rowLimit": 250,
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "Field",
+                    "label": "Column"
+                  },
+                  {
+                    "columnId": "Share",
+                    "label": "Of volume"
+                  },
+                  {
+                    "columnId": "Saving",
+                    "label": "Cost per month"
+                  },
+                  {
+                    "columnId": "Rules",
+                    "label": "Rules that name the value"
+                  }
+                ]
+              }
+            },
+            "name": "reduce values sample",
+            "conditionalVisibility": {
+              "parameterName": "Data",
+              "comparison": "isEqualTo",
+              "value": "sample"
+            },
+            "customWidth": "60"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Start = startofday(datetime({TimeRange:startISO}));\nlet End = startofday(datetime({TimeRange:endISO}));\nlet Length = End - Start;\nlet Price = iff(todouble(\"{Price}\") > 0, todouble(\"{Price}\"), 4.3);\nlet Money = (x:real) { strcat(\"{Currency}\", Thousands(tolong(round(x, 0)))) };\nlet Cents = (x:real) { strcat(\"{Currency}\", tostring(tolong(round(x * 100)) / 100), \".\", substring(tostring(100 + tolong(round(x * 100)) % 100), 1, 2)) };\nlet Tiers = datatable(Tier:long, Factor:real)[0, 1.0, 50, 0.75, 100, 0.6884, 200, 0.6372, 300, 0.6202, 400, 0.6031, 500, 0.5884, 1000, 0.5767, 2000, 0.5581, 5000, 0.5372, 10000, 0.5172, 25000, 0.4972, 50000, 0.4772];\nlet Level = coalesce(tolong(iff(\"{Tier}\" == \"auto\", \"{TierNow}\", \"{Tier}\")), 0);\nlet PerGb = Price * coalesce(toscalar(Tiers | where Tier <= Level | top 1 by Tier desc | project Factor), 1.0);\nlet Eligible = dynamic([\"SigninLogs\", \"AuditLogs\", \"AADNonInteractiveUserSignInLogs\", \"AADServicePrincipalSignInLogs\", \"AADManagedIdentitySignInLogs\", \"AADProvisioningLogs\", \"ADFSSignInLogs\", \"McasShadowItReporting\", \"DeviceEvents\", \"DeviceFileEvents\", \"DeviceImageLoadEvents\", \"DeviceInfo\", \"DeviceLogonEvents\", \"DeviceNetworkEvents\", \"DeviceNetworkInfo\", \"DeviceProcessEvents\", \"DeviceRegistryEvents\", \"DeviceFileCertificateInfo\", \"DynamicEventCollection\", \"CloudAppEvents\", \"EmailAttachmentInfo\", \"EmailEvents\", \"EmailPostDeliveryEvents\", \"EmailUrlInfo\", \"IdentityLogonEvents\", \"IdentityQueryEvents\", \"IdentityDirectoryEvents\", \"AlertEvidence\"]);\nlet Grant = coalesce(tolong(\"{Users}\"), 0) * 0.005;\nlet Daily = Usage\n    | where TimeGenerated >= Start - Length and TimeGenerated < End\n    | summarize Gb = sum(Quantity) / 1000.0, Paid = sumif(Quantity, IsBillable) / 1000.0, Plan = take_any(Plan) by Table = DataType, Day = startofday(TimeGenerated)\n    | extend Now = Day >= Start, Plan = iff(isempty(Plan), \"Analytics\", Plan);\nlet Bill = materialize(Daily\n    | join kind=leftouter (Daily | where Table in (Eligible) | summarize Total = sum(Paid) by Day) on Day\n    | extend Covered = iff(Table in (Eligible) and Total > 0, Paid * min_of(1.0, Grant / Total), 0.0)\n    | extend Rate = case(Plan =~ \"Basic\", Price * 0.23, Plan in~ (\"Auxiliary\", \"Lake\", \"DataLake\"), Price * 0.035, PerGb)\n    | project Table, Day, Now, Plan, Gb, Paid, Covered, Rate, Cost = (Paid - Covered) * Rate);\nlet Whole = max_of(toscalar(Bill | where Now | summarize dcount(Day)), 1);\nlet Past = toscalar(Bill | where not(Now) | summarize dcount(Day));\nlet Compare = Past >= Whole * 0.75;\n\nlet Table30 = toscalar(Bill | where Now and Table == \"{Reduce}\" | summarize sum(Cost)) / Whole * 30;\nlet Naming = RuleText | where Query has \"{Reduce}\" | project Rule, Query;\n\nlet Rows = {Reduce} | where TimeGenerated > T0 - 1d | sample 4000 | extend Bag = pack_all() | project Bag;\nlet Sizes = materialize(Rows | mv-expand kind=array Pair = Bag | summarize Chars = sum(strlen(tostring(Pair[1]))) by Field = tostring(Pair[0]));\nlet All = toscalar(Sizes | summarize sum(Chars));\nSizes\n| extend Share = round(100.0 * Chars / All, 1)\n| where Share >= 2 and Field !in (\"TimeGenerated\", \"TenantId\", \"Type\")\n| top 20 by Share desc\n| project Field, Share, Saving = Money(Table30 * Share / 100)",
+              "size": 0,
+              "title": "{Reduce}: columns by size",
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "exportedParameters": [
+                {
+                  "fieldName": "Field",
+                  "parameterName": "Drop",
+                  "parameterType": 1,
+                  "defaultValue": ""
+                }
+              ],
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Field",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "38ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Share",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "purple",
+                      "customColumnWidthSetting": "13ch"
+                    },
+                    "numberFormat": {
+                      "unit": 1,
+                      "options": {
+                        "style": "decimal",
+                        "useGrouping": true
+                      }
+                    }
+                  },
+                  {
+                    "columnMatch": "Saving",
+                    "formatter": 1
+                  }
+                ],
+                "rowLimit": 250,
+                "labelSettings": [
+                  {
+                    "columnId": "Field",
+                    "label": "Column"
+                  },
+                  {
+                    "columnId": "Share",
+                    "label": "Of volume"
+                  },
+                  {
+                    "columnId": "Saving",
+                    "label": "Cost per month"
+                  }
+                ]
+              }
+            },
+            "name": "reduce columns",
+            "conditionalVisibilities": [
+              {
+                "parameterName": "Data",
+                "comparison": "isEqualTo",
+                "value": "live"
+              },
+              {
+                "parameterName": "Reduce",
+                "comparison": "isNotEqualTo",
+                "value": ""
+              }
+            ],
+            "customWidth": "40"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Start = startofday(datetime({TimeRange:startISO}));\nlet End = startofday(datetime({TimeRange:endISO}));\nlet Length = End - Start;\nlet Price = iff(todouble(\"{Price}\") > 0, todouble(\"{Price}\"), 4.3);\nlet Money = (x:real) { strcat(\"{Currency}\", Thousands(tolong(round(x, 0)))) };\nlet Cents = (x:real) { strcat(\"{Currency}\", tostring(tolong(round(x * 100)) / 100), \".\", substring(tostring(100 + tolong(round(x * 100)) % 100), 1, 2)) };\nlet Tiers = datatable(Tier:long, Factor:real)[0, 1.0, 50, 0.75, 100, 0.6884, 200, 0.6372, 300, 0.6202, 400, 0.6031, 500, 0.5884, 1000, 0.5767, 2000, 0.5581, 5000, 0.5372, 10000, 0.5172, 25000, 0.4972, 50000, 0.4772];\nlet Level = coalesce(tolong(iff(\"{Tier}\" == \"auto\", \"{TierNow}\", \"{Tier}\")), 0);\nlet PerGb = Price * coalesce(toscalar(Tiers | where Tier <= Level | top 1 by Tier desc | project Factor), 1.0);\nlet Eligible = dynamic([\"SigninLogs\", \"AuditLogs\", \"AADNonInteractiveUserSignInLogs\", \"AADServicePrincipalSignInLogs\", \"AADManagedIdentitySignInLogs\", \"AADProvisioningLogs\", \"ADFSSignInLogs\", \"McasShadowItReporting\", \"DeviceEvents\", \"DeviceFileEvents\", \"DeviceImageLoadEvents\", \"DeviceInfo\", \"DeviceLogonEvents\", \"DeviceNetworkEvents\", \"DeviceNetworkInfo\", \"DeviceProcessEvents\", \"DeviceRegistryEvents\", \"DeviceFileCertificateInfo\", \"DynamicEventCollection\", \"CloudAppEvents\", \"EmailAttachmentInfo\", \"EmailEvents\", \"EmailPostDeliveryEvents\", \"EmailUrlInfo\", \"IdentityLogonEvents\", \"IdentityQueryEvents\", \"IdentityDirectoryEvents\", \"AlertEvidence\"]);\nlet Grant = coalesce(tolong(\"{Users}\"), 0) * 0.005;\nlet Daily = Usage\n    | where TimeGenerated >= Start - Length and TimeGenerated < End\n    | summarize Gb = sum(Quantity) / 1000.0, Paid = sumif(Quantity, IsBillable) / 1000.0, Plan = take_any(Plan) by Table = DataType, Day = startofday(TimeGenerated)\n    | extend Now = Day >= Start, Plan = iff(isempty(Plan), \"Analytics\", Plan);\nlet Bill = materialize(Daily\n    | join kind=leftouter (Daily | where Table in (Eligible) | summarize Total = sum(Paid) by Day) on Day\n    | extend Covered = iff(Table in (Eligible) and Total > 0, Paid * min_of(1.0, Grant / Total), 0.0)\n    | extend Rate = case(Plan =~ \"Basic\", Price * 0.23, Plan in~ (\"Auxiliary\", \"Lake\", \"DataLake\"), Price * 0.035, PerGb)\n    | project Table, Day, Now, Plan, Gb, Paid, Covered, Rate, Cost = (Paid - Covered) * Rate);\nlet Whole = max_of(toscalar(Bill | where Now | summarize dcount(Day)), 1);\nlet Past = toscalar(Bill | where not(Now) | summarize dcount(Day));\nlet Compare = Past >= Whole * 0.75;\n\nlet Table30 = toscalar(Bill | where Now and Table == \"{Reduce}\" | summarize sum(Cost)) / Whole * 30;\nlet Naming = RuleText | where Query has \"{Reduce}\" | project Rule, Query;\n\nSampleFields | where Table == \"{Reduce}\" | order by Share desc | project Field, Share, Saving = Money(Table30 * Share / 100)",
+              "size": 0,
+              "title": "{Reduce}: columns by size",
+              "noDataMessage": "No sample data for this table.",
+              "noDataMessageStyle": 4,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "exportedParameters": [
+                {
+                  "fieldName": "Field",
+                  "parameterName": "Drop",
+                  "parameterType": 1,
+                  "defaultValue": ""
+                }
+              ],
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Field",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "38ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Share",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "purple",
+                      "customColumnWidthSetting": "13ch"
+                    },
+                    "numberFormat": {
+                      "unit": 1,
+                      "options": {
+                        "style": "decimal",
+                        "useGrouping": true
+                      }
+                    }
+                  },
+                  {
+                    "columnMatch": "Saving",
+                    "formatter": 1
+                  }
+                ],
+                "rowLimit": 250,
+                "labelSettings": [
+                  {
+                    "columnId": "Field",
+                    "label": "Column"
+                  },
+                  {
+                    "columnId": "Share",
+                    "label": "Of volume"
+                  },
+                  {
+                    "columnId": "Saving",
+                    "label": "Cost per month"
+                  }
+                ]
+              }
+            },
+            "name": "reduce columns sample",
+            "conditionalVisibility": {
+              "parameterName": "Data",
+              "comparison": "isEqualTo",
+              "value": "sample"
+            },
+            "customWidth": "40"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "print Text = strcat(\"source\",\n    iff(isempty(\"{Value:escapejson}\"), \"\", strcat(\"\\n| where not({Field} == \", iff(\"{Kind}\" in (\"long\", \"int\", \"real\", \"bool\"), \"{Value:escapejson}\", strcat(\"\\\"\", \"{Value:escapejson}\", \"\\\"\")), \")\")),\n    iff(isempty(\"{Drop}\"), \"\", \"\\n| project-away {Drop}\"))",
+              "size": 3,
+              "title": "Transformation for {Reduce}",
+              "timeContext": {
+                "durationMs": 86400000
+              },
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "card",
+              "textSettings": {
+                "style": "editor"
+              }
+            },
+            "name": "reduce text",
+            "customWidth": "60"
+          },
+          {
+            "type": 1,
+            "content": {
+              "json": "Select a value to exclude records and a column to remove it.\n\nApply the text as **transformKql** in the data collection rule, or in the workspace under **Tables**, **Create transformation**. Do not exclude values that a rule names. Check that no rule, workbook or hunting query uses a column before you remove it.",
+              "style": "info"
+            },
+            "name": "reduce how",
+            "customWidth": "40"
+          }
+        ]
+      },
+      "name": "reduce",
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "reduce"
+      }
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Start = startofday(datetime({TimeRange:startISO}));\nlet End = startofday(datetime({TimeRange:endISO}));\nlet Length = End - Start;\nlet Price = iff(todouble(\"{Price}\") > 0, todouble(\"{Price}\"), 4.3);\nlet Money = (x:real) { strcat(\"{Currency}\", Thousands(tolong(round(x, 0)))) };\nlet Cents = (x:real) { strcat(\"{Currency}\", tostring(tolong(round(x * 100)) / 100), \".\", substring(tostring(100 + tolong(round(x * 100)) % 100), 1, 2)) };\nlet Tiers = datatable(Tier:long, Factor:real)[0, 1.0, 50, 0.75, 100, 0.6884, 200, 0.6372, 300, 0.6202, 400, 0.6031, 500, 0.5884, 1000, 0.5767, 2000, 0.5581, 5000, 0.5372, 10000, 0.5172, 25000, 0.4972, 50000, 0.4772];\nlet Level = coalesce(tolong(iff(\"{Tier}\" == \"auto\", \"{TierNow}\", \"{Tier}\")), 0);\nlet PerGb = Price * coalesce(toscalar(Tiers | where Tier <= Level | top 1 by Tier desc | project Factor), 1.0);\nlet Eligible = dynamic([\"SigninLogs\", \"AuditLogs\", \"AADNonInteractiveUserSignInLogs\", \"AADServicePrincipalSignInLogs\", \"AADManagedIdentitySignInLogs\", \"AADProvisioningLogs\", \"ADFSSignInLogs\", \"McasShadowItReporting\", \"DeviceEvents\", \"DeviceFileEvents\", \"DeviceImageLoadEvents\", \"DeviceInfo\", \"DeviceLogonEvents\", \"DeviceNetworkEvents\", \"DeviceNetworkInfo\", \"DeviceProcessEvents\", \"DeviceRegistryEvents\", \"DeviceFileCertificateInfo\", \"DynamicEventCollection\", \"CloudAppEvents\", \"EmailAttachmentInfo\", \"EmailEvents\", \"EmailPostDeliveryEvents\", \"EmailUrlInfo\", \"IdentityLogonEvents\", \"IdentityQueryEvents\", \"IdentityDirectoryEvents\", \"AlertEvidence\"]);\nlet Grant = coalesce(tolong(\"{Users}\"), 0) * 0.005;\nlet Daily = Usage\n    | where TimeGenerated >= Start - Length and TimeGenerated < End\n    | summarize Gb = sum(Quantity) / 1000.0, Paid = sumif(Quantity, IsBillable) / 1000.0, Plan = take_any(Plan) by Table = DataType, Day = startofday(TimeGenerated)\n    | extend Now = Day >= Start, Plan = iff(isempty(Plan), \"Analytics\", Plan);\nlet Bill = materialize(Daily\n    | join kind=leftouter (Daily | where Table in (Eligible) | summarize Total = sum(Paid) by Day) on Day\n    | extend Covered = iff(Table in (Eligible) and Total > 0, Paid * min_of(1.0, Grant / Total), 0.0)\n    | extend Rate = case(Plan =~ \"Basic\", Price * 0.23, Plan in~ (\"Auxiliary\", \"Lake\", \"DataLake\"), Price * 0.035, PerGb)\n    | project Table, Day, Now, Plan, Gb, Paid, Covered, Rate, Cost = (Paid - Covered) * Rate);\nlet Whole = max_of(toscalar(Bill | where Now | summarize dcount(Day)), 1);\nlet Past = toscalar(Bill | where not(Now) | summarize dcount(Day));\nlet Compare = Past >= Whole * 0.75;\n\nlet Days = Bill | summarize Cost = sum(Cost) by Day;\nunion\n    (Days | where Day >= Start | project Day, Series = \"Current\", Cost),\n    (Days | where Day < Start | project Day = Day + Length, Series = \"Previous period\", Cost),\n    (Days\n        | make-series Cost = sum(Cost) default=0 on Day from toscalar(Days | summarize min(Day)) to End + 14d step 1d\n        | extend Cost = series_decompose_forecast(Cost, 14, 7, \"linefit\")\n        | mv-expand Day to typeof(datetime), Cost to typeof(real)\n        | where Day >= End\n        | project Day, Series = \"Forecast\", Cost)",
+              "size": 0,
+              "title": "Cost per day with a 14-day forecast",
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "linechart",
+              "chartSettings": {
+                "showLegend": true,
+                "seriesLabelSettings": [
+                  {
+                    "seriesName": "Current",
+                    "color": "blue"
+                  },
+                  {
+                    "seriesName": "Previous period",
+                    "color": "gray"
+                  },
+                  {
+                    "seriesName": "Forecast",
+                    "color": "orange"
+                  }
+                ],
+                "ySettings": {
+                  "numberFormatSettings": {
+                    "unit": 17,
+                    "options": {
+                      "style": "decimal",
+                      "useGrouping": true
+                    }
+                  }
+                }
+              }
+            },
+            "name": "trend chart"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Start = startofday(datetime({TimeRange:startISO}));\nlet End = startofday(datetime({TimeRange:endISO}));\nlet Length = End - Start;\nlet Price = iff(todouble(\"{Price}\") > 0, todouble(\"{Price}\"), 4.3);\nlet Money = (x:real) { strcat(\"{Currency}\", Thousands(tolong(round(x, 0)))) };\nlet Cents = (x:real) { strcat(\"{Currency}\", tostring(tolong(round(x * 100)) / 100), \".\", substring(tostring(100 + tolong(round(x * 100)) % 100), 1, 2)) };\nlet Tiers = datatable(Tier:long, Factor:real)[0, 1.0, 50, 0.75, 100, 0.6884, 200, 0.6372, 300, 0.6202, 400, 0.6031, 500, 0.5884, 1000, 0.5767, 2000, 0.5581, 5000, 0.5372, 10000, 0.5172, 25000, 0.4972, 50000, 0.4772];\nlet Level = coalesce(tolong(iff(\"{Tier}\" == \"auto\", \"{TierNow}\", \"{Tier}\")), 0);\nlet PerGb = Price * coalesce(toscalar(Tiers | where Tier <= Level | top 1 by Tier desc | project Factor), 1.0);\nlet Eligible = dynamic([\"SigninLogs\", \"AuditLogs\", \"AADNonInteractiveUserSignInLogs\", \"AADServicePrincipalSignInLogs\", \"AADManagedIdentitySignInLogs\", \"AADProvisioningLogs\", \"ADFSSignInLogs\", \"McasShadowItReporting\", \"DeviceEvents\", \"DeviceFileEvents\", \"DeviceImageLoadEvents\", \"DeviceInfo\", \"DeviceLogonEvents\", \"DeviceNetworkEvents\", \"DeviceNetworkInfo\", \"DeviceProcessEvents\", \"DeviceRegistryEvents\", \"DeviceFileCertificateInfo\", \"DynamicEventCollection\", \"CloudAppEvents\", \"EmailAttachmentInfo\", \"EmailEvents\", \"EmailPostDeliveryEvents\", \"EmailUrlInfo\", \"IdentityLogonEvents\", \"IdentityQueryEvents\", \"IdentityDirectoryEvents\", \"AlertEvidence\"]);\nlet Grant = coalesce(tolong(\"{Users}\"), 0) * 0.005;\nlet Daily = Usage\n    | where TimeGenerated >= Start - Length and TimeGenerated < End\n    | summarize Gb = sum(Quantity) / 1000.0, Paid = sumif(Quantity, IsBillable) / 1000.0, Plan = take_any(Plan) by Table = DataType, Day = startofday(TimeGenerated)\n    | extend Now = Day >= Start, Plan = iff(isempty(Plan), \"Analytics\", Plan);\nlet Bill = materialize(Daily\n    | join kind=leftouter (Daily | where Table in (Eligible) | summarize Total = sum(Paid) by Day) on Day\n    | extend Covered = iff(Table in (Eligible) and Total > 0, Paid * min_of(1.0, Grant / Total), 0.0)\n    | extend Rate = case(Plan =~ \"Basic\", Price * 0.23, Plan in~ (\"Auxiliary\", \"Lake\", \"DataLake\"), Price * 0.035, PerGb)\n    | project Table, Day, Now, Plan, Gb, Paid, Covered, Rate, Cost = (Paid - Covered) * Rate);\nlet Whole = max_of(toscalar(Bill | where Now | summarize dcount(Day)), 1);\nlet Past = toscalar(Bill | where not(Now) | summarize dcount(Day));\nlet Compare = Past >= Whole * 0.75;\n\nlet Series = Bill\n    | make-series Gb = sum(Gb) default=0 on Day from max_of(startofday(Start - Length), toscalar(Bill | summarize min(Day))) to End step 1d by Table\n    | extend (Flag, Score, Usual) = series_decompose_anomalies(Gb, 2.5, 7, \"linefit\")\n    | mv-expand Day to typeof(datetime), Gb to typeof(real), Flag to typeof(int), Usual to typeof(real);\nSeries\n| where Flag != 0 and Day >= Start and abs(Gb - Usual) > 1.0\n| join kind=leftouter (Bill | summarize Rate = max(Rate) by Table) on Table\n| order by Day desc, abs(Gb - Usual) desc\n| project Kind = iff(Flag > 0, \"Increase\", \"Decrease\"), Table, Day, Gb = round(Gb, 1), Usual = round(max_of(Usual, 0.0), 1), Extra = iff(Flag > 0, Money((Gb - Usual) * Rate), \"\")",
+              "size": 0,
+              "title": "Days outside the expected volume",
+              "noDataMessage": "No unusual days in the period.",
+              "noDataMessageStyle": 3,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "showExportToExcel": true,
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Kind",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Increase",
+                          "representation": "trendup",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Decrease",
+                          "representation": "trenddown",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": "Blank",
+                          "text": "{0}{1}"
+                        }
+                      ],
+                      "customColumnWidthSetting": "14ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Table",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "34ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Day",
+                    "formatter": 6,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "20ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Gb",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange",
+                      "customColumnWidthSetting": "12ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Usual",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "14ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Extra",
+                    "formatter": 1
+                  }
+                ],
+                "rowLimit": 250,
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "Kind",
+                    "label": "Change"
+                  },
+                  {
+                    "columnId": "Gb",
+                    "label": "GB"
+                  },
+                  {
+                    "columnId": "Usual",
+                    "label": "Expected GB"
+                  },
+                  {
+                    "columnId": "Extra",
+                    "label": "Additional cost"
+                  }
+                ]
+              }
+            },
+            "name": "trend spikes",
+            "customWidth": "55"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Start = startofday(datetime({TimeRange:startISO}));\nlet End = startofday(datetime({TimeRange:endISO}));\nlet Length = End - Start;\nlet Price = iff(todouble(\"{Price}\") > 0, todouble(\"{Price}\"), 4.3);\nlet Money = (x:real) { strcat(\"{Currency}\", Thousands(tolong(round(x, 0)))) };\nlet Cents = (x:real) { strcat(\"{Currency}\", tostring(tolong(round(x * 100)) / 100), \".\", substring(tostring(100 + tolong(round(x * 100)) % 100), 1, 2)) };\nlet Tiers = datatable(Tier:long, Factor:real)[0, 1.0, 50, 0.75, 100, 0.6884, 200, 0.6372, 300, 0.6202, 400, 0.6031, 500, 0.5884, 1000, 0.5767, 2000, 0.5581, 5000, 0.5372, 10000, 0.5172, 25000, 0.4972, 50000, 0.4772];\nlet Level = coalesce(tolong(iff(\"{Tier}\" == \"auto\", \"{TierNow}\", \"{Tier}\")), 0);\nlet PerGb = Price * coalesce(toscalar(Tiers | where Tier <= Level | top 1 by Tier desc | project Factor), 1.0);\nlet Eligible = dynamic([\"SigninLogs\", \"AuditLogs\", \"AADNonInteractiveUserSignInLogs\", \"AADServicePrincipalSignInLogs\", \"AADManagedIdentitySignInLogs\", \"AADProvisioningLogs\", \"ADFSSignInLogs\", \"McasShadowItReporting\", \"DeviceEvents\", \"DeviceFileEvents\", \"DeviceImageLoadEvents\", \"DeviceInfo\", \"DeviceLogonEvents\", \"DeviceNetworkEvents\", \"DeviceNetworkInfo\", \"DeviceProcessEvents\", \"DeviceRegistryEvents\", \"DeviceFileCertificateInfo\", \"DynamicEventCollection\", \"CloudAppEvents\", \"EmailAttachmentInfo\", \"EmailEvents\", \"EmailPostDeliveryEvents\", \"EmailUrlInfo\", \"IdentityLogonEvents\", \"IdentityQueryEvents\", \"IdentityDirectoryEvents\", \"AlertEvidence\"]);\nlet Grant = coalesce(tolong(\"{Users}\"), 0) * 0.005;\nlet Daily = Usage\n    | where TimeGenerated >= Start - Length and TimeGenerated < End\n    | summarize Gb = sum(Quantity) / 1000.0, Paid = sumif(Quantity, IsBillable) / 1000.0, Plan = take_any(Plan) by Table = DataType, Day = startofday(TimeGenerated)\n    | extend Now = Day >= Start, Plan = iff(isempty(Plan), \"Analytics\", Plan);\nlet Bill = materialize(Daily\n    | join kind=leftouter (Daily | where Table in (Eligible) | summarize Total = sum(Paid) by Day) on Day\n    | extend Covered = iff(Table in (Eligible) and Total > 0, Paid * min_of(1.0, Grant / Total), 0.0)\n    | extend Rate = case(Plan =~ \"Basic\", Price * 0.23, Plan in~ (\"Auxiliary\", \"Lake\", \"DataLake\"), Price * 0.035, PerGb)\n    | project Table, Day, Now, Plan, Gb, Paid, Covered, Rate, Cost = (Paid - Covered) * Rate);\nlet Whole = max_of(toscalar(Bill | where Now | summarize dcount(Day)), 1);\nlet Past = toscalar(Bill | where not(Now) | summarize dcount(Day));\nlet Compare = Past >= Whole * 0.75;\n\nBill\n| summarize Gb = sumif(Gb, Now), Before = sumif(Gb, not(Now)), Rate = max(Rate) by Table\n| where Compare\n| extend Before = Before / Past, Gb = Gb / Whole\n| extend Change = Gb - Before\n| where abs(Change) > 0.05\n| order by abs(Change) desc\n| project Table, Before = round(Before, 1), Now = round(Gb, 1), Change = round(Change, 1), Percent = iff(Before > 0, round(100.0 * (Gb - Before) / Before, 0), real(null)), Month = strcat(iff(Change < 0, \"-\", \"+\"), Money(abs(Change) * 30 * Rate))",
+              "size": 0,
+              "title": "Change in GB per day against the previous period",
+              "noDataMessage": "No previous period to compare.",
+              "noDataMessageStyle": 4,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "showExportToExcel": true,
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Table",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "34ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Before",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "12ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Now",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "12ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Change",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": ">",
+                          "thresholdValue": "0",
+                          "representation": "trendup",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "<",
+                          "thresholdValue": "0",
+                          "representation": "trenddown",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": "right",
+                          "text": "{0}{1}"
+                        }
+                      ],
+                      "customColumnWidthSetting": "12ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Percent",
+                    "formatter": 8,
+                    "formatOptions": {
+                      "min": 0,
+                      "max": 100,
+                      "palette": "orange",
+                      "customColumnWidthSetting": "11ch"
+                    },
+                    "numberFormat": {
+                      "unit": 1,
+                      "options": {
+                        "style": "decimal",
+                        "useGrouping": true,
+                        "maximumFractionDigits": 0
+                      }
+                    }
+                  },
+                  {
+                    "columnMatch": "Month",
+                    "formatter": 1
+                  }
+                ],
+                "rowLimit": 250,
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "Before",
+                    "label": "Previous"
+                  },
+                  {
+                    "columnId": "Now",
+                    "label": "Current"
+                  },
+                  {
+                    "columnId": "Percent",
+                    "label": "Percent"
+                  },
+                  {
+                    "columnId": "Month",
+                    "label": "Cost per month"
+                  }
+                ]
+              }
+            },
+            "name": "trend growth",
+            "customWidth": "45"
+          }
+        ]
+      },
+      "name": "trend",
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "trend"
+      }
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Start = startofday(datetime({TimeRange:startISO}));\nlet End = startofday(datetime({TimeRange:endISO}));\nlet Length = End - Start;\nlet Price = iff(todouble(\"{Price}\") > 0, todouble(\"{Price}\"), 4.3);\nlet Money = (x:real) { strcat(\"{Currency}\", Thousands(tolong(round(x, 0)))) };\nlet Cents = (x:real) { strcat(\"{Currency}\", tostring(tolong(round(x * 100)) / 100), \".\", substring(tostring(100 + tolong(round(x * 100)) % 100), 1, 2)) };\nlet Tiers = datatable(Tier:long, Factor:real)[0, 1.0, 50, 0.75, 100, 0.6884, 200, 0.6372, 300, 0.6202, 400, 0.6031, 500, 0.5884, 1000, 0.5767, 2000, 0.5581, 5000, 0.5372, 10000, 0.5172, 25000, 0.4972, 50000, 0.4772];\nlet Level = coalesce(tolong(iff(\"{Tier}\" == \"auto\", \"{TierNow}\", \"{Tier}\")), 0);\nlet PerGb = Price * coalesce(toscalar(Tiers | where Tier <= Level | top 1 by Tier desc | project Factor), 1.0);\nlet Eligible = dynamic([\"SigninLogs\", \"AuditLogs\", \"AADNonInteractiveUserSignInLogs\", \"AADServicePrincipalSignInLogs\", \"AADManagedIdentitySignInLogs\", \"AADProvisioningLogs\", \"ADFSSignInLogs\", \"McasShadowItReporting\", \"DeviceEvents\", \"DeviceFileEvents\", \"DeviceImageLoadEvents\", \"DeviceInfo\", \"DeviceLogonEvents\", \"DeviceNetworkEvents\", \"DeviceNetworkInfo\", \"DeviceProcessEvents\", \"DeviceRegistryEvents\", \"DeviceFileCertificateInfo\", \"DynamicEventCollection\", \"CloudAppEvents\", \"EmailAttachmentInfo\", \"EmailEvents\", \"EmailPostDeliveryEvents\", \"EmailUrlInfo\", \"IdentityLogonEvents\", \"IdentityQueryEvents\", \"IdentityDirectoryEvents\", \"AlertEvidence\"]);\nlet Grant = coalesce(tolong(\"{Users}\"), 0) * 0.005;\nlet Daily = Usage\n    | where TimeGenerated >= Start - Length and TimeGenerated < End\n    | summarize Gb = sum(Quantity) / 1000.0, Paid = sumif(Quantity, IsBillable) / 1000.0, Plan = take_any(Plan) by Table = DataType, Day = startofday(TimeGenerated)\n    | extend Now = Day >= Start, Plan = iff(isempty(Plan), \"Analytics\", Plan);\nlet Bill = materialize(Daily\n    | join kind=leftouter (Daily | where Table in (Eligible) | summarize Total = sum(Paid) by Day) on Day\n    | extend Covered = iff(Table in (Eligible) and Total > 0, Paid * min_of(1.0, Grant / Total), 0.0)\n    | extend Rate = case(Plan =~ \"Basic\", Price * 0.23, Plan in~ (\"Auxiliary\", \"Lake\", \"DataLake\"), Price * 0.035, PerGb)\n    | project Table, Day, Now, Plan, Gb, Paid, Covered, Rate, Cost = (Paid - Covered) * Rate);\nlet Whole = max_of(toscalar(Bill | where Now | summarize dcount(Day)), 1);\nlet Past = toscalar(Bill | where not(Now) | summarize dcount(Day));\nlet Compare = Past >= Whole * 0.75;\n\nlet ByDay = Bill | where Now and Plan =~ \"Analytics\" | summarize Use = sum(Paid - Covered) by Day | extend K = 1;\nlet Options = Tiers\n    | extend K = 1\n    | join kind=inner ByDay on K\n    | summarize Month = avg(iff(Tier == 0, Use * Price, max_of(todouble(Tier), Use) * Price * Factor)) * 30, Under = countif(Use < Tier), Days = count(), Average = avg(Use), Factor = take_any(Factor) by Tier\n    | where Tier <= max_of(4 * Average, 200.0) or Tier == Level;\nlet Mine = toscalar(Options | where Tier == Level | project Month);\nlet Best = toscalar(Options | summarize min(Month));\nOptions\n| order by Tier asc\n| project State = case(Tier == Level, \"Current\", Month == Best, \"Cheapest\", \"\"), Name = iff(Tier == 0, \"Pay-as-you-go\", strcat(Thousands(Tier), \" GB per day\")), PerGb = Cents(Price * Factor), Break = iff(Tier == 0, \"\", strcat(toint(ceiling(Tier * Factor)), \" GB per day\")), Month = round(Month, 0), Change = iff(Tier == Level, \"\", strcat(iff(Month < Mine, \"-\", \"+\"), Money(abs(Month - Mine)))), Under = iff(Tier == 0, \"\", strcat(Under, \" of \", Days))",
+              "size": 0,
+              "title": "Commitment tiers at the volume of this period",
+              "noDataMessage": "Not enough complete days in the period.",
+              "noDataMessageStyle": 5,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "showExportToExcel": true,
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "State",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Current",
+                          "representation": "info",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Cheapest",
+                          "representation": "success",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": "Blank",
+                          "text": "{0}{1}"
+                        }
+                      ],
+                      "customColumnWidthSetting": "14ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Name",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "22ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "PerGb",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "14ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Break",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "20ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Month",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue",
+                      "customColumnWidthSetting": "18ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Change",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "20ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Under",
+                    "formatter": 1
+                  }
+                ],
+                "rowLimit": 250,
+                "labelSettings": [
+                  {
+                    "columnId": "State",
+                    "label": "Status"
+                  },
+                  {
+                    "columnId": "Name",
+                    "label": "Tier"
+                  },
+                  {
+                    "columnId": "PerGb",
+                    "label": "Price per GB"
+                  },
+                  {
+                    "columnId": "Break",
+                    "label": "Break-even"
+                  },
+                  {
+                    "columnId": "Month",
+                    "label": "Cost per month"
+                  },
+                  {
+                    "columnId": "Change",
+                    "label": "Against current"
+                  },
+                  {
+                    "columnId": "Under",
+                    "label": "Days below the tier"
+                  }
+                ]
+              }
+            },
+            "name": "tier table",
+            "customWidth": "70"
+          },
+          {
+            "type": 1,
+            "content": {
+              "json": "Days below the tier are billed at the tier volume. Days above it are billed at the tier price per GB.\n\nA commitment lasts 31 days. You can move to a higher tier at any time and to a lower tier after the 31 days.\n\nOnly the Analytics tier counts. Prices are ratios of the list price; check the pricing page for your region before you change the tier.",
+              "style": "info"
+            },
+            "name": "tier how",
+            "customWidth": "30"
+          }
+        ]
+      },
+      "name": "tier",
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "tier"
+      }
+    }
+  ],
+  "isLocked": false,
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}

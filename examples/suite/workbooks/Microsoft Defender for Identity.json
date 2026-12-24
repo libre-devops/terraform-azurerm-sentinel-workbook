@@ -1,0 +1,2399 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 1,
+      "content": {
+        "json": "# Microsoft Defender for Identity\nSensitive changes in Active Directory, paths to domain controllers, legacy protocols, reconnaissance, failed logons and service accounts."
+      },
+      "name": "title"
+    },
+    {
+      "type": 9,
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "crossComponentResources": [
+          "{Workspace}"
+        ],
+        "parameters": [
+          {
+            "id": "0f6c324a-a936-5f78-962c-03bb41f2564e",
+            "version": "KqlParameterItem/1.0",
+            "name": "Home",
+            "type": 5,
+            "isRequired": true,
+            "isHiddenWhenLocked": true,
+            "query": "resources\n| where type =~ 'microsoft.operationalinsights/workspaces'\n| project id\n| take 1",
+            "crossComponentResources": [
+              "value::selected"
+            ],
+            "value": "value::1",
+            "typeSettings": {
+              "resourceTypeFilter": {
+                "microsoft.operationalinsights/workspaces": true
+              },
+              "additionalResourceOptions": [
+                "value::1"
+              ],
+              "showDefault": false
+            },
+            "queryType": 1,
+            "resourceType": "microsoft.resourcegraph/resources"
+          },
+          {
+            "id": "bb1040d8-08fd-5e84-8fb1-950b58c904fc",
+            "version": "KqlParameterItem/1.0",
+            "name": "Workspace",
+            "type": 5,
+            "label": "Workspace",
+            "description": "A Microsoft Sentinel workspace you can read.",
+            "isRequired": true,
+            "isGlobal": true,
+            "query": "resources\n| where type =~ 'microsoft.operationsmanagement/solutions' and name startswith 'SecurityInsights('\n| project id = tolower(tostring(properties.workspaceResourceId))\n| union (resources | where id =~ '{Home}' | project id = tolower(id))\n| distinct id\n| project value = id, label = tostring(split(id, '/')[8]), selected = id =~ '{Home}'\n| order by label asc",
+            "crossComponentResources": [
+              "value::all"
+            ],
+            "typeSettings": {
+              "resourceTypeFilter": {
+                "microsoft.operationalinsights/workspaces": true
+              },
+              "additionalResourceOptions": [],
+              "showDefault": false
+            },
+            "queryType": 1,
+            "resourceType": "microsoft.resourcegraph/resources"
+          },
+          {
+            "id": "511daa8c-ce91-5603-8e7c-94ff0e7a7dcb",
+            "version": "KqlParameterItem/1.0",
+            "name": "TimeRange",
+            "type": 4,
+            "label": "Time range",
+            "isRequired": true,
+            "isGlobal": true,
+            "typeSettings": {
+              "selectableValues": [
+                {
+                  "durationMs": 86400000
+                },
+                {
+                  "durationMs": 259200000
+                },
+                {
+                  "durationMs": 604800000
+                },
+                {
+                  "durationMs": 1209600000
+                },
+                {
+                  "durationMs": 2592000000
+                }
+              ],
+              "allowCustom": true
+            },
+            "value": {
+              "durationMs": 604800000
+            }
+          },
+          {
+            "id": "4f868044-297b-576a-8ec3-f87a5e4dd2e0",
+            "version": "KqlParameterItem/1.0",
+            "name": "ServiceNames",
+            "type": 1,
+            "label": "Service account names",
+            "description": "Regular expression that service account names match, for example ^svc[-_.]",
+            "value": "^svc[-_.]"
+          },
+          {
+            "id": "0b2c230a-61a0-589f-b15c-888eb38b7a18",
+            "version": "KqlParameterItem/1.0",
+            "name": "TimeZone",
+            "type": 2,
+            "label": "Time zone",
+            "description": "Used for formatted times and hour-of-day calculations.",
+            "isRequired": true,
+            "typeSettings": {
+              "additionalResourceOptions": [],
+              "showDefault": false
+            },
+            "jsonData": "[{\"value\": \"UTC\", \"label\": \"UTC\"}, {\"value\": \"Europe/London\", \"label\": \"London\"}, {\"value\": \"Europe/Dublin\", \"label\": \"Dublin\"}, {\"value\": \"Europe/Paris\", \"label\": \"Paris, Berlin, Madrid\"}, {\"value\": \"Europe/Helsinki\", \"label\": \"Helsinki, Kyiv\"}, {\"value\": \"Asia/Dubai\", \"label\": \"Dubai\"}, {\"value\": \"Asia/Kolkata\", \"label\": \"India\"}, {\"value\": \"Asia/Singapore\", \"label\": \"Singapore\"}, {\"value\": \"Asia/Tokyo\", \"label\": \"Tokyo\"}, {\"value\": \"Australia/Sydney\", \"label\": \"Sydney\"}, {\"value\": \"America/New_York\", \"label\": \"New York\"}, {\"value\": \"America/Chicago\", \"label\": \"Chicago\"}, {\"value\": \"America/Denver\", \"label\": \"Denver\"}, {\"value\": \"America/Los_Angeles\", \"label\": \"Los Angeles\"}, {\"value\": \"America/Sao_Paulo\", \"label\": \"São Paulo\"}]",
+            "value": "UTC"
+          },
+          {
+            "id": "a9a8d725-a073-560d-8346-e25d55778e09",
+            "version": "KqlParameterItem/1.0",
+            "name": "Data",
+            "type": 10,
+            "label": "Data",
+            "description": "Live queries the workspace. Sample shows built-in data for an invented company.",
+            "isRequired": true,
+            "isGlobal": true,
+            "typeSettings": {
+              "additionalResourceOptions": [],
+              "showDefault": false
+            },
+            "jsonData": "[{\"value\": \"live\", \"label\": \"Live\"}, {\"value\": \"sample\", \"label\": \"Sample\"}]",
+            "value": "live"
+          },
+          {
+            "id": "560f44dd-3cc8-5d0a-b084-07a00a7dbbad",
+            "version": "KqlParameterItem/1.0",
+            "name": "Help",
+            "type": 10,
+            "label": "Help",
+            "isRequired": true,
+            "typeSettings": {
+              "additionalResourceOptions": [],
+              "showDefault": false
+            },
+            "jsonData": "[{\"value\": \"off\", \"label\": \"Off\"}, {\"value\": \"on\", \"label\": \"On\"}]",
+            "value": "off"
+          },
+          {
+            "id": "b090c0df-1eb3-5cc8-bd83-e2e268fbdcd2",
+            "version": "KqlParameterItem/1.0",
+            "name": "Source",
+            "type": 1,
+            "isRequired": true,
+            "isHiddenWhenLocked": true,
+            "criteriaData": [
+              {
+                "criteriaContext": {
+                  "leftOperand": "Data",
+                  "operator": "==",
+                  "rightValType": "static",
+                  "rightVal": "sample",
+                  "resultValType": "static",
+                  "resultVal": "let IsSample = true;\nlet T0 = bin(now(), 15m);\nlet Took = (d:timespan) { case(isnull(d), \"\", d < 1m, \"< 1 min\", d < 1h, strcat(toint(d / 1m), \" min\"), d < 1d, strcat(toint(d / 1h), \" h\", iff(d % 1h < 1m, \"\", strcat(\" \", toint((d % 1h) / 1m), \" min\"))), strcat(toint(d / 1d), \" d\", iff(d % 1d < 1h, \"\", strcat(\" \", toint((d % 1d) / 1h), \" h\")))) };\nlet Pad = (n:long) { substring(strcat(\"00\", n), strlen(strcat(\"00\", n)) - 3) };\nlet Thousands = (n:long) { case(n < 1000, tostring(n), n < 1000000, strcat(n / 1000, \",\", Pad(n % 1000)), strcat(n / 1000000, \",\", Pad(n / 1000 % 1000), \",\", Pad(n % 1000))) };\nlet Clock = (t:datetime) { format_datetime(datetime_utc_to_local(t, Zone), \"HH:mm\") };\nlet Day = (t:datetime) { strcat(dynamic([\"Sun\",\"Mon\",\"Tue\",\"Wed\",\"Thu\",\"Fri\",\"Sat\"])[toint(dayofweek(datetime_utc_to_local(t, Zone)) / 1d)], \" \", dayofmonth(datetime_utc_to_local(t, Zone)), \" \", dynamic([\"Jan\",\"Feb\",\"Mar\",\"Apr\",\"May\",\"Jun\",\"Jul\",\"Aug\",\"Sep\",\"Oct\",\"Nov\",\"Dec\"])[monthofyear(datetime_utc_to_local(t, Zone)) - 1]) };\nlet Some = (n:long, one:string, many:string) { strcat(n, \" \", iff(n == 1, one, many)) };\nlet Both = (a:string, b:string) { case(isempty(a), b, isempty(b), a, strcat(a, \". \", b)) };\nlet OwnerOf = (o:dynamic) { coalesce(tostring(o.assignedTo), tostring(o.userPrincipalName), tostring(o.email)) };\nlet SampleFirst = dynamic([\"aisha\",\"ben\",\"carla\",\"dario\",\"emma\",\"felix\",\"grace\",\"hugo\",\"iris\",\"jack\",\"kira\",\"leon\",\"mina\",\"nils\",\"olga\",\"pavel\",\"rosa\",\"sami\",\"tara\",\"yuri\"]);\nlet SampleLast = dynamic([\"adams\",\"baker\",\"castro\",\"dubois\",\"evans\",\"fischer\",\"gupta\",\"hansen\",\"ito\",\"jensen\",\"kovacs\",\"larsen\",\"moreau\",\"nunez\",\"okafor\",\"patel\",\"quinn\",\"rivera\",\"singh\",\"turner\"]);\nlet SampleAnalysts = dynamic([\"amelia.stone\",\"jonas.berg\",\"noor.malik\",\"diego.luna\"]);\nlet SamplePerson = (N:long) { strcat(SampleFirst[toint(N % 20)], \".\", SampleLast[toint((N * 7 + N / 20) % 20)]) };\nlet SamplePeople = materialize(\n    range N from 0 to 119 step 1\n    | project N, Alias = SamplePerson(N), Department = tostring(dynamic([\"Finance\",\"Sales\",\"Engineering\",\"Operations\",\"Legal\",\"Marketing\",\"Support\"])[toint(N % 7)]), Job = tostring(dynamic([\"Analyst\",\"Manager\",\"Specialist\",\"Lead\",\"Coordinator\"])[toint(N % 5)]), Laptop = strcat(\"LT-\", 1000 + N), Home = strcat(\"198.18.\", N, \".\", 10 + N % 40), Country = case(N % 11 == 0, \"DE\", N % 13 == 0, \"FR\", \"GB\")\n    | union (datatable(N:long, Alias:string, Department:string, Job:string, Laptop:string, Home:string, Country:string)[\n        200, \"maya.chen\", \"Finance\", \"Payroll analyst\", \"FIN-LT-014\", \"198.18.200.12\", \"GB\",\n        201, \"priya.nair\", \"HR\", \"HR adviser\", \"HR-LT-203\", \"198.18.201.12\", \"GB\",\n        202, \"tom.reyes\", \"IT\", \"Platform engineer\", \"IT-LT-007\", \"198.18.202.12\", \"GB\",\n        203, \"omar.haddad\", \"Engineering\", \"Data engineer\", \"ENG-LT-118\", \"198.18.203.12\", \"GB\",\n        204, \"liam.walsh\", \"Sales\", \"Account director\", \"SAL-LT-031\", \"198.18.204.12\", \"GB\",\n        205, \"hana.sato\", \"Legal\", \"Counsel\", \"LEG-LT-009\", \"198.18.205.12\", \"GB\"])\n    | extend Upn = strcat(Alias, \"@example.com\"));\nlet SampleDevices = materialize(\n    union\n    (SamplePeople | project DeviceName = tolower(Laptop), Person = Alias, Group = \"Workstations\", Os = case(N % 9 == 4 and N < 120, \"macOS\", N % 10 == 3 and N < 120, \"Windows10\", \"Windows11\"), Type = \"Workstation\", N),\n    (range N from 0 to 39 step 1 | project DeviceName = strcat(\"srv-\", 100 + N), Person = \"svc-monitor\", Group = \"Servers\", Os = iff(N % 6 == 5, \"Linux\", iff(N % 4 == 0, \"WindowsServer2019\", \"WindowsServer2022\")), Type = \"Server\", N = 300 + N),\n    (datatable(DeviceName:string, Person:string, Group:string, Os:string, Type:string, N:long)[\n        \"fin-sql-02\", \"svc-sql\", \"Servers\", \"WindowsServer2019\", \"Server\", 400,\n        \"bkp-01\", \"svc-backup\", \"Servers\", \"WindowsServer2022\", \"Server\", 401,\n        \"scan-01\", \"svc-scan\", \"Servers\", \"Linux\", \"Server\", 402,\n        \"dc-01\", \"svc-monitor\", \"Domain controllers\", \"WindowsServer2022\", \"Server\", 403,\n        \"dc-02\", \"svc-monitor\", \"Domain controllers\", \"WindowsServer2022\", \"Server\", 404])\n    | extend DeviceId = substring(hash_sha1(DeviceName), 0, 40));\nlet DeviceInfo = materialize(\n    union\n    (SampleDevices\n        | mv-expand Day = range(0, 13) to typeof(int)\n        | extend Silent = (N in (17, 58) and Day < 9) or (N == 312 and Day < 3)\n        | extend Health = case(Silent, \"Inactive\", N in (33, 71), \"ImpairedCommunication\", N == 321, \"NoSensorData\", \"Active\")\n        | extend Old = N % 23 == 6\n        | project TimeGenerated = T0 - Day * 1d - (N % 60) * 1m, DeviceId, DeviceName, DeviceType = Type, DeviceCategory = \"Endpoint\", OSPlatform = Os, OSVersionInfo = iff(Os startswith \"Windows1\", \"25H2\", \"\"), ClientVersion = iff(Old, \"10.8735.26100.5074\", \"10.8840.26200.7462\"), OnboardingStatus = \"Onboarded\", SensorHealthState = Health, ExposureLevel = case(N % 17 == 2, \"High\", N % 5 == 1, \"Medium\", \"Low\"), IsInternetFacing = N in (304, 319), PublicIP = \"192.0.2.10\", MachineGroup = Group, LoggedOnUsers = tostring(pack_array(bag_pack(\"UserName\", Person)))),\n    (range N from 1 to 9 step 1\n        | project TimeGenerated = T0 - N * 1h, DeviceId = hash_sha1(strcat(\"new\", N)), DeviceName = case(N <= 4, strcat(\"desktop-\", 7000 + N * 37), N <= 7, strcat(\"lab-vm-\", N), strcat(\"print-\", N)), DeviceType = case(N <= 4, \"Workstation\", N <= 7, \"Server\", \"Printer\"), DeviceCategory = iff(N <= 7, \"Endpoint\", \"IoT\"), OSPlatform = case(N <= 4, \"Windows10\", N <= 7, \"Linux\", \"\"), OSVersionInfo = \"\", ClientVersion = \"\", OnboardingStatus = iff(N <= 7, \"Can be onboarded\", \"Unsupported\"), SensorHealthState = \"\", ExposureLevel = \"\", IsInternetFacing = false, PublicIP = \"\", MachineGroup = \"\", LoggedOnUsers = \"\")\n    | extend LoggedOnUsers = todynamic(LoggedOnUsers));\nlet DeviceLogonEvents = materialize(\n    union\n    (SampleDevices\n        | where Type == \"Workstation\"\n        | mv-expand Day = range(0, 13) to typeof(int)\n        | project TimeGenerated = startofday(T0) - Day * 1d + 8h + (N % 60) * 1m, DeviceName, AccountName = Person, LogonType = \"Interactive\", IsLocalAdmin = N % 19 == 3, RemoteIP = \"\", ActionType = \"LogonSuccess\", FailureReason = \"\"),\n    (SampleDevices\n        | where Type == \"Server\" and DeviceName !in (\"dc-01\", \"dc-02\")\n        | mv-expand Who = dynamic([\"svc-monitor\", \"svc-backup\"]) to typeof(string)\n        | mv-expand Day = range(0, 13) to typeof(int)\n        | project TimeGenerated = startofday(T0) - Day * 1d + 2h + (N % 60) * 1m, DeviceName, AccountName = Who, LogonType = \"Network\", IsLocalAdmin = true, RemoteIP = \"10.20.0.60\", ActionType = \"LogonSuccess\", FailureReason = \"\"),\n    (datatable(DeviceName:string, AccountName:string, LogonType:string, IsLocalAdmin:bool, Every:int)[\n        \"fin-sql-02\", \"maya.chen\", \"Network\", false, 2,\n        \"fin-sql-02\", \"tom.reyes\", \"RemoteInteractive\", true, 3,\n        \"srv-104\", \"tom.reyes\", \"RemoteInteractive\", true, 4,\n        \"srv-110\", \"omar.haddad\", \"RemoteInteractive\", true, 1,\n        \"srv-110\", \"svc-deploy\", \"Service\", true, 1,\n        \"srv-122\", \"svc-deploy\", \"Network\", true, 1,\n        \"it-lt-007\", \"tom.reyes\", \"Interactive\", true, 1,\n        \"dc-01\", \"tom.reyes\", \"RemoteInteractive\", true, 5,\n        \"dc-01\", \"svc-backup\", \"Network\", true, 1,\n        \"dc-02\", \"svc-backup\", \"Network\", true, 1]\n        | mv-expand Day = range(0, 13) to typeof(int)\n        | where Day % Every == 0\n        | project TimeGenerated = startofday(T0) - Day * 1d + 10h + (hash(strcat(DeviceName, AccountName, Day), 200)) * 1m, DeviceName, AccountName, LogonType, IsLocalAdmin, RemoteIP = \"198.18.202.12\", ActionType = \"LogonSuccess\", FailureReason = \"\"),\n    (range Try from 1 to 640 step 1\n        | project TimeGenerated = T0 - 30h + Try * 70s, DeviceName = \"srv-104\", AccountName = tostring(dynamic([\"administrator\",\"admin\",\"test\",\"backup\",\"sql\"])[toint(Try % 5)]), LogonType = \"RemoteInteractive\", IsLocalAdmin = false, RemoteIP = strcat(\"203.0.113.\", 120 + Try % 6), ActionType = \"LogonFailed\", FailureReason = \"InvalidUserNameOrPassword\"),\n    (SampleDevices\n        | where Type == \"Server\"\n        | extend TimeGenerated = T0 - 50h + N * 3s\n        | project TimeGenerated, DeviceName, AccountName = \"svc-scan\", LogonType = \"Network\", IsLocalAdmin = false, RemoteIP = \"10.20.0.50\", ActionType = \"LogonFailed\", FailureReason = \"InvalidUserNameOrPassword\"),\n    (print TimeGenerated = T0 - 20.9h, DeviceName = \"fin-sql-02\", AccountName = \"maya.chen\", LogonType = \"Network\", IsLocalAdmin = true, RemoteIP = \"10.80.4.19\", ActionType = \"LogonSuccess\", FailureReason = \"\")\n    | where TimeGenerated < T0\n    | project TimeGenerated, DeviceId = substring(hash_sha1(DeviceName), 0, 40), DeviceName, ActionType, AccountName, AccountDomain = \"example\", LogonType, IsLocalAdmin, RemoteIP, RemoteIPType = case(RemoteIP == \"\", \"\", RemoteIP startswith \"10.\", \"Private\", \"Public\"), RemoteDeviceName = \"\", FailureReason, Protocol = \"Negotiate\");\nlet IdentityLogonEvents = materialize(\n    union\n    (SamplePeople\n        | mv-expand Day = range(0, 13) to typeof(int)\n        | mv-expand Hit = range(0, 1) to typeof(int)\n        | extend Seed = hash(strcat(\"id\", Alias, Day, Hit), 1000)\n        | project TimeGenerated = startofday(T0) - Day * 1d + 8h + (Seed % 540) * 1m, AccountName = Alias, DeviceName = tolower(Laptop), Target = tostring(dynamic([\"srv-101\",\"srv-107\",\"srv-112\",\"srv-118\"])[toint(Seed % 4)]), Protocol = iff(N % 29 == 4 or Alias == \"liam.walsh\", \"Ntlm\", \"Kerberos\"), LogonType = \"Resource access\", ActionType = \"LogonSuccess\", FailureReason = \"\"),\n    (datatable(AccountName:string, DeviceName:string, Target:string, Protocol:string, LogonType:string, PerDay:int)[\n        \"svc-print\", \"print-hub\", \"dc-01\", \"Ldap\", \"LDAP cleartext\", 6,\n        \"svc-scan\", \"scan-01\", \"dc-02\", \"Ldap\", \"LDAP cleartext\", 3,\n        \"svc-sql\", \"fin-sql-02\", \"srv-107\", \"Ntlm\", \"Resource access\", 5,\n        \"svc-legacy\", \"srv-131\", \"srv-118\", \"Ntlm\", \"Credentials validation\", 12,\n        \"svc-backup\", \"bkp-01\", \"dc-01\", \"Kerberos\", \"Resource access\", 4,\n        \"svc-deploy\", \"srv-110\", \"srv-122\", \"Kerberos\", \"Resource access\", 3,\n        \"tom.reyes\", \"it-lt-007\", \"dc-01\", \"Kerberos\", \"Remote desktop\", 1]\n        | mv-expand Day = range(0, 13) to typeof(int)\n        | mv-expand Hit = range(1, 12) to typeof(int)\n        | where Hit <= PerDay\n        | project TimeGenerated = startofday(T0) - Day * 1d + 1h + Hit * 97m, AccountName, DeviceName, Target, Protocol, LogonType, ActionType = \"LogonSuccess\", FailureReason = \"\"),\n    (range N from 0 to 59 step 1\n        | project TimeGenerated = T0 - 20.2h + N * 9s, AccountName = SamplePerson(N), DeviceName = \"fin-sql-02\", Target = \"dc-01\", Protocol = \"Kerberos\", LogonType = \"Credentials validation\", ActionType = iff(N % 20 == 7, \"LogonSuccess\", \"LogonFailed\"), FailureReason = iff(N % 20 == 7, \"\", \"WrongPassword\"))\n    | where TimeGenerated < T0\n    | project TimeGenerated, ActionType, Application = \"Active Directory\", LogonType, Protocol, FailureReason, AccountName, AccountDomain = \"example.com\", AccountUpn = strcat(AccountName, \"@example.com\"), AccountDisplayName = AccountName, DeviceName, DeviceType = \"\", OSPlatform = \"\", IPAddress = \"\", DestinationDeviceName = \"dc-01\", TargetDeviceName = Target, Location = \"\", AdditionalFields = dynamic({}));\nlet IdentityQueryEvents = materialize(\n    union\n    (range N from 1 to 160 step 1\n        | project TimeGenerated = T0 - 20.7h + N * 2s, ActionType = iff(N % 3 == 0, \"SAMR query\", \"LDAP query\"), QueryType = iff(N % 3 == 0, \"QueryGroup\", \"EnumerateUsers\"), QueryTarget = case(N % 9 == 0, \"Domain Admins\", N % 9 == 3, \"Enterprise Admins\", N % 9 == 6, \"Backup Operators\", strcat(\"OU-\", N % 14)), Query = iff(N % 3 == 0, \"\", \"(&(objectCategory=person)(servicePrincipalName=*))\"), AccountName = \"maya.chen\", DeviceName = \"fin-sql-02\"),\n    (range N from 1 to 280 step 1\n        | project TimeGenerated = T0 - N * 70m, ActionType = \"LDAP query\", QueryType = \"EnumerateUsers\", QueryTarget = strcat(\"OU-\", N % 5), Query = \"(objectClass=user)\", AccountName = \"svc-monitor\", DeviceName = \"srv-103\"),\n    (range N from 1 to 40 step 1\n        | project TimeGenerated = T0 - N * 8h, ActionType = \"SAMR query\", QueryType = \"QueryUser\", QueryTarget = SamplePerson(N), Query = \"\", AccountName = \"tom.reyes\", DeviceName = \"it-lt-007\")\n    | project TimeGenerated, ActionType, QueryType, QueryTarget, Query, Protocol = iff(ActionType == \"SAMR query\", \"Samr\", \"Ldap\"), AccountName, AccountUpn = strcat(AccountName, \"@example.com\"), DeviceName, IPAddress = \"\", DestinationDeviceName = \"dc-01\");\nlet IdentityDirectoryEvents = materialize(\n    datatable(Hours:real, ActionType:string, Who:string, Target:string, Device:string, Extra:string)[\n        2.4, \"Group Membership changed\", \"tom.reyes\", \"svc-report\", \"it-lt-007\", \"{\\\"TO.GROUP\\\":\\\"Domain Admins\\\"}\",\n        19.8, \"Private Data Retrieval\", \"maya.chen\", \"\", \"fin-sql-02\", \"{}\",\n        20.1, \"Directory Services replication\", \"maya.chen\", \"\", \"fin-sql-02\", \"{}\",\n        28.0, \"Group Membership changed\", \"tom.reyes\", \"hugo.dubois\", \"it-lt-007\", \"{\\\"TO.GROUP\\\":\\\"VPN users\\\"}\",\n        50.0, \"Account Password Never Expires changed\", \"tom.reyes\", \"svc-print\", \"it-lt-007\", \"{\\\"TO Account Password Never Expires\\\":\\\"True\\\"}\",\n        73.0, \"Account Delegation changed\", \"tom.reyes\", \"srv-131\", \"it-lt-007\", \"{\\\"TO AccountDelegation\\\":\\\"Unconstrained\\\"}\",\n        96.0, \"Security Principal created\", \"tom.reyes\", \"svc-report\", \"it-lt-007\", \"{}\",\n        120.0, \"Account Supported Encryption Types changed\", \"tom.reyes\", \"svc-legacy\", \"it-lt-007\", \"{\\\"TO AccountSupportedEncryptionTypes\\\":\\\"Rc4Hmac\\\"}\",\n        170.0, \"Service creation\", \"svc-deploy\", \"\", \"srv-110\", \"{\\\"ServiceName\\\":\\\"deploy-agent\\\"}\",\n        210.0, \"Group Membership changed\", \"tom.reyes\", \"diego.luna\", \"it-lt-007\", \"{\\\"TO.GROUP\\\":\\\"Server operators\\\"}\"]\n    | project TimeGenerated = T0 - Hours * 1h, ActionType, Application = \"Active Directory\", AccountName = Who, AccountUpn = strcat(Who, \"@example.com\"), AccountDisplayName = Who, TargetAccountUpn = iff(isempty(Target), \"\", strcat(Target, \"@example.com\")), TargetAccountDisplayName = Target, TargetDeviceName = \"\", DeviceName = Device, IPAddress = \"\", DestinationDeviceName = \"dc-01\", AdditionalFields = todynamic(Extra));\nlet IdentityInfo = materialize(\n    union\n    (SamplePeople | project TimeGenerated = T0 - 1d, AccountUPN = Upn, AccountDisplayName = replace_string(Alias, \".\", \" \"), Department, JobTitle = Job, Manager = \"\", AssignedRoles = iff(Alias == \"tom.reyes\", dynamic([\"Global Administrator\"]), dynamic([])), GroupMembership = iff(Alias == \"tom.reyes\", dynamic([\"Domain Admins\",\"Server operators\"]), dynamic([])), IsAccountEnabled = true),\n    (datatable(Name:string, Groups:dynamic)[\"svc-backup\", dynamic([\"Backup Operators\"]), \"svc-deploy\", dynamic([\"Server operators\"]), \"svc-sql\", dynamic([]), \"svc-print\", dynamic([]), \"svc-legacy\", dynamic([]), \"svc-monitor\", dynamic([]), \"svc-scan\", dynamic([])]\n        | project TimeGenerated = T0 - 1d, AccountUPN = strcat(Name, \"@example.com\"), AccountDisplayName = Name, Department = \"IT\", JobTitle = \"Service account\", Manager = \"\", AssignedRoles = dynamic([]), GroupMembership = Groups, IsAccountEnabled = true));\n"
+                }
+              },
+              {
+                "criteriaContext": {
+                  "operator": "Default",
+                  "resultValType": "static",
+                  "resultVal": "let IsSample = false;\nlet T0 = now();\nlet IdentityLogonEvents = union isfuzzy=true (datatable(TimeGenerated:datetime, ActionType:string, Application:string, LogonType:string, Protocol:string, FailureReason:string, AccountName:string, AccountDomain:string, AccountUpn:string, AccountDisplayName:string, DeviceName:string, DeviceType:string, OSPlatform:string, IPAddress:string, DestinationDeviceName:string, TargetDeviceName:string, Location:string, AdditionalFields:dynamic)[]), (IdentityLogonEvents);\nlet IdentityDirectoryEvents = union isfuzzy=true (datatable(TimeGenerated:datetime, ActionType:string, Application:string, AccountName:string, AccountUpn:string, AccountDisplayName:string, TargetAccountUpn:string, TargetAccountDisplayName:string, TargetDeviceName:string, DeviceName:string, IPAddress:string, DestinationDeviceName:string, AdditionalFields:dynamic)[]), (IdentityDirectoryEvents);\nlet IdentityQueryEvents = union isfuzzy=true (datatable(TimeGenerated:datetime, ActionType:string, QueryType:string, QueryTarget:string, Query:string, Protocol:string, AccountName:string, AccountUpn:string, DeviceName:string, IPAddress:string, DestinationDeviceName:string)[]), (IdentityQueryEvents);\nlet DeviceLogonEvents = union isfuzzy=true (datatable(TimeGenerated:datetime, DeviceId:string, DeviceName:string, ActionType:string, AccountName:string, AccountDomain:string, LogonType:string, IsLocalAdmin:bool, RemoteIP:string, RemoteIPType:string, RemoteDeviceName:string, FailureReason:string, Protocol:string)[]), (DeviceLogonEvents);\nlet IdentityInfo = union isfuzzy=true (datatable(TimeGenerated:datetime, AccountUPN:string, AccountDisplayName:string, Department:string, JobTitle:string, Manager:string, AssignedRoles:dynamic, GroupMembership:dynamic, IsAccountEnabled:bool)[]), (IdentityInfo);\nlet Took = (d:timespan) { case(isnull(d), \"\", d < 1m, \"< 1 min\", d < 1h, strcat(toint(d / 1m), \" min\"), d < 1d, strcat(toint(d / 1h), \" h\", iff(d % 1h < 1m, \"\", strcat(\" \", toint((d % 1h) / 1m), \" min\"))), strcat(toint(d / 1d), \" d\", iff(d % 1d < 1h, \"\", strcat(\" \", toint((d % 1d) / 1h), \" h\")))) };\nlet Pad = (n:long) { substring(strcat(\"00\", n), strlen(strcat(\"00\", n)) - 3) };\nlet Thousands = (n:long) { case(n < 1000, tostring(n), n < 1000000, strcat(n / 1000, \",\", Pad(n % 1000)), strcat(n / 1000000, \",\", Pad(n / 1000 % 1000), \",\", Pad(n % 1000))) };\nlet Clock = (t:datetime) { format_datetime(datetime_utc_to_local(t, Zone), \"HH:mm\") };\nlet Day = (t:datetime) { strcat(dynamic([\"Sun\",\"Mon\",\"Tue\",\"Wed\",\"Thu\",\"Fri\",\"Sat\"])[toint(dayofweek(datetime_utc_to_local(t, Zone)) / 1d)], \" \", dayofmonth(datetime_utc_to_local(t, Zone)), \" \", dynamic([\"Jan\",\"Feb\",\"Mar\",\"Apr\",\"May\",\"Jun\",\"Jul\",\"Aug\",\"Sep\",\"Oct\",\"Nov\",\"Dec\"])[monthofyear(datetime_utc_to_local(t, Zone)) - 1]) };\nlet Some = (n:long, one:string, many:string) { strcat(n, \" \", iff(n == 1, one, many)) };\nlet Both = (a:string, b:string) { case(isempty(a), b, isempty(b), a, strcat(a, \". \", b)) };\nlet OwnerOf = (o:dynamic) { coalesce(tostring(o.assignedTo), tostring(o.userPrincipalName), tostring(o.email)) };\n"
+                }
+              }
+            ]
+          },
+          {
+            "id": "0904afff-044a-50b5-8249-f60696767ed6",
+            "version": "KqlParameterItem/1.0",
+            "name": "EntityBook",
+            "type": 1,
+            "isHiddenWhenLocked": true,
+            "query": "resources\n| where type =~ 'microsoft.insights/workbooks'\n| where tostring(properties.displayName) == 'Entity investigation' and tostring(properties.sourceId) =~ '{Home}'\n| project id\n| take 1",
+            "crossComponentResources": [
+              "value::all"
+            ],
+            "queryType": 1,
+            "resourceType": "microsoft.resourcegraph/resources"
+          }
+        ],
+        "style": "pills",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces"
+      },
+      "name": "settings"
+    },
+    {
+      "type": 1,
+      "content": {
+        "json": "**Sample data**: all names, devices and addresses are invented. Set **Data** to **Live** to query the workspace.",
+        "style": "upsell"
+      },
+      "name": "sample banner",
+      "conditionalVisibility": {
+        "parameterName": "Data",
+        "comparison": "isEqualTo",
+        "value": "sample"
+      }
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "### Definitions\n- **Privileged account**: member of a privileged Active Directory group in **IdentityInfo**, or an account with administrator logons on a domain controller in the last 14 days.\n- **Exposed logon**: interactive, remote desktop, service or batch logon of a privileged account on a device that is not a domain controller. Its credentials can be read by administrators of the device.\n- **Path**: chain of administrator rights and exposed logons that ends at a domain controller. Based on logons in the last 14 days, up to five steps.\n- **Cleartext LDAP**: LDAP simple bind without TLS. The password is readable on the network.\n- **New source**: account and device without directory queries in the previous period of the same length.\n- **Password spray**: failed logons for 15 or more accounts from one device with fewer than 5 attempts per account.\n- **Service account**: account name that matches the pattern in the settings."
+            },
+            "name": "help text"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nunion isfuzzy=true\n    (IdentityLogonEvents | summarize Rows = count(), Newest = max(TimeGenerated) | extend Table = \"IdentityLogonEvents\", [\"Used for\"] = \"Active Directory logons, protocols, failures\", [\"How to connect\"] = \"Microsoft Defender XDR connector\"),\n    (IdentityDirectoryEvents | summarize Rows = count(), Newest = max(TimeGenerated) | extend Table = \"IdentityDirectoryEvents\", [\"Used for\"] = \"Changes in Active Directory\", [\"How to connect\"] = \"Microsoft Defender XDR connector\"),\n    (IdentityQueryEvents | summarize Rows = count(), Newest = max(TimeGenerated) | extend Table = \"IdentityQueryEvents\", [\"Used for\"] = \"LDAP, SAMR and DNS queries\", [\"How to connect\"] = \"Microsoft Defender XDR connector\"),\n    (DeviceLogonEvents | summarize Rows = count(), Newest = max(TimeGenerated) | extend Table = \"DeviceLogonEvents\", [\"Used for\"] = \"Administrator rights and logons on devices\", [\"How to connect\"] = \"Microsoft Defender XDR connector\"),\n    (IdentityInfo | summarize Rows = count(), Newest = max(TimeGenerated) | extend Table = \"IdentityInfo\", [\"Used for\"] = \"Groups and roles\", [\"How to connect\"] = \"Sentinel settings, UEBA\")\n| extend State = case(Rows == 0, \"No data\", Newest < T0 - 1d, \"Stale\", \"Receiving\")\n| project Table, State, Newest, [\"Used for\"], [\"How to connect\"]\n| order by State desc, Table asc",
+              "size": 4,
+              "title": "Tables used, last 7 days",
+              "timeContext": {
+                "durationMs": 604800000
+              },
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "State",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Receiving",
+                          "representation": "success",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Stale",
+                          "representation": "2",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "No data",
+                          "representation": "disabled",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": "Blank",
+                          "text": "{0}{1}"
+                        }
+                      ],
+                      "customColumnWidthSetting": "16ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Table",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "26ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Newest",
+                    "formatter": 6,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "22ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Used for",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "42ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "How to connect",
+                    "formatter": 1
+                  }
+                ],
+                "rowLimit": 250,
+                "labelSettings": [
+                  {
+                    "columnId": "State",
+                    "label": "Status"
+                  },
+                  {
+                    "columnId": "Newest",
+                    "label": "Last record"
+                  }
+                ]
+              }
+            },
+            "name": "sources"
+          }
+        ]
+      },
+      "name": "help",
+      "conditionalVisibility": {
+        "parameterName": "Help",
+        "comparison": "isEqualTo",
+        "value": "on"
+      },
+      "styleSettings": {
+        "showBorder": true
+      }
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Since = datetime({TimeRange:startISO});\nlet Until = datetime({TimeRange:endISO});\nlet Length = Until - Since;\nlet Watched = dynamic([\"domain admins\", \"enterprise admins\", \"schema admins\", \"administrators\", \"account operators\", \"backup operators\", \"server operators\", \"print operators\", \"dnsadmins\", \"group policy creator owners\", \"key admins\", \"enterprise key admins\", \"domain controllers\"]);\nlet Host = (Name:string) { tolower(tostring(split(Name, \".\")[0])) };\nlet Domain = IdentityLogonEvents | where Application =~ \"Active Directory\" | extend Account = tolower(coalesce(AccountName, tostring(split(AccountUpn, \"@\")[0]))), Device = Host(DeviceName), Server = Host(coalesce(TargetDeviceName, DestinationDeviceName));\nlet Controllers = materialize(union\n    (IdentityLogonEvents | where TimeGenerated > T0 - 14d and Application =~ \"Active Directory\" and isnotempty(DestinationDeviceName) | summarize N = count() by Name = Host(DestinationDeviceName)),\n    (IdentityQueryEvents | where TimeGenerated > T0 - 14d and isnotempty(DestinationDeviceName) | summarize N = count() by Name = Host(DestinationDeviceName))\n    | distinct Name);\nlet People = materialize(IdentityInfo\n    | where TimeGenerated > T0 - 14d\n    | summarize arg_max(TimeGenerated, AccountDisplayName, Department, JobTitle, AssignedRoles, GroupMembership) by Account = tolower(tostring(split(AccountUPN, \"@\")[0]))\n    | mv-apply Group = GroupMembership to typeof(string) on (summarize Groups = make_set_if(Group, tolower(Group) in (Watched))));\n\nlet Logons = materialize(DeviceLogonEvents\n    | where TimeGenerated > T0 - 14d and ActionType == \"LogonSuccess\" and isnotempty(AccountName)\n    | where not(AccountName endswith \"$\") and AccountName !in~ (\"system\", \"local service\", \"network service\", \"anonymous logon\") and AccountName !startswith \"dwm-\" and AccountName !startswith \"umfd-\"\n    | summarize Last = max(TimeGenerated), Admin = max(toint(IsLocalAdmin)), Types = make_set(LogonType) by Account = tolower(AccountName), Device = Host(DeviceName));\nlet Top = materialize(union\n    (People | where array_length(Groups) > 0 | project Account, Why = strcat_array(Groups, \", \")),\n    (Logons | where Admin == 1 and Device in (Controllers) | project Account, Why = \"Administrator of a domain controller\")\n    | summarize Why = strcat_array(make_set(Why), \", \") by Account);\nlet Session = materialize(Logons | where tostring(Types) has_any (\"Interactive\", \"RemoteInteractive\", \"CachedInteractive\", \"CachedRemoteInteractive\", \"Service\", \"Batch\"));\nlet Exposed = materialize(Session\n    | where Account in (Top) and Device !in (Controllers)\n    | project Privileged = Account, Device, Types, Last\n    | join kind=leftouter (Logons | where Admin == 1 | project Admin = Account, Device) on Device\n    | summarize Admins = make_set_if(Admin, isnotempty(Admin) and Admin != Privileged and Admin !in (Top), 50) by Privileged, Device, Types = tostring(Types), Last);\n\nlet Edges = materialize(union\n    (Logons | where Admin == 1 | project Source = strcat(\"a:\", Account), Target = strcat(\"d:\", Device)),\n    (Session | where Device !in (Controllers) | project Source = strcat(\"d:\", Device), Target = strcat(\"a:\", Account)));\nlet Points = union (Edges | project Id = Source), (Edges | project Id = Target) | distinct Id | extend Name = substring(Id, 2) | extend Dc = Id startswith \"d:\" and Name in (Controllers), Priv = Id startswith \"a:\" and Name in (Top);\nlet Paths = materialize(Edges\n    | make-graph Source --> Target with Points on Id\n    | graph-shortest-paths (s)-[e*1..5]->(t) where s.Id startswith \"a:\" and s.Priv == false and t.Dc == true project Start = s.Name, End = t.Name, Route = map(e, Target)\n    | extend Steps = array_length(Route)\n    | summarize arg_min(Steps, Route, End) by Start\n    | extend Holder = substring(tostring(Route[-2]), 2), On = substring(tostring(Route[-3]), 2));\n\nlet Known = datatable(Activity:string, Level:string, What:string, Technique:string)[\n    \"directory services replication\", \"High\", \"Directory replication\", \"T1003.006\",\n    \"directory service replication\", \"High\", \"Directory replication\", \"T1003.006\",\n    \"private data retrieval\", \"High\", \"Private data retrieval\", \"T1003.004\",\n    \"sid-history changed\", \"High\", \"SID-History changed\", \"T1134.005\",\n    \"sensitive dacl changed\", \"High\", \"Permissions of a sensitive object changed\", \"T1222.001\",\n    \"gmsa password read\", \"Medium\", \"gMSA password read\", \"T1555\",\n    \"kerberos preauthentication flag changed\", \"High\", \"Kerberos preauthentication changed\", \"T1558.004\",\n    \"account password not required changed\", \"High\", \"Password not required\", \"T1098\",\n    \"account password never expires changed\", \"Medium\", \"Password never expires\", \"T1098\",\n    \"account supported encryption types changed\", \"Medium\", \"Kerberos encryption types changed\", \"T1558.003\",\n    \"account smartcard required changed\", \"Medium\", \"Smart card requirement changed\", \"T1556\",\n    \"account delegation changed\", \"Medium\", \"Delegation changed\", \"T1098\",\n    \"account constrained delegation spns changed\", \"Medium\", \"Constrained delegation changed\", \"T1098\",\n    \"account constrained delegation state changed\", \"Medium\", \"Constrained delegation changed\", \"T1098\",\n    \"adcs certificate issuance\", \"Low\", \"Certificate issued\", \"T1649\",\n    \"group membership changed\", \"Low\", \"Group membership changed\", \"T1098.007\",\n    \"service creation\", \"Medium\", \"Service created\", \"T1543.003\",\n    \"powershell execution\", \"Medium\", \"PowerShell on a domain controller\", \"T1059.001\",\n    \"wmi execution\", \"Medium\", \"WMI on a domain controller\", \"T1047\",\n    \"user account created\", \"Low\", \"User account created\", \"T1136.002\",\n    \"security principal created\", \"Low\", \"Account or group created\", \"T1136.002\",\n    \"device account created\", \"Low\", \"Computer account created\", \"T1136.002\",\n    \"computer account created\", \"Low\", \"Computer account created\", \"T1136.002\",\n    \"useraccountaddedtolocalgroup\", \"Medium\", \"Account added to a local group\", \"T1098.007\",\n    \"security principal deleted changed\", \"Low\", \"Account or group deleted\", \"T1531\",\n    \"account disabled changed\", \"Low\", \"Account enabled or disabled\", \"T1098\"];\nlet Edits = materialize(IdentityDirectoryEvents\n    | where TimeGenerated between (Since .. Until)\n    | extend Activity = tolower(ActionType)\n    | lookup kind=inner Known on Activity\n    | extend X = todynamic(AdditionalFields)\n    | extend Group = coalesce(tostring(X[\"TO.GROUP\"]), tostring(X[\"FROM.GROUP\"]))\n    | mv-apply K = iff(array_length(bag_keys(X)) > 0, bag_keys(X), dynamic([\"\"])) to typeof(string) on (summarize Values = make_list_if(tostring(X[K]), K startswith \"TO \" or K in (\"TO.GROUP\", \"ServiceName\"), 4))\n    | extend Value = strcat_array(Values, \", \"), Device = Host(DeviceName), Account = tolower(AccountName)\n    | extend Away = What == \"Directory replication\" and Device !in (Controllers)\n    | extend Level = case(Away, \"Critical\", What == \"Directory replication\", \"Low\", What startswith \"Group membership\" and tolower(Group) in (Watched), \"High\", What == \"Delegation changed\" and Value has \"Unconstrained\", \"High\", Level)\n    | extend Rank = case(Level == \"Critical\", 0, Level == \"High\", 1, Level == \"Medium\", 2, 3)\n    | project Time = TimeGenerated, Level, Rank, What, Technique, Value, Target = coalesce(TargetAccountDisplayName, TargetDeviceName, TargetAccountUpn, iff(What == \"Directory replication\", DestinationDeviceName, \"\")), Account, Device, Note = iff(Away, \"Source is not a domain controller\", \"\"));\n\nlet Tried = materialize(Domain\n    | where TimeGenerated between (Since .. Until) and isnotempty(Device)\n    | summarize Failed = countif(ActionType == \"LogonFailed\"), Good = countif(ActionType == \"LogonSuccess\" and LogonType =~ \"Credentials validation\"), First = minif(TimeGenerated, ActionType == \"LogonFailed\"), Last = maxif(TimeGenerated, ActionType == \"LogonFailed\"), Reason = take_anyif(FailureReason, isnotempty(FailureReason)) by Device, Account\n    | summarize Failures = sum(Failed), Accounts = countif(Failed > 0), Passed = make_set_if(Account, Good > 0, 20), First = min(First), Last = max(Last), Reasons = make_set_if(Reason, isnotempty(Reason), 4), Most = max(Failed) by Device\n    | where Failures > 0\n    | extend Each = 1.0 * Failures / max_of(Accounts, 1)\n    | extend Kind = case(Accounts >= 15 and Each < 5, \"Password spray\", Most >= 50, \"Brute force\", \"Failed logons\"));\n\nlet Asked = materialize(IdentityQueryEvents\n    | where TimeGenerated > Since - Length and TimeGenerated <= Until\n    | extend Account = tolower(AccountName), Device = Host(DeviceName)\n    | summarize N = countif(TimeGenerated >= Since), Before = countif(TimeGenerated < Since), Groups = make_set_if(QueryTarget, tolower(QueryTarget) in (Watched), 12), Kinds = make_set(ActionType), Targets = dcount(QueryTarget), First = minif(TimeGenerated, TimeGenerated >= Since), Last = max(TimeGenerated) by Account, Device\n    | where N > 0\n    | extend Level = case(Before == 0 and array_length(Groups) > 0, \"High\", Before == 0, \"Medium\", array_length(Groups) > 0, \"Low\", \"Info\"), State = case(Before == 0, \"New source\", N > 5 * Before, \"Increase\", \"As before\"));\n\nlet Volume = toscalar(Domain | where TimeGenerated between (Since .. Until) and ActionType == \"LogonSuccess\" | summarize bag_pack(\"N\", count(), \"Ntlm\", countif(Protocol =~ \"Ntlm\"), \"Clear\", dcountif(Account, LogonType =~ \"LDAP cleartext\"), \"Names\", make_set_if(Account, LogonType =~ \"LDAP cleartext\", 4)));\nlet Checks = union\n    (print O = 1, State = \"Info\", Check = \"Active Directory logons\", Result = Thousands(tolong(Volume.N)), Details = strcat(Some(toscalar(Controllers | count), \"domain controller\", \"domain controllers\"), \" with a sensor\")),\n    (Edits | where Rank <= 1 | order by Rank asc, Time desc | summarize N = count(), Worst = min(Rank), L = make_list(strcat(What, iff(isempty(Value), \"\", strcat(\": \", Value)), \" by \", Account), 3)\n        | project O = 2, State = case(N == 0, \"Healthy\", Worst == 0, \"Critical\", \"Warning\"), Check = \"Sensitive changes\", Result = iff(N == 0, \"None\", Some(N, \"change\", \"changes\")), Details = strcat_array(L, \". \")),\n    (Paths | order by Steps asc | summarize N = count(), L = make_list(strcat(Start, \" through \", On, \" and \", Holder), 2)\n        | project O = 3, State = iff(N > 0, \"Critical\", \"Healthy\"), Check = \"Paths to domain controllers\", Result = iff(N == 0, \"None\", strcat(Some(N, \"account\", \"accounts\"), \" can reach a domain controller\")), Details = strcat_array(L, \". \")),\n    (Tried | where Kind != \"Failed logons\" | order by Accounts desc | summarize N = count(), Good = sum(array_length(Passed)), L = make_list(strcat(Kind, \" from \", Device, \": \", Accounts, \" accounts, \", array_length(Passed), \" valid passwords\"), 2)\n        | project O = 4, State = case(N == 0, \"Healthy\", Good > 0, \"Critical\", \"Warning\"), Check = \"Password attacks\", Result = iff(N == 0, \"None\", Some(N, \"source device\", \"source devices\")), Details = strcat_array(L, \". \")),\n    (Asked | where Level == \"High\" | summarize N = count(), L = make_list(strcat(Account, \" on \", Device, \": \", strcat_array(Groups, \", \")), 2)\n        | project O = 5, State = iff(N > 0, \"Warning\", \"Healthy\"), Check = \"Reconnaissance\", Result = iff(N == 0, \"None\", strcat(Some(N, \"new source\", \"new sources\"), \" for privileged groups\")), Details = strcat_array(L, \". \")),\n    (print Clear = tolong(Volume.Clear) | project O = 6, State = iff(Clear > 0, \"Warning\", \"Healthy\"), Check = \"Cleartext LDAP\", Result = iff(Clear > 0, Some(Clear, \"account\", \"accounts\"), \"None\"), Details = strcat_array(Volume.Names, \", \")),\n    (print Share = round(100.0 * tolong(Volume.Ntlm) / max_of(tolong(Volume.N), 1), 1) | project O = 7, State = iff(Share > 5, \"Warning\", \"Info\"), Check = \"NTLM\", Result = strcat(Share, \"% of logons\"), Details = strcat(Thousands(tolong(Volume.Ntlm)), \" logons\"));\nChecks\n| order by O asc\n| project State, Check, Result, Details",
+        "size": 3,
+        "title": "Summary",
+        "timeContext": {
+          "durationMs": 7776000000
+        },
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "{Workspace}"
+        ],
+        "visualization": "table",
+        "gridSettings": {
+          "formatters": [
+            {
+              "columnMatch": "State",
+              "formatter": 18,
+              "formatOptions": {
+                "thresholdsOptions": "icons",
+                "thresholdsGrid": [
+                  {
+                    "operator": "==",
+                    "thresholdValue": "Critical",
+                    "representation": "4",
+                    "text": "{0}{1}"
+                  },
+                  {
+                    "operator": "==",
+                    "thresholdValue": "Warning",
+                    "representation": "2",
+                    "text": "{0}{1}"
+                  },
+                  {
+                    "operator": "==",
+                    "thresholdValue": "Healthy",
+                    "representation": "success",
+                    "text": "{0}{1}"
+                  },
+                  {
+                    "operator": "Default",
+                    "thresholdValue": null,
+                    "representation": "info",
+                    "text": "{0}{1}"
+                  }
+                ],
+                "customColumnWidthSetting": "13ch"
+              }
+            },
+            {
+              "columnMatch": "Check",
+              "formatter": 1,
+              "formatOptions": {
+                "customColumnWidthSetting": "27ch"
+              }
+            },
+            {
+              "columnMatch": "Result",
+              "formatter": 1,
+              "formatOptions": {
+                "customColumnWidthSetting": "44ch"
+              }
+            },
+            {
+              "columnMatch": "Details",
+              "formatter": 1
+            }
+          ],
+          "rowLimit": 250,
+          "labelSettings": [
+            {
+              "columnId": "State",
+              "label": "Status"
+            },
+            {
+              "columnId": "Details",
+              "label": "Details"
+            }
+          ]
+        }
+      },
+      "name": "summary",
+      "styleSettings": {
+        "margin": "0 0 8px 0"
+      }
+    },
+    {
+      "type": 11,
+      "content": {
+        "version": "LinkItem/1.0",
+        "style": "tabs",
+        "links": [
+          {
+            "id": "aca58243-12e2-5a3c-8bc4-6c92fa0fbb87",
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Changes",
+            "subTarget": "changes",
+            "style": "link"
+          },
+          {
+            "id": "5ec91bff-f269-5607-a252-94838964dfa9",
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Paths to domain controllers",
+            "subTarget": "paths",
+            "style": "link"
+          },
+          {
+            "id": "216368b1-9b4b-5d31-a3b8-f8c005b0113f",
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Legacy protocols",
+            "subTarget": "legacy",
+            "style": "link"
+          },
+          {
+            "id": "fa9a0012-956e-56bf-a4b8-07c1307af93f",
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Reconnaissance",
+            "subTarget": "recon",
+            "style": "link"
+          },
+          {
+            "id": "ad7f0726-425e-5fbd-a7a0-bfbe5594ae45",
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Failed logons",
+            "subTarget": "failed",
+            "style": "link"
+          },
+          {
+            "id": "6cc78d3d-1b8e-542d-8e81-05fabc912a80",
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Service accounts",
+            "subTarget": "service",
+            "style": "link"
+          }
+        ]
+      },
+      "name": "tabs"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Since = datetime({TimeRange:startISO});\nlet Until = datetime({TimeRange:endISO});\nlet Length = Until - Since;\nlet Watched = dynamic([\"domain admins\", \"enterprise admins\", \"schema admins\", \"administrators\", \"account operators\", \"backup operators\", \"server operators\", \"print operators\", \"dnsadmins\", \"group policy creator owners\", \"key admins\", \"enterprise key admins\", \"domain controllers\"]);\nlet Host = (Name:string) { tolower(tostring(split(Name, \".\")[0])) };\nlet Domain = IdentityLogonEvents | where Application =~ \"Active Directory\" | extend Account = tolower(coalesce(AccountName, tostring(split(AccountUpn, \"@\")[0]))), Device = Host(DeviceName), Server = Host(coalesce(TargetDeviceName, DestinationDeviceName));\nlet Controllers = materialize(union\n    (IdentityLogonEvents | where TimeGenerated > T0 - 14d and Application =~ \"Active Directory\" and isnotempty(DestinationDeviceName) | summarize N = count() by Name = Host(DestinationDeviceName)),\n    (IdentityQueryEvents | where TimeGenerated > T0 - 14d and isnotempty(DestinationDeviceName) | summarize N = count() by Name = Host(DestinationDeviceName))\n    | distinct Name);\nlet People = materialize(IdentityInfo\n    | where TimeGenerated > T0 - 14d\n    | summarize arg_max(TimeGenerated, AccountDisplayName, Department, JobTitle, AssignedRoles, GroupMembership) by Account = tolower(tostring(split(AccountUPN, \"@\")[0]))\n    | mv-apply Group = GroupMembership to typeof(string) on (summarize Groups = make_set_if(Group, tolower(Group) in (Watched))));\n\nlet Known = datatable(Activity:string, Level:string, What:string, Technique:string)[\n    \"directory services replication\", \"High\", \"Directory replication\", \"T1003.006\",\n    \"directory service replication\", \"High\", \"Directory replication\", \"T1003.006\",\n    \"private data retrieval\", \"High\", \"Private data retrieval\", \"T1003.004\",\n    \"sid-history changed\", \"High\", \"SID-History changed\", \"T1134.005\",\n    \"sensitive dacl changed\", \"High\", \"Permissions of a sensitive object changed\", \"T1222.001\",\n    \"gmsa password read\", \"Medium\", \"gMSA password read\", \"T1555\",\n    \"kerberos preauthentication flag changed\", \"High\", \"Kerberos preauthentication changed\", \"T1558.004\",\n    \"account password not required changed\", \"High\", \"Password not required\", \"T1098\",\n    \"account password never expires changed\", \"Medium\", \"Password never expires\", \"T1098\",\n    \"account supported encryption types changed\", \"Medium\", \"Kerberos encryption types changed\", \"T1558.003\",\n    \"account smartcard required changed\", \"Medium\", \"Smart card requirement changed\", \"T1556\",\n    \"account delegation changed\", \"Medium\", \"Delegation changed\", \"T1098\",\n    \"account constrained delegation spns changed\", \"Medium\", \"Constrained delegation changed\", \"T1098\",\n    \"account constrained delegation state changed\", \"Medium\", \"Constrained delegation changed\", \"T1098\",\n    \"adcs certificate issuance\", \"Low\", \"Certificate issued\", \"T1649\",\n    \"group membership changed\", \"Low\", \"Group membership changed\", \"T1098.007\",\n    \"service creation\", \"Medium\", \"Service created\", \"T1543.003\",\n    \"powershell execution\", \"Medium\", \"PowerShell on a domain controller\", \"T1059.001\",\n    \"wmi execution\", \"Medium\", \"WMI on a domain controller\", \"T1047\",\n    \"user account created\", \"Low\", \"User account created\", \"T1136.002\",\n    \"security principal created\", \"Low\", \"Account or group created\", \"T1136.002\",\n    \"device account created\", \"Low\", \"Computer account created\", \"T1136.002\",\n    \"computer account created\", \"Low\", \"Computer account created\", \"T1136.002\",\n    \"useraccountaddedtolocalgroup\", \"Medium\", \"Account added to a local group\", \"T1098.007\",\n    \"security principal deleted changed\", \"Low\", \"Account or group deleted\", \"T1531\",\n    \"account disabled changed\", \"Low\", \"Account enabled or disabled\", \"T1098\"];\nlet Edits = materialize(IdentityDirectoryEvents\n    | where TimeGenerated between (Since .. Until)\n    | extend Activity = tolower(ActionType)\n    | lookup kind=inner Known on Activity\n    | extend X = todynamic(AdditionalFields)\n    | extend Group = coalesce(tostring(X[\"TO.GROUP\"]), tostring(X[\"FROM.GROUP\"]))\n    | mv-apply K = iff(array_length(bag_keys(X)) > 0, bag_keys(X), dynamic([\"\"])) to typeof(string) on (summarize Values = make_list_if(tostring(X[K]), K startswith \"TO \" or K in (\"TO.GROUP\", \"ServiceName\"), 4))\n    | extend Value = strcat_array(Values, \", \"), Device = Host(DeviceName), Account = tolower(AccountName)\n    | extend Away = What == \"Directory replication\" and Device !in (Controllers)\n    | extend Level = case(Away, \"Critical\", What == \"Directory replication\", \"Low\", What startswith \"Group membership\" and tolower(Group) in (Watched), \"High\", What == \"Delegation changed\" and Value has \"Unconstrained\", \"High\", Level)\n    | extend Rank = case(Level == \"Critical\", 0, Level == \"High\", 1, Level == \"Medium\", 2, 3)\n    | project Time = TimeGenerated, Level, Rank, What, Technique, Value, Target = coalesce(TargetAccountDisplayName, TargetDeviceName, TargetAccountUpn, iff(What == \"Directory replication\", DestinationDeviceName, \"\")), Account, Device, Note = iff(Away, \"Source is not a domain controller\", \"\"));\n\nEdits\n| lookup kind=leftouter (People | project Account, JobTitle) on Account\n| order by Rank asc, Time desc\n| project Level, Time, What, Value, Target, Account, JobTitle, Device, Note, Technique, Url = strcat(\"https://attack.mitre.org/techniques/\", replace_string(Technique, \".\", \"/\"))",
+              "size": 0,
+              "title": "Changes in Active Directory. Select one to open the account.",
+              "noDataMessage": "No sensitive changes in the selected period.",
+              "noDataMessageStyle": 3,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "exportedParameters": [
+                {
+                  "fieldName": "Account",
+                  "parameterName": "Actor",
+                  "parameterType": 1,
+                  "defaultValue": ""
+                }
+              ],
+              "showExportToExcel": true,
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Level",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Critical",
+                          "representation": "4",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "High",
+                          "representation": "Sev0",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Medium",
+                          "representation": "Sev1",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Low",
+                          "representation": "Sev2",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": "info",
+                          "text": "{0}{1}"
+                        }
+                      ],
+                      "customColumnWidthSetting": "12ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Time",
+                    "formatter": 6,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "20ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "What",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "38ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Value",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "26ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Target",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "22ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Account",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "20ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "JobTitle",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "18ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Device",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "16ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Note",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "",
+                          "representation": "Blank",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": "4",
+                          "text": "{0}{1}"
+                        }
+                      ],
+                      "customColumnWidthSetting": "36ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Technique",
+                    "formatter": 7,
+                    "formatOptions": {
+                      "linkTarget": "Url"
+                    }
+                  },
+                  {
+                    "columnMatch": "Url",
+                    "formatter": 5
+                  }
+                ],
+                "rowLimit": 1000,
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "What",
+                    "label": "Change"
+                  },
+                  {
+                    "columnId": "Value",
+                    "label": "New value"
+                  },
+                  {
+                    "columnId": "Target",
+                    "label": "Changed object"
+                  },
+                  {
+                    "columnId": "Account",
+                    "label": "Changed by"
+                  },
+                  {
+                    "columnId": "JobTitle",
+                    "label": "Job title"
+                  },
+                  {
+                    "columnId": "Device",
+                    "label": "From device"
+                  },
+                  {
+                    "columnId": "Note",
+                    "label": "Remark"
+                  }
+                ]
+              }
+            },
+            "name": "changes table"
+          },
+          {
+            "type": 11,
+            "content": {
+              "version": "LinkItem/1.0",
+              "style": "nav",
+              "links": [
+                {
+                  "id": "b598b56d-eec9-5f97-beec-07131b86142b",
+                  "cellValue": "{EntityBook}",
+                  "linkTarget": "WorkbookTemplate",
+                  "linkLabel": "Open entity investigation: {Actor}",
+                  "style": "primary",
+                  "linkIsContextBlade": true,
+                  "workbookContext": {
+                    "componentIdSource": "workbook",
+                    "resourceIdsSource": "workbook",
+                    "templateIdSource": "parameter",
+                    "templateId": "EntityBook",
+                    "typeSource": "static",
+                    "type": "sentinel",
+                    "gallerySource": "workbook",
+                    "locationSource": "default",
+                    "viewerMode": true,
+                    "passSpecificParams": true,
+                    "templateParameters": [
+                      {
+                        "name": "Entity",
+                        "source": "parameter",
+                        "value": "Actor"
+                      },
+                      {
+                        "name": "Workspace",
+                        "source": "parameter",
+                        "value": "Workspace"
+                      },
+                      {
+                        "name": "Data",
+                        "source": "parameter",
+                        "value": "Data"
+                      },
+                      {
+                        "name": "TimeRange",
+                        "source": "parameter",
+                        "value": "TimeRange"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "name": "change link",
+            "conditionalVisibilities": [
+              {
+                "parameterName": "EntityBook",
+                "comparison": "isNotEqualTo",
+                "value": ""
+              },
+              {
+                "parameterName": "Actor",
+                "comparison": "isNotEqualTo",
+                "value": ""
+              }
+            ]
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Since = datetime({TimeRange:startISO});\nlet Until = datetime({TimeRange:endISO});\nlet Length = Until - Since;\nlet Watched = dynamic([\"domain admins\", \"enterprise admins\", \"schema admins\", \"administrators\", \"account operators\", \"backup operators\", \"server operators\", \"print operators\", \"dnsadmins\", \"group policy creator owners\", \"key admins\", \"enterprise key admins\", \"domain controllers\"]);\nlet Host = (Name:string) { tolower(tostring(split(Name, \".\")[0])) };\nlet Domain = IdentityLogonEvents | where Application =~ \"Active Directory\" | extend Account = tolower(coalesce(AccountName, tostring(split(AccountUpn, \"@\")[0]))), Device = Host(DeviceName), Server = Host(coalesce(TargetDeviceName, DestinationDeviceName));\nlet Controllers = materialize(union\n    (IdentityLogonEvents | where TimeGenerated > T0 - 14d and Application =~ \"Active Directory\" and isnotempty(DestinationDeviceName) | summarize N = count() by Name = Host(DestinationDeviceName)),\n    (IdentityQueryEvents | where TimeGenerated > T0 - 14d and isnotempty(DestinationDeviceName) | summarize N = count() by Name = Host(DestinationDeviceName))\n    | distinct Name);\nlet People = materialize(IdentityInfo\n    | where TimeGenerated > T0 - 14d\n    | summarize arg_max(TimeGenerated, AccountDisplayName, Department, JobTitle, AssignedRoles, GroupMembership) by Account = tolower(tostring(split(AccountUPN, \"@\")[0]))\n    | mv-apply Group = GroupMembership to typeof(string) on (summarize Groups = make_set_if(Group, tolower(Group) in (Watched))));\n\nlet Known = datatable(Activity:string, Level:string, What:string, Technique:string)[\n    \"directory services replication\", \"High\", \"Directory replication\", \"T1003.006\",\n    \"directory service replication\", \"High\", \"Directory replication\", \"T1003.006\",\n    \"private data retrieval\", \"High\", \"Private data retrieval\", \"T1003.004\",\n    \"sid-history changed\", \"High\", \"SID-History changed\", \"T1134.005\",\n    \"sensitive dacl changed\", \"High\", \"Permissions of a sensitive object changed\", \"T1222.001\",\n    \"gmsa password read\", \"Medium\", \"gMSA password read\", \"T1555\",\n    \"kerberos preauthentication flag changed\", \"High\", \"Kerberos preauthentication changed\", \"T1558.004\",\n    \"account password not required changed\", \"High\", \"Password not required\", \"T1098\",\n    \"account password never expires changed\", \"Medium\", \"Password never expires\", \"T1098\",\n    \"account supported encryption types changed\", \"Medium\", \"Kerberos encryption types changed\", \"T1558.003\",\n    \"account smartcard required changed\", \"Medium\", \"Smart card requirement changed\", \"T1556\",\n    \"account delegation changed\", \"Medium\", \"Delegation changed\", \"T1098\",\n    \"account constrained delegation spns changed\", \"Medium\", \"Constrained delegation changed\", \"T1098\",\n    \"account constrained delegation state changed\", \"Medium\", \"Constrained delegation changed\", \"T1098\",\n    \"adcs certificate issuance\", \"Low\", \"Certificate issued\", \"T1649\",\n    \"group membership changed\", \"Low\", \"Group membership changed\", \"T1098.007\",\n    \"service creation\", \"Medium\", \"Service created\", \"T1543.003\",\n    \"powershell execution\", \"Medium\", \"PowerShell on a domain controller\", \"T1059.001\",\n    \"wmi execution\", \"Medium\", \"WMI on a domain controller\", \"T1047\",\n    \"user account created\", \"Low\", \"User account created\", \"T1136.002\",\n    \"security principal created\", \"Low\", \"Account or group created\", \"T1136.002\",\n    \"device account created\", \"Low\", \"Computer account created\", \"T1136.002\",\n    \"computer account created\", \"Low\", \"Computer account created\", \"T1136.002\",\n    \"useraccountaddedtolocalgroup\", \"Medium\", \"Account added to a local group\", \"T1098.007\",\n    \"security principal deleted changed\", \"Low\", \"Account or group deleted\", \"T1531\",\n    \"account disabled changed\", \"Low\", \"Account enabled or disabled\", \"T1098\"];\nlet Edits = materialize(IdentityDirectoryEvents\n    | where TimeGenerated between (Since .. Until)\n    | extend Activity = tolower(ActionType)\n    | lookup kind=inner Known on Activity\n    | extend X = todynamic(AdditionalFields)\n    | extend Group = coalesce(tostring(X[\"TO.GROUP\"]), tostring(X[\"FROM.GROUP\"]))\n    | mv-apply K = iff(array_length(bag_keys(X)) > 0, bag_keys(X), dynamic([\"\"])) to typeof(string) on (summarize Values = make_list_if(tostring(X[K]), K startswith \"TO \" or K in (\"TO.GROUP\", \"ServiceName\"), 4))\n    | extend Value = strcat_array(Values, \", \"), Device = Host(DeviceName), Account = tolower(AccountName)\n    | extend Away = What == \"Directory replication\" and Device !in (Controllers)\n    | extend Level = case(Away, \"Critical\", What == \"Directory replication\", \"Low\", What startswith \"Group membership\" and tolower(Group) in (Watched), \"High\", What == \"Delegation changed\" and Value has \"Unconstrained\", \"High\", Level)\n    | extend Rank = case(Level == \"Critical\", 0, Level == \"High\", 1, Level == \"Medium\", 2, 3)\n    | project Time = TimeGenerated, Level, Rank, What, Technique, Value, Target = coalesce(TargetAccountDisplayName, TargetDeviceName, TargetAccountUpn, iff(What == \"Directory replication\", DestinationDeviceName, \"\")), Account, Device, Note = iff(Away, \"Source is not a domain controller\", \"\"));\n\nEdits | summarize Changes = count() by bin(Time, {TimeRange:grain}), Level",
+              "size": 1,
+              "title": "Changes over time",
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "barchart",
+              "chartSettings": {
+                "showLegend": true,
+                "seriesLabelSettings": [
+                  {
+                    "seriesName": "Critical",
+                    "color": "redDark"
+                  },
+                  {
+                    "seriesName": "High",
+                    "color": "redBright"
+                  },
+                  {
+                    "seriesName": "Medium",
+                    "color": "orange"
+                  },
+                  {
+                    "seriesName": "Low",
+                    "color": "gray"
+                  }
+                ],
+                "ySettings": {
+                  "numberFormatSettings": {
+                    "unit": 17,
+                    "options": {
+                      "style": "decimal",
+                      "useGrouping": true
+                    }
+                  }
+                }
+              }
+            },
+            "name": "changes chart"
+          }
+        ]
+      },
+      "name": "changes",
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "changes"
+      }
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Since = datetime({TimeRange:startISO});\nlet Until = datetime({TimeRange:endISO});\nlet Length = Until - Since;\nlet Watched = dynamic([\"domain admins\", \"enterprise admins\", \"schema admins\", \"administrators\", \"account operators\", \"backup operators\", \"server operators\", \"print operators\", \"dnsadmins\", \"group policy creator owners\", \"key admins\", \"enterprise key admins\", \"domain controllers\"]);\nlet Host = (Name:string) { tolower(tostring(split(Name, \".\")[0])) };\nlet Domain = IdentityLogonEvents | where Application =~ \"Active Directory\" | extend Account = tolower(coalesce(AccountName, tostring(split(AccountUpn, \"@\")[0]))), Device = Host(DeviceName), Server = Host(coalesce(TargetDeviceName, DestinationDeviceName));\nlet Controllers = materialize(union\n    (IdentityLogonEvents | where TimeGenerated > T0 - 14d and Application =~ \"Active Directory\" and isnotempty(DestinationDeviceName) | summarize N = count() by Name = Host(DestinationDeviceName)),\n    (IdentityQueryEvents | where TimeGenerated > T0 - 14d and isnotempty(DestinationDeviceName) | summarize N = count() by Name = Host(DestinationDeviceName))\n    | distinct Name);\nlet People = materialize(IdentityInfo\n    | where TimeGenerated > T0 - 14d\n    | summarize arg_max(TimeGenerated, AccountDisplayName, Department, JobTitle, AssignedRoles, GroupMembership) by Account = tolower(tostring(split(AccountUPN, \"@\")[0]))\n    | mv-apply Group = GroupMembership to typeof(string) on (summarize Groups = make_set_if(Group, tolower(Group) in (Watched))));\n\nlet Logons = materialize(DeviceLogonEvents\n    | where TimeGenerated > T0 - 14d and ActionType == \"LogonSuccess\" and isnotempty(AccountName)\n    | where not(AccountName endswith \"$\") and AccountName !in~ (\"system\", \"local service\", \"network service\", \"anonymous logon\") and AccountName !startswith \"dwm-\" and AccountName !startswith \"umfd-\"\n    | summarize Last = max(TimeGenerated), Admin = max(toint(IsLocalAdmin)), Types = make_set(LogonType) by Account = tolower(AccountName), Device = Host(DeviceName));\nlet Top = materialize(union\n    (People | where array_length(Groups) > 0 | project Account, Why = strcat_array(Groups, \", \")),\n    (Logons | where Admin == 1 and Device in (Controllers) | project Account, Why = \"Administrator of a domain controller\")\n    | summarize Why = strcat_array(make_set(Why), \", \") by Account);\nlet Session = materialize(Logons | where tostring(Types) has_any (\"Interactive\", \"RemoteInteractive\", \"CachedInteractive\", \"CachedRemoteInteractive\", \"Service\", \"Batch\"));\nlet Exposed = materialize(Session\n    | where Account in (Top) and Device !in (Controllers)\n    | project Privileged = Account, Device, Types, Last\n    | join kind=leftouter (Logons | where Admin == 1 | project Admin = Account, Device) on Device\n    | summarize Admins = make_set_if(Admin, isnotempty(Admin) and Admin != Privileged and Admin !in (Top), 50) by Privileged, Device, Types = tostring(Types), Last);\n\nlet Edges = materialize(union\n    (Logons | where Admin == 1 | project Source = strcat(\"a:\", Account), Target = strcat(\"d:\", Device)),\n    (Session | where Device !in (Controllers) | project Source = strcat(\"d:\", Device), Target = strcat(\"a:\", Account)));\nlet Points = union (Edges | project Id = Source), (Edges | project Id = Target) | distinct Id | extend Name = substring(Id, 2) | extend Dc = Id startswith \"d:\" and Name in (Controllers), Priv = Id startswith \"a:\" and Name in (Top);\nlet Paths = materialize(Edges\n    | make-graph Source --> Target with Points on Id\n    | graph-shortest-paths (s)-[e*1..5]->(t) where s.Id startswith \"a:\" and s.Priv == false and t.Dc == true project Start = s.Name, End = t.Name, Route = map(e, Target)\n    | extend Steps = array_length(Route)\n    | summarize arg_min(Steps, Route, End) by Start\n    | extend Holder = substring(tostring(Route[-2]), 2), On = substring(tostring(Route[-3]), 2));\n\nlet Shown = materialize(Paths | where \"{Start:escapejson}\" == \"\" or Start == \"{Start:escapejson}\" | top 15 by Steps asc);\nlet Lines = Shown\n    | extend Full = array_concat(pack_array(strcat(\"a:\", Start)), Route)\n    | mv-expand with_itemindex = N Id = Full to typeof(string)\n    | sort by Start asc, N asc\n    | extend Next = iff(next(Start) == Start, next(Id), \"\")\n    | where isnotempty(Next)\n    | distinct Source = Id, Target = Next;\nlet Dots = union (Lines | project Id = Source), (Lines | project Id = Target) | distinct Id\n    | extend Name = substring(Id, 2)\n    | extend State = case(Name in (Controllers), \"Controller\", Id startswith \"d:\", \"Device\", Name in (Top), \"Privileged\", \"Start\")\n    | project Id, Name, Kind = case(State == \"Controller\", \"Domain controller\", State == \"Device\", \"Device\", State == \"Privileged\", \"Privileged account\", \"Account\"), State;\nunion Dots, (Lines | extend Label = iff(Source startswith \"a:\", \"administrator of\", \"logon of\"))",
+              "size": 0,
+              "title": "Shortest paths to domain controllers",
+              "noDataMessage": "No paths to domain controllers.",
+              "noDataMessageStyle": 3,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "graph",
+              "graphSettings": {
+                "type": 0,
+                "topContent": {
+                  "columnMatch": "Kind",
+                  "formatter": 1
+                },
+                "centerContent": {
+                  "columnMatch": "Name",
+                  "formatter": 1
+                },
+                "nodeIdField": "Id",
+                "sourceIdField": "Source",
+                "targetIdField": "Target",
+                "graphOrientation": 3,
+                "showOrientationToggles": true,
+                "edgeLabel": "Label",
+                "nodeSize": null,
+                "staticNodeSize": 100,
+                "colorSettings": {
+                  "nodeColorField": "State",
+                  "type": 3,
+                  "thresholdsGrid": [
+                    {
+                      "operator": "==",
+                      "thresholdValue": "Controller",
+                      "representation": "redDark"
+                    },
+                    {
+                      "operator": "==",
+                      "thresholdValue": "Privileged",
+                      "representation": "redBright"
+                    },
+                    {
+                      "operator": "==",
+                      "thresholdValue": "Device",
+                      "representation": "blue"
+                    },
+                    {
+                      "operator": "==",
+                      "thresholdValue": "Start",
+                      "representation": "yellow"
+                    },
+                    {
+                      "operator": "Default",
+                      "thresholdValue": null,
+                      "representation": "gray"
+                    }
+                  ]
+                },
+                "hivesMargin": 5
+              }
+            },
+            "name": "paths graph",
+            "customWidth": "50"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Since = datetime({TimeRange:startISO});\nlet Until = datetime({TimeRange:endISO});\nlet Length = Until - Since;\nlet Watched = dynamic([\"domain admins\", \"enterprise admins\", \"schema admins\", \"administrators\", \"account operators\", \"backup operators\", \"server operators\", \"print operators\", \"dnsadmins\", \"group policy creator owners\", \"key admins\", \"enterprise key admins\", \"domain controllers\"]);\nlet Host = (Name:string) { tolower(tostring(split(Name, \".\")[0])) };\nlet Domain = IdentityLogonEvents | where Application =~ \"Active Directory\" | extend Account = tolower(coalesce(AccountName, tostring(split(AccountUpn, \"@\")[0]))), Device = Host(DeviceName), Server = Host(coalesce(TargetDeviceName, DestinationDeviceName));\nlet Controllers = materialize(union\n    (IdentityLogonEvents | where TimeGenerated > T0 - 14d and Application =~ \"Active Directory\" and isnotempty(DestinationDeviceName) | summarize N = count() by Name = Host(DestinationDeviceName)),\n    (IdentityQueryEvents | where TimeGenerated > T0 - 14d and isnotempty(DestinationDeviceName) | summarize N = count() by Name = Host(DestinationDeviceName))\n    | distinct Name);\nlet People = materialize(IdentityInfo\n    | where TimeGenerated > T0 - 14d\n    | summarize arg_max(TimeGenerated, AccountDisplayName, Department, JobTitle, AssignedRoles, GroupMembership) by Account = tolower(tostring(split(AccountUPN, \"@\")[0]))\n    | mv-apply Group = GroupMembership to typeof(string) on (summarize Groups = make_set_if(Group, tolower(Group) in (Watched))));\n\nlet Logons = materialize(DeviceLogonEvents\n    | where TimeGenerated > T0 - 14d and ActionType == \"LogonSuccess\" and isnotempty(AccountName)\n    | where not(AccountName endswith \"$\") and AccountName !in~ (\"system\", \"local service\", \"network service\", \"anonymous logon\") and AccountName !startswith \"dwm-\" and AccountName !startswith \"umfd-\"\n    | summarize Last = max(TimeGenerated), Admin = max(toint(IsLocalAdmin)), Types = make_set(LogonType) by Account = tolower(AccountName), Device = Host(DeviceName));\nlet Top = materialize(union\n    (People | where array_length(Groups) > 0 | project Account, Why = strcat_array(Groups, \", \")),\n    (Logons | where Admin == 1 and Device in (Controllers) | project Account, Why = \"Administrator of a domain controller\")\n    | summarize Why = strcat_array(make_set(Why), \", \") by Account);\nlet Session = materialize(Logons | where tostring(Types) has_any (\"Interactive\", \"RemoteInteractive\", \"CachedInteractive\", \"CachedRemoteInteractive\", \"Service\", \"Batch\"));\nlet Exposed = materialize(Session\n    | where Account in (Top) and Device !in (Controllers)\n    | project Privileged = Account, Device, Types, Last\n    | join kind=leftouter (Logons | where Admin == 1 | project Admin = Account, Device) on Device\n    | summarize Admins = make_set_if(Admin, isnotempty(Admin) and Admin != Privileged and Admin !in (Top), 50) by Privileged, Device, Types = tostring(Types), Last);\n\nExposed\n| lookup kind=leftouter (Top | project Privileged = Account, Why) on Privileged\n| extend N = array_length(Admins)\n| order by N desc, Last desc\n| project State = iff(N > 0, \"Remove\", \"Exposed\"), Privileged, Why, Device, Types = replace_string(replace_regex(Types, @'[\\[\\]\"]', \"\"), \",\", \", \"), Last, N, Admins = strcat_array(Admins, \", \")",
+              "size": 0,
+              "title": "Privileged logons outside domain controllers",
+              "noDataMessage": "No privileged logons outside domain controllers.",
+              "noDataMessageStyle": 3,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "showExportToExcel": true,
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "State",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Remove",
+                          "representation": "4",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": "2",
+                          "text": "{0}{1}"
+                        }
+                      ],
+                      "customColumnWidthSetting": "13ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Privileged",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "19ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Why",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "38ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Device",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "16ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Types",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "24ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Last",
+                    "formatter": 6,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "20ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "N",
+                    "formatter": 8,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange",
+                      "customColumnWidthSetting": "13ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Admins",
+                    "formatter": 1
+                  }
+                ],
+                "rowLimit": 250,
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "State",
+                    "label": "Status"
+                  },
+                  {
+                    "columnId": "Privileged",
+                    "label": "Privileged account"
+                  },
+                  {
+                    "columnId": "Why",
+                    "label": "Access"
+                  },
+                  {
+                    "columnId": "Types",
+                    "label": "Logon types"
+                  },
+                  {
+                    "columnId": "Last",
+                    "label": "Last logon"
+                  },
+                  {
+                    "columnId": "N",
+                    "label": "Accounts with access"
+                  },
+                  {
+                    "columnId": "Admins",
+                    "label": "Other administrators of the device"
+                  }
+                ]
+              }
+            },
+            "name": "paths exposed",
+            "customWidth": "50"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Since = datetime({TimeRange:startISO});\nlet Until = datetime({TimeRange:endISO});\nlet Length = Until - Since;\nlet Watched = dynamic([\"domain admins\", \"enterprise admins\", \"schema admins\", \"administrators\", \"account operators\", \"backup operators\", \"server operators\", \"print operators\", \"dnsadmins\", \"group policy creator owners\", \"key admins\", \"enterprise key admins\", \"domain controllers\"]);\nlet Host = (Name:string) { tolower(tostring(split(Name, \".\")[0])) };\nlet Domain = IdentityLogonEvents | where Application =~ \"Active Directory\" | extend Account = tolower(coalesce(AccountName, tostring(split(AccountUpn, \"@\")[0]))), Device = Host(DeviceName), Server = Host(coalesce(TargetDeviceName, DestinationDeviceName));\nlet Controllers = materialize(union\n    (IdentityLogonEvents | where TimeGenerated > T0 - 14d and Application =~ \"Active Directory\" and isnotempty(DestinationDeviceName) | summarize N = count() by Name = Host(DestinationDeviceName)),\n    (IdentityQueryEvents | where TimeGenerated > T0 - 14d and isnotempty(DestinationDeviceName) | summarize N = count() by Name = Host(DestinationDeviceName))\n    | distinct Name);\nlet People = materialize(IdentityInfo\n    | where TimeGenerated > T0 - 14d\n    | summarize arg_max(TimeGenerated, AccountDisplayName, Department, JobTitle, AssignedRoles, GroupMembership) by Account = tolower(tostring(split(AccountUPN, \"@\")[0]))\n    | mv-apply Group = GroupMembership to typeof(string) on (summarize Groups = make_set_if(Group, tolower(Group) in (Watched))));\n\nlet Logons = materialize(DeviceLogonEvents\n    | where TimeGenerated > T0 - 14d and ActionType == \"LogonSuccess\" and isnotempty(AccountName)\n    | where not(AccountName endswith \"$\") and AccountName !in~ (\"system\", \"local service\", \"network service\", \"anonymous logon\") and AccountName !startswith \"dwm-\" and AccountName !startswith \"umfd-\"\n    | summarize Last = max(TimeGenerated), Admin = max(toint(IsLocalAdmin)), Types = make_set(LogonType) by Account = tolower(AccountName), Device = Host(DeviceName));\nlet Top = materialize(union\n    (People | where array_length(Groups) > 0 | project Account, Why = strcat_array(Groups, \", \")),\n    (Logons | where Admin == 1 and Device in (Controllers) | project Account, Why = \"Administrator of a domain controller\")\n    | summarize Why = strcat_array(make_set(Why), \", \") by Account);\nlet Session = materialize(Logons | where tostring(Types) has_any (\"Interactive\", \"RemoteInteractive\", \"CachedInteractive\", \"CachedRemoteInteractive\", \"Service\", \"Batch\"));\nlet Exposed = materialize(Session\n    | where Account in (Top) and Device !in (Controllers)\n    | project Privileged = Account, Device, Types, Last\n    | join kind=leftouter (Logons | where Admin == 1 | project Admin = Account, Device) on Device\n    | summarize Admins = make_set_if(Admin, isnotempty(Admin) and Admin != Privileged and Admin !in (Top), 50) by Privileged, Device, Types = tostring(Types), Last);\n\nlet Edges = materialize(union\n    (Logons | where Admin == 1 | project Source = strcat(\"a:\", Account), Target = strcat(\"d:\", Device)),\n    (Session | where Device !in (Controllers) | project Source = strcat(\"d:\", Device), Target = strcat(\"a:\", Account)));\nlet Points = union (Edges | project Id = Source), (Edges | project Id = Target) | distinct Id | extend Name = substring(Id, 2) | extend Dc = Id startswith \"d:\" and Name in (Controllers), Priv = Id startswith \"a:\" and Name in (Top);\nlet Paths = materialize(Edges\n    | make-graph Source --> Target with Points on Id\n    | graph-shortest-paths (s)-[e*1..5]->(t) where s.Id startswith \"a:\" and s.Priv == false and t.Dc == true project Start = s.Name, End = t.Name, Route = map(e, Target)\n    | extend Steps = array_length(Route)\n    | summarize arg_min(Steps, Route, End) by Start\n    | extend Holder = substring(tostring(Route[-2]), 2), On = substring(tostring(Route[-3]), 2));\n\nPaths\n| lookup kind=leftouter (People | project Start = Account, JobTitle, Department) on Start\n| mv-apply R = Route to typeof(string) on (summarize Text = make_list(substring(R, 2)))\n| order by Steps asc, Start asc\n| project Start, JobTitle, Department, Text = strcat(Start, \" > \", strcat_array(Text, \" > \")), Steps, End, Fix = strcat(\"Stop logons of \", Holder, \" on \", On)",
+              "size": 0,
+              "title": "Accounts with a path to a domain controller. Select one to show its path.",
+              "noDataMessage": "No paths to domain controllers.",
+              "noDataMessageStyle": 3,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "exportedParameters": [
+                {
+                  "fieldName": "Start",
+                  "parameterName": "Start",
+                  "parameterType": 1,
+                  "defaultValue": ""
+                }
+              ],
+              "showExportToExcel": true,
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Start",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "20ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "JobTitle",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "20ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Department",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "14ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Text",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "60ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Steps",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "9ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "End",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "20ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Fix",
+                    "formatter": 1
+                  }
+                ],
+                "rowLimit": 1000,
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "Start",
+                    "label": "Account"
+                  },
+                  {
+                    "columnId": "JobTitle",
+                    "label": "Job title"
+                  },
+                  {
+                    "columnId": "Text",
+                    "label": "Path"
+                  },
+                  {
+                    "columnId": "End",
+                    "label": "Domain controller"
+                  },
+                  {
+                    "columnId": "Fix",
+                    "label": "Next step"
+                  }
+                ]
+              }
+            },
+            "name": "paths table"
+          },
+          {
+            "type": 11,
+            "content": {
+              "version": "LinkItem/1.0",
+              "style": "nav",
+              "links": [
+                {
+                  "id": "5eeda25c-1be6-5040-92ec-ba6f4bea380a",
+                  "cellValue": "{EntityBook}",
+                  "linkTarget": "WorkbookTemplate",
+                  "linkLabel": "Open entity investigation: {Start}",
+                  "style": "primary",
+                  "linkIsContextBlade": true,
+                  "workbookContext": {
+                    "componentIdSource": "workbook",
+                    "resourceIdsSource": "workbook",
+                    "templateIdSource": "parameter",
+                    "templateId": "EntityBook",
+                    "typeSource": "static",
+                    "type": "sentinel",
+                    "gallerySource": "workbook",
+                    "locationSource": "default",
+                    "viewerMode": true,
+                    "passSpecificParams": true,
+                    "templateParameters": [
+                      {
+                        "name": "Entity",
+                        "source": "parameter",
+                        "value": "Start"
+                      },
+                      {
+                        "name": "Workspace",
+                        "source": "parameter",
+                        "value": "Workspace"
+                      },
+                      {
+                        "name": "Data",
+                        "source": "parameter",
+                        "value": "Data"
+                      },
+                      {
+                        "name": "TimeRange",
+                        "source": "parameter",
+                        "value": "TimeRange"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "name": "path link",
+            "conditionalVisibilities": [
+              {
+                "parameterName": "EntityBook",
+                "comparison": "isNotEqualTo",
+                "value": ""
+              },
+              {
+                "parameterName": "Start",
+                "comparison": "isNotEqualTo",
+                "value": ""
+              }
+            ]
+          }
+        ]
+      },
+      "name": "paths",
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "paths"
+      }
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Since = datetime({TimeRange:startISO});\nlet Until = datetime({TimeRange:endISO});\nlet Length = Until - Since;\nlet Watched = dynamic([\"domain admins\", \"enterprise admins\", \"schema admins\", \"administrators\", \"account operators\", \"backup operators\", \"server operators\", \"print operators\", \"dnsadmins\", \"group policy creator owners\", \"key admins\", \"enterprise key admins\", \"domain controllers\"]);\nlet Host = (Name:string) { tolower(tostring(split(Name, \".\")[0])) };\nlet Domain = IdentityLogonEvents | where Application =~ \"Active Directory\" | extend Account = tolower(coalesce(AccountName, tostring(split(AccountUpn, \"@\")[0]))), Device = Host(DeviceName), Server = Host(coalesce(TargetDeviceName, DestinationDeviceName));\nlet Controllers = materialize(union\n    (IdentityLogonEvents | where TimeGenerated > T0 - 14d and Application =~ \"Active Directory\" and isnotempty(DestinationDeviceName) | summarize N = count() by Name = Host(DestinationDeviceName)),\n    (IdentityQueryEvents | where TimeGenerated > T0 - 14d and isnotempty(DestinationDeviceName) | summarize N = count() by Name = Host(DestinationDeviceName))\n    | distinct Name);\nlet People = materialize(IdentityInfo\n    | where TimeGenerated > T0 - 14d\n    | summarize arg_max(TimeGenerated, AccountDisplayName, Department, JobTitle, AssignedRoles, GroupMembership) by Account = tolower(tostring(split(AccountUPN, \"@\")[0]))\n    | mv-apply Group = GroupMembership to typeof(string) on (summarize Groups = make_set_if(Group, tolower(Group) in (Watched))));\n\nDomain\n| where TimeGenerated between (Since .. Until) and LogonType =~ \"LDAP cleartext\" and ActionType == \"LogonSuccess\"\n| summarize N = count(), Last = max(TimeGenerated), Servers = make_set(Host(DestinationDeviceName), 5) by Account, Device\n| lookup kind=leftouter (People | project Account, Groups) on Account\n| order by N desc\n| project Account, Device, Servers = strcat_array(Servers, \", \"), N, Last, Groups = strcat_array(Groups, \", \"), Next = \"Change the client to LDAPS or LDAP with signing, then change the password\"",
+              "size": 1,
+              "title": "Passwords sent in cleartext over LDAP",
+              "noDataMessage": "No cleartext LDAP logons.",
+              "noDataMessageStyle": 3,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "showExportToExcel": true,
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Account",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "20ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Device",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "18ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Servers",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "20ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "N",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "redBright",
+                      "customColumnWidthSetting": "11ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Last",
+                    "formatter": 6,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "20ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Groups",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "",
+                          "representation": "Blank",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": "Important",
+                          "text": "{0}{1}"
+                        }
+                      ],
+                      "customColumnWidthSetting": "24ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Next",
+                    "formatter": 1
+                  }
+                ],
+                "rowLimit": 250,
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "Device",
+                    "label": "Source device"
+                  },
+                  {
+                    "columnId": "Servers",
+                    "label": "Domain controllers"
+                  },
+                  {
+                    "columnId": "N",
+                    "label": "Logons"
+                  },
+                  {
+                    "columnId": "Last",
+                    "label": "Last logon"
+                  },
+                  {
+                    "columnId": "Groups",
+                    "label": "Privileged groups"
+                  },
+                  {
+                    "columnId": "Next",
+                    "label": "Next step"
+                  }
+                ]
+              }
+            },
+            "name": "legacy clear"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Since = datetime({TimeRange:startISO});\nlet Until = datetime({TimeRange:endISO});\nlet Length = Until - Since;\nlet Watched = dynamic([\"domain admins\", \"enterprise admins\", \"schema admins\", \"administrators\", \"account operators\", \"backup operators\", \"server operators\", \"print operators\", \"dnsadmins\", \"group policy creator owners\", \"key admins\", \"enterprise key admins\", \"domain controllers\"]);\nlet Host = (Name:string) { tolower(tostring(split(Name, \".\")[0])) };\nlet Domain = IdentityLogonEvents | where Application =~ \"Active Directory\" | extend Account = tolower(coalesce(AccountName, tostring(split(AccountUpn, \"@\")[0]))), Device = Host(DeviceName), Server = Host(coalesce(TargetDeviceName, DestinationDeviceName));\nlet Controllers = materialize(union\n    (IdentityLogonEvents | where TimeGenerated > T0 - 14d and Application =~ \"Active Directory\" and isnotempty(DestinationDeviceName) | summarize N = count() by Name = Host(DestinationDeviceName)),\n    (IdentityQueryEvents | where TimeGenerated > T0 - 14d and isnotempty(DestinationDeviceName) | summarize N = count() by Name = Host(DestinationDeviceName))\n    | distinct Name);\nlet People = materialize(IdentityInfo\n    | where TimeGenerated > T0 - 14d\n    | summarize arg_max(TimeGenerated, AccountDisplayName, Department, JobTitle, AssignedRoles, GroupMembership) by Account = tolower(tostring(split(AccountUPN, \"@\")[0]))\n    | mv-apply Group = GroupMembership to typeof(string) on (summarize Groups = make_set_if(Group, tolower(Group) in (Watched))));\n\nlet All = materialize(Domain | where TimeGenerated between (Since .. Until) and ActionType == \"LogonSuccess\" | summarize Ntlm = countif(Protocol =~ \"Ntlm\"), N = count(), Last = maxif(TimeGenerated, Protocol =~ \"Ntlm\"), Servers = make_set_if(Server, Protocol =~ \"Ntlm\" and isnotempty(Server), 6) by Account, Device);\nAll\n| where Ntlm > 0\n| lookup kind=leftouter (People | project Account, Groups) on Account\n| order by Ntlm desc\n| project Account, Device, Ntlm, Share = round(100.0 * Ntlm / N, 0), Servers = strcat_array(Servers, \", \"), Last, Groups = strcat_array(Groups, \", \")",
+              "size": 0,
+              "title": "NTLM by account and source device",
+              "noDataMessage": "No NTLM logons.",
+              "noDataMessageStyle": 3,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "showExportToExcel": true,
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Account",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "20ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Device",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "18ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Ntlm",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange",
+                      "customColumnWidthSetting": "13ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Share",
+                    "formatter": 8,
+                    "formatOptions": {
+                      "min": 0,
+                      "max": 100,
+                      "palette": "orange",
+                      "customColumnWidthSetting": "16ch"
+                    },
+                    "numberFormat": {
+                      "unit": 1,
+                      "options": {
+                        "style": "decimal",
+                        "useGrouping": true,
+                        "maximumFractionDigits": 0
+                      }
+                    }
+                  },
+                  {
+                    "columnMatch": "Servers",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "38ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Last",
+                    "formatter": 6,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "20ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Groups",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "",
+                          "representation": "Blank",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": "Important",
+                          "text": "{0}{1}"
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "rowLimit": 1000,
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "Device",
+                    "label": "Source device"
+                  },
+                  {
+                    "columnId": "Ntlm",
+                    "label": "NTLM logons"
+                  },
+                  {
+                    "columnId": "Share",
+                    "label": "Of its logons"
+                  },
+                  {
+                    "columnId": "Servers",
+                    "label": "Target servers"
+                  },
+                  {
+                    "columnId": "Last",
+                    "label": "Last NTLM logon"
+                  },
+                  {
+                    "columnId": "Groups",
+                    "label": "Privileged groups"
+                  }
+                ]
+              }
+            },
+            "name": "legacy ntlm",
+            "customWidth": "60"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Since = datetime({TimeRange:startISO});\nlet Until = datetime({TimeRange:endISO});\nlet Length = Until - Since;\nlet Watched = dynamic([\"domain admins\", \"enterprise admins\", \"schema admins\", \"administrators\", \"account operators\", \"backup operators\", \"server operators\", \"print operators\", \"dnsadmins\", \"group policy creator owners\", \"key admins\", \"enterprise key admins\", \"domain controllers\"]);\nlet Host = (Name:string) { tolower(tostring(split(Name, \".\")[0])) };\nlet Domain = IdentityLogonEvents | where Application =~ \"Active Directory\" | extend Account = tolower(coalesce(AccountName, tostring(split(AccountUpn, \"@\")[0]))), Device = Host(DeviceName), Server = Host(coalesce(TargetDeviceName, DestinationDeviceName));\nlet Controllers = materialize(union\n    (IdentityLogonEvents | where TimeGenerated > T0 - 14d and Application =~ \"Active Directory\" and isnotempty(DestinationDeviceName) | summarize N = count() by Name = Host(DestinationDeviceName)),\n    (IdentityQueryEvents | where TimeGenerated > T0 - 14d and isnotempty(DestinationDeviceName) | summarize N = count() by Name = Host(DestinationDeviceName))\n    | distinct Name);\nlet People = materialize(IdentityInfo\n    | where TimeGenerated > T0 - 14d\n    | summarize arg_max(TimeGenerated, AccountDisplayName, Department, JobTitle, AssignedRoles, GroupMembership) by Account = tolower(tostring(split(AccountUPN, \"@\")[0]))\n    | mv-apply Group = GroupMembership to typeof(string) on (summarize Groups = make_set_if(Group, tolower(Group) in (Watched))));\n\nDomain\n| where TimeGenerated between (Since .. Until) and ActionType == \"LogonSuccess\"\n| summarize Logons = count() by bin(TimeGenerated, {TimeRange:grain}), Protocol = case(LogonType =~ \"LDAP cleartext\", \"LDAP cleartext\", Protocol =~ \"Ntlm\", \"NTLM\", Protocol =~ \"Kerberos\", \"Kerberos\", \"Other\")",
+              "size": 0,
+              "title": "Logons by protocol",
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "barchart",
+              "chartSettings": {
+                "showLegend": true,
+                "seriesLabelSettings": [
+                  {
+                    "seriesName": "Kerberos",
+                    "color": "green"
+                  },
+                  {
+                    "seriesName": "NTLM",
+                    "color": "orange"
+                  },
+                  {
+                    "seriesName": "LDAP cleartext",
+                    "color": "redBright"
+                  },
+                  {
+                    "seriesName": "Other",
+                    "color": "gray"
+                  }
+                ],
+                "ySettings": {
+                  "numberFormatSettings": {
+                    "unit": 17,
+                    "options": {
+                      "style": "decimal",
+                      "useGrouping": true
+                    }
+                  }
+                }
+              }
+            },
+            "name": "legacy chart",
+            "customWidth": "40"
+          }
+        ]
+      },
+      "name": "legacy",
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "legacy"
+      }
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Since = datetime({TimeRange:startISO});\nlet Until = datetime({TimeRange:endISO});\nlet Length = Until - Since;\nlet Watched = dynamic([\"domain admins\", \"enterprise admins\", \"schema admins\", \"administrators\", \"account operators\", \"backup operators\", \"server operators\", \"print operators\", \"dnsadmins\", \"group policy creator owners\", \"key admins\", \"enterprise key admins\", \"domain controllers\"]);\nlet Host = (Name:string) { tolower(tostring(split(Name, \".\")[0])) };\nlet Domain = IdentityLogonEvents | where Application =~ \"Active Directory\" | extend Account = tolower(coalesce(AccountName, tostring(split(AccountUpn, \"@\")[0]))), Device = Host(DeviceName), Server = Host(coalesce(TargetDeviceName, DestinationDeviceName));\nlet Controllers = materialize(union\n    (IdentityLogonEvents | where TimeGenerated > T0 - 14d and Application =~ \"Active Directory\" and isnotempty(DestinationDeviceName) | summarize N = count() by Name = Host(DestinationDeviceName)),\n    (IdentityQueryEvents | where TimeGenerated > T0 - 14d and isnotempty(DestinationDeviceName) | summarize N = count() by Name = Host(DestinationDeviceName))\n    | distinct Name);\nlet People = materialize(IdentityInfo\n    | where TimeGenerated > T0 - 14d\n    | summarize arg_max(TimeGenerated, AccountDisplayName, Department, JobTitle, AssignedRoles, GroupMembership) by Account = tolower(tostring(split(AccountUPN, \"@\")[0]))\n    | mv-apply Group = GroupMembership to typeof(string) on (summarize Groups = make_set_if(Group, tolower(Group) in (Watched))));\n\nlet Asked = materialize(IdentityQueryEvents\n    | where TimeGenerated > Since - Length and TimeGenerated <= Until\n    | extend Account = tolower(AccountName), Device = Host(DeviceName)\n    | summarize N = countif(TimeGenerated >= Since), Before = countif(TimeGenerated < Since), Groups = make_set_if(QueryTarget, tolower(QueryTarget) in (Watched), 12), Kinds = make_set(ActionType), Targets = dcount(QueryTarget), First = minif(TimeGenerated, TimeGenerated >= Since), Last = max(TimeGenerated) by Account, Device\n    | where N > 0\n    | extend Level = case(Before == 0 and array_length(Groups) > 0, \"High\", Before == 0, \"Medium\", array_length(Groups) > 0, \"Low\", \"Info\"), State = case(Before == 0, \"New source\", N > 5 * Before, \"Increase\", \"As before\"));\n\nAsked\n| lookup kind=leftouter (People | project Account, JobTitle) on Account\n| order by case(Level == \"High\", 0, Level == \"Medium\", 1, Level == \"Low\", 2, 3) asc, N desc\n| project Level, State, Account, JobTitle, Device, N, Before, Groups = strcat_array(Groups, \", \"), Targets, Kinds = strcat_array(Kinds, \", \"), First, Last",
+              "size": 0,
+              "title": "Directory queries by account and device. Select one for its queries.",
+              "noDataMessage": "No directory queries.",
+              "noDataMessageStyle": 3,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "exportedParameters": [
+                {
+                  "fieldName": "Account",
+                  "parameterName": "Asker",
+                  "parameterType": 1,
+                  "defaultValue": ""
+                },
+                {
+                  "fieldName": "Device",
+                  "parameterName": "AskerDevice",
+                  "parameterType": 1,
+                  "defaultValue": ""
+                }
+              ],
+              "showExportToExcel": true,
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Level",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Critical",
+                          "representation": "4",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "High",
+                          "representation": "Sev0",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Medium",
+                          "representation": "Sev1",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Low",
+                          "representation": "Sev2",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": "info",
+                          "text": "{0}{1}"
+                        }
+                      ],
+                      "customColumnWidthSetting": "11ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "State",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "New source",
+                          "representation": "Important",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Increase",
+                          "representation": "trendup",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": "Blank",
+                          "text": "{0}{1}"
+                        }
+                      ],
+                      "customColumnWidthSetting": "15ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Account",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "19ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "JobTitle",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "18ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Device",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "16ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "N",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange",
+                      "customColumnWidthSetting": "11ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Before",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "16ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Groups",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "44ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Targets",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "9ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Kinds",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "24ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "First",
+                    "formatter": 6,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "20ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Last",
+                    "formatter": 6
+                  }
+                ],
+                "rowLimit": 1000,
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "State",
+                    "label": "Status"
+                  },
+                  {
+                    "columnId": "JobTitle",
+                    "label": "Job title"
+                  },
+                  {
+                    "columnId": "N",
+                    "label": "Queries"
+                  },
+                  {
+                    "columnId": "Before",
+                    "label": "Previous period"
+                  },
+                  {
+                    "columnId": "Groups",
+                    "label": "Privileged groups queried"
+                  },
+                  {
+                    "columnId": "Kinds",
+                    "label": "Query types"
+                  },
+                  {
+                    "columnId": "First",
+                    "label": "First query"
+                  },
+                  {
+                    "columnId": "Last",
+                    "label": "Last query"
+                  }
+                ]
+              }
+            },
+            "name": "recon table"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Since = datetime({TimeRange:startISO});\nlet Until = datetime({TimeRange:endISO});\nlet Length = Until - Since;\nlet Watched = dynamic([\"domain admins\", \"enterprise admins\", \"schema admins\", \"administrators\", \"account operators\", \"backup operators\", \"server operators\", \"print operators\", \"dnsadmins\", \"group policy creator owners\", \"key admins\", \"enterprise key admins\", \"domain controllers\"]);\nlet Host = (Name:string) { tolower(tostring(split(Name, \".\")[0])) };\nlet Domain = IdentityLogonEvents | where Application =~ \"Active Directory\" | extend Account = tolower(coalesce(AccountName, tostring(split(AccountUpn, \"@\")[0]))), Device = Host(DeviceName), Server = Host(coalesce(TargetDeviceName, DestinationDeviceName));\nlet Controllers = materialize(union\n    (IdentityLogonEvents | where TimeGenerated > T0 - 14d and Application =~ \"Active Directory\" and isnotempty(DestinationDeviceName) | summarize N = count() by Name = Host(DestinationDeviceName)),\n    (IdentityQueryEvents | where TimeGenerated > T0 - 14d and isnotempty(DestinationDeviceName) | summarize N = count() by Name = Host(DestinationDeviceName))\n    | distinct Name);\nlet People = materialize(IdentityInfo\n    | where TimeGenerated > T0 - 14d\n    | summarize arg_max(TimeGenerated, AccountDisplayName, Department, JobTitle, AssignedRoles, GroupMembership) by Account = tolower(tostring(split(AccountUPN, \"@\")[0]))\n    | mv-apply Group = GroupMembership to typeof(string) on (summarize Groups = make_set_if(Group, tolower(Group) in (Watched))));\n\nIdentityQueryEvents\n| where TimeGenerated between (Since .. Until) and tolower(AccountName) == \"{Asker:escapejson}\" and Host(DeviceName) == \"{AskerDevice:escapejson}\"\n| summarize N = count(), First = min(TimeGenerated), Last = max(TimeGenerated) by ActionType, QueryType, QueryTarget, Query\n| order by N desc\n| project ActionType, QueryType, QueryTarget, Query, N, First, Last",
+              "size": 0,
+              "title": "{Asker} on {AskerDevice}: queries",
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "showExportToExcel": true,
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "ActionType",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "14ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "QueryType",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "18ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "QueryTarget",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "26ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Query",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "50ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "N",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue",
+                      "customColumnWidthSetting": "11ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "First",
+                    "formatter": 6,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "20ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Last",
+                    "formatter": 6
+                  }
+                ],
+                "rowLimit": 250,
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "ActionType",
+                    "label": "Query type"
+                  },
+                  {
+                    "columnId": "QueryType",
+                    "label": "Operation"
+                  },
+                  {
+                    "columnId": "QueryTarget",
+                    "label": "Target"
+                  },
+                  {
+                    "columnId": "N",
+                    "label": "Queries"
+                  },
+                  {
+                    "columnId": "First",
+                    "label": "First query"
+                  },
+                  {
+                    "columnId": "Last",
+                    "label": "Last query"
+                  }
+                ]
+              }
+            },
+            "name": "recon queries",
+            "conditionalVisibility": {
+              "parameterName": "Asker",
+              "comparison": "isNotEqualTo",
+              "value": ""
+            }
+          },
+          {
+            "type": 11,
+            "content": {
+              "version": "LinkItem/1.0",
+              "style": "nav",
+              "links": [
+                {
+                  "id": "c7572f24-4d14-58ce-bc3e-98767ae45da1",
+                  "cellValue": "{EntityBook}",
+                  "linkTarget": "WorkbookTemplate",
+                  "linkLabel": "Open entity investigation: {Asker}",
+                  "style": "primary",
+                  "linkIsContextBlade": true,
+                  "workbookContext": {
+                    "componentIdSource": "workbook",
+                    "resourceIdsSource": "workbook",
+                    "templateIdSource": "parameter",
+                    "templateId": "EntityBook",
+                    "typeSource": "static",
+                    "type": "sentinel",
+                    "gallerySource": "workbook",
+                    "locationSource": "default",
+                    "viewerMode": true,
+                    "passSpecificParams": true,
+                    "templateParameters": [
+                      {
+                        "name": "Entity",
+                        "source": "parameter",
+                        "value": "Asker"
+                      },
+                      {
+                        "name": "Workspace",
+                        "source": "parameter",
+                        "value": "Workspace"
+                      },
+                      {
+                        "name": "Data",
+                        "source": "parameter",
+                        "value": "Data"
+                      },
+                      {
+                        "name": "TimeRange",
+                        "source": "parameter",
+                        "value": "TimeRange"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "name": "recon link",
+            "conditionalVisibilities": [
+              {
+                "parameterName": "EntityBook",
+                "comparison": "isNotEqualTo",
+                "value": ""
+              },
+              {
+                "parameterName": "Asker",
+                "comparison": "isNotEqualTo",
+                "value": ""
+              }
+            ]
+          }
+        ]
+      },
+      "name": "recon",
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "recon"
+      }
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Since = datetime({TimeRange:startISO});\nlet Until = datetime({TimeRange:endISO});\nlet Length = Until - Since;\nlet Watched = dynamic([\"domain admins\", \"enterprise admins\", \"schema admins\", \"administrators\", \"account operators\", \"backup operators\", \"server operators\", \"print operators\", \"dnsadmins\", \"group policy creator owners\", \"key admins\", \"enterprise key admins\", \"domain controllers\"]);\nlet Host = (Name:string) { tolower(tostring(split(Name, \".\")[0])) };\nlet Domain = IdentityLogonEvents | where Application =~ \"Active Directory\" | extend Account = tolower(coalesce(AccountName, tostring(split(AccountUpn, \"@\")[0]))), Device = Host(DeviceName), Server = Host(coalesce(TargetDeviceName, DestinationDeviceName));\nlet Controllers = materialize(union\n    (IdentityLogonEvents | where TimeGenerated > T0 - 14d and Application =~ \"Active Directory\" and isnotempty(DestinationDeviceName) | summarize N = count() by Name = Host(DestinationDeviceName)),\n    (IdentityQueryEvents | where TimeGenerated > T0 - 14d and isnotempty(DestinationDeviceName) | summarize N = count() by Name = Host(DestinationDeviceName))\n    | distinct Name);\nlet People = materialize(IdentityInfo\n    | where TimeGenerated > T0 - 14d\n    | summarize arg_max(TimeGenerated, AccountDisplayName, Department, JobTitle, AssignedRoles, GroupMembership) by Account = tolower(tostring(split(AccountUPN, \"@\")[0]))\n    | mv-apply Group = GroupMembership to typeof(string) on (summarize Groups = make_set_if(Group, tolower(Group) in (Watched))));\n\nlet Tried = materialize(Domain\n    | where TimeGenerated between (Since .. Until) and isnotempty(Device)\n    | summarize Failed = countif(ActionType == \"LogonFailed\"), Good = countif(ActionType == \"LogonSuccess\" and LogonType =~ \"Credentials validation\"), First = minif(TimeGenerated, ActionType == \"LogonFailed\"), Last = maxif(TimeGenerated, ActionType == \"LogonFailed\"), Reason = take_anyif(FailureReason, isnotempty(FailureReason)) by Device, Account\n    | summarize Failures = sum(Failed), Accounts = countif(Failed > 0), Passed = make_set_if(Account, Good > 0, 20), First = min(First), Last = max(Last), Reasons = make_set_if(Reason, isnotempty(Reason), 4), Most = max(Failed) by Device\n    | where Failures > 0\n    | extend Each = 1.0 * Failures / max_of(Accounts, 1)\n    | extend Kind = case(Accounts >= 15 and Each < 5, \"Password spray\", Most >= 50, \"Brute force\", \"Failed logons\"));\n\nTried\n| order by case(Kind == \"Password spray\", 0, Kind == \"Brute force\", 1, 2) asc, Failures desc\n| project Kind, Device, Failures, Accounts, Each = round(Each, 1), Good = array_length(Passed), Passed = strcat_array(Passed, \", \"), Reasons = strcat_array(Reasons, \", \"), First, Last, Length = Took(Last - First)",
+              "size": 0,
+              "title": "Failed logons by source device",
+              "noDataMessage": "No failed logons.",
+              "noDataMessageStyle": 3,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "exportedParameters": [
+                {
+                  "fieldName": "Device",
+                  "parameterName": "FailedDevice",
+                  "parameterType": 1,
+                  "defaultValue": ""
+                }
+              ],
+              "showExportToExcel": true,
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Kind",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Password spray",
+                          "representation": "4",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Brute force",
+                          "representation": "4",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": "info",
+                          "text": "{0}{1}"
+                        }
+                      ],
+                      "customColumnWidthSetting": "18ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Device",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "18ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Failures",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange",
+                      "customColumnWidthSetting": "12ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Accounts",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "11ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Each",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "15ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Good",
+                    "formatter": 8,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "redBright",
+                      "customColumnWidthSetting": "16ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Passed",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "48ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Reasons",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "24ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "First",
+                    "formatter": 6,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "20ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Last",
+                    "formatter": 6,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "20ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Length",
+                    "formatter": 1
+                  }
+                ],
+                "rowLimit": 1000,
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "Kind",
+                    "label": "Pattern"
+                  },
+                  {
+                    "columnId": "Device",
+                    "label": "Source device"
+                  },
+                  {
+                    "columnId": "Each",
+                    "label": "Per account"
+                  },
+                  {
+                    "columnId": "Good",
+                    "label": "Valid passwords"
+                  },
+                  {
+                    "columnId": "Passed",
+                    "label": "Accounts with a valid password"
+                  },
+                  {
+                    "columnId": "Reasons",
+                    "label": "Failure reasons"
+                  },
+                  {
+                    "columnId": "First",
+                    "label": "First failure"
+                  },
+                  {
+                    "columnId": "Last",
+                    "label": "Last failure"
+                  },
+                  {
+                    "columnId": "Length",
+                    "label": "Duration"
+                  }
+                ]
+              }
+            },
+            "name": "failed table"
+          },
+          {
+            "type": 11,
+            "content": {
+              "version": "LinkItem/1.0",
+              "style": "nav",
+              "links": [
+                {
+                  "id": "870f45f8-03dd-576d-a09b-8264eada5ac3",
+                  "cellValue": "{EntityBook}",
+                  "linkTarget": "WorkbookTemplate",
+                  "linkLabel": "Open entity investigation: {FailedDevice}",
+                  "style": "primary",
+                  "linkIsContextBlade": true,
+                  "workbookContext": {
+                    "componentIdSource": "workbook",
+                    "resourceIdsSource": "workbook",
+                    "templateIdSource": "parameter",
+                    "templateId": "EntityBook",
+                    "typeSource": "static",
+                    "type": "sentinel",
+                    "gallerySource": "workbook",
+                    "locationSource": "default",
+                    "viewerMode": true,
+                    "passSpecificParams": true,
+                    "templateParameters": [
+                      {
+                        "name": "Entity",
+                        "source": "parameter",
+                        "value": "FailedDevice"
+                      },
+                      {
+                        "name": "Workspace",
+                        "source": "parameter",
+                        "value": "Workspace"
+                      },
+                      {
+                        "name": "Data",
+                        "source": "parameter",
+                        "value": "Data"
+                      },
+                      {
+                        "name": "TimeRange",
+                        "source": "parameter",
+                        "value": "TimeRange"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "name": "failed link",
+            "conditionalVisibilities": [
+              {
+                "parameterName": "EntityBook",
+                "comparison": "isNotEqualTo",
+                "value": ""
+              },
+              {
+                "parameterName": "FailedDevice",
+                "comparison": "isNotEqualTo",
+                "value": ""
+              }
+            ]
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Since = datetime({TimeRange:startISO});\nlet Until = datetime({TimeRange:endISO});\nlet Length = Until - Since;\nlet Watched = dynamic([\"domain admins\", \"enterprise admins\", \"schema admins\", \"administrators\", \"account operators\", \"backup operators\", \"server operators\", \"print operators\", \"dnsadmins\", \"group policy creator owners\", \"key admins\", \"enterprise key admins\", \"domain controllers\"]);\nlet Host = (Name:string) { tolower(tostring(split(Name, \".\")[0])) };\nlet Domain = IdentityLogonEvents | where Application =~ \"Active Directory\" | extend Account = tolower(coalesce(AccountName, tostring(split(AccountUpn, \"@\")[0]))), Device = Host(DeviceName), Server = Host(coalesce(TargetDeviceName, DestinationDeviceName));\nlet Controllers = materialize(union\n    (IdentityLogonEvents | where TimeGenerated > T0 - 14d and Application =~ \"Active Directory\" and isnotempty(DestinationDeviceName) | summarize N = count() by Name = Host(DestinationDeviceName)),\n    (IdentityQueryEvents | where TimeGenerated > T0 - 14d and isnotempty(DestinationDeviceName) | summarize N = count() by Name = Host(DestinationDeviceName))\n    | distinct Name);\nlet People = materialize(IdentityInfo\n    | where TimeGenerated > T0 - 14d\n    | summarize arg_max(TimeGenerated, AccountDisplayName, Department, JobTitle, AssignedRoles, GroupMembership) by Account = tolower(tostring(split(AccountUPN, \"@\")[0]))\n    | mv-apply Group = GroupMembership to typeof(string) on (summarize Groups = make_set_if(Group, tolower(Group) in (Watched))));\n\nDomain\n| where TimeGenerated between (Since .. Until) and ActionType == \"LogonFailed\"\n| summarize Failures = count() by bin(TimeGenerated, {TimeRange:grain}), Reason = coalesce(replace_regex(FailureReason, \"([a-z])([A-Z])\", @\"\\1 \\2\"), \"Not recorded\")",
+              "size": 1,
+              "title": "Failed logons over time by reason",
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "barchart",
+              "chartSettings": {
+                "showLegend": true,
+                "ySettings": {
+                  "numberFormatSettings": {
+                    "unit": 17,
+                    "options": {
+                      "style": "decimal",
+                      "useGrouping": true
+                    }
+                  }
+                }
+              }
+            },
+            "name": "failed chart"
+          }
+        ]
+      },
+      "name": "failed",
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "failed"
+      }
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Since = datetime({TimeRange:startISO});\nlet Until = datetime({TimeRange:endISO});\nlet Length = Until - Since;\nlet Watched = dynamic([\"domain admins\", \"enterprise admins\", \"schema admins\", \"administrators\", \"account operators\", \"backup operators\", \"server operators\", \"print operators\", \"dnsadmins\", \"group policy creator owners\", \"key admins\", \"enterprise key admins\", \"domain controllers\"]);\nlet Host = (Name:string) { tolower(tostring(split(Name, \".\")[0])) };\nlet Domain = IdentityLogonEvents | where Application =~ \"Active Directory\" | extend Account = tolower(coalesce(AccountName, tostring(split(AccountUpn, \"@\")[0]))), Device = Host(DeviceName), Server = Host(coalesce(TargetDeviceName, DestinationDeviceName));\nlet Controllers = materialize(union\n    (IdentityLogonEvents | where TimeGenerated > T0 - 14d and Application =~ \"Active Directory\" and isnotempty(DestinationDeviceName) | summarize N = count() by Name = Host(DestinationDeviceName)),\n    (IdentityQueryEvents | where TimeGenerated > T0 - 14d and isnotempty(DestinationDeviceName) | summarize N = count() by Name = Host(DestinationDeviceName))\n    | distinct Name);\nlet People = materialize(IdentityInfo\n    | where TimeGenerated > T0 - 14d\n    | summarize arg_max(TimeGenerated, AccountDisplayName, Department, JobTitle, AssignedRoles, GroupMembership) by Account = tolower(tostring(split(AccountUPN, \"@\")[0]))\n    | mv-apply Group = GroupMembership to typeof(string) on (summarize Groups = make_set_if(Group, tolower(Group) in (Watched))));\n\nlet Logons = materialize(DeviceLogonEvents\n    | where TimeGenerated > T0 - 14d and ActionType == \"LogonSuccess\" and isnotempty(AccountName)\n    | where not(AccountName endswith \"$\") and AccountName !in~ (\"system\", \"local service\", \"network service\", \"anonymous logon\") and AccountName !startswith \"dwm-\" and AccountName !startswith \"umfd-\"\n    | summarize Last = max(TimeGenerated), Admin = max(toint(IsLocalAdmin)), Types = make_set(LogonType) by Account = tolower(AccountName), Device = Host(DeviceName));\nlet Top = materialize(union\n    (People | where array_length(Groups) > 0 | project Account, Why = strcat_array(Groups, \", \")),\n    (Logons | where Admin == 1 and Device in (Controllers) | project Account, Why = \"Administrator of a domain controller\")\n    | summarize Why = strcat_array(make_set(Why), \", \") by Account);\nlet Session = materialize(Logons | where tostring(Types) has_any (\"Interactive\", \"RemoteInteractive\", \"CachedInteractive\", \"CachedRemoteInteractive\", \"Service\", \"Batch\"));\nlet Exposed = materialize(Session\n    | where Account in (Top) and Device !in (Controllers)\n    | project Privileged = Account, Device, Types, Last\n    | join kind=leftouter (Logons | where Admin == 1 | project Admin = Account, Device) on Device\n    | summarize Admins = make_set_if(Admin, isnotempty(Admin) and Admin != Privileged and Admin !in (Top), 50) by Privileged, Device, Types = tostring(Types), Last);\n\nlet Pattern = \"{ServiceNames:escapejson}\";\nlet Used = Domain\n    | where TimeGenerated > Since - Length and TimeGenerated <= Until and ActionType == \"LogonSuccess\" and Account matches regex @\"{ServiceNames}\"\n    | summarize Now = countif(TimeGenerated >= Since), Before = countif(TimeGenerated < Since), Ntlm = countif(Protocol =~ \"Ntlm\" and TimeGenerated >= Since), Clear = countif(LogonType =~ \"LDAP cleartext\" and TimeGenerated >= Since), Desk = countif(LogonType in~ (\"Interactive\", \"Remote desktop\") and TimeGenerated >= Since) by Account, Device;\nUsed\n| summarize Devices = make_set_if(Device, Now > 0, 8), Fresh = make_set_if(Device, Now > 0 and Before == 0, 5), Logons = sum(Now), Ntlm = sum(Ntlm), Clear = sum(Clear), Desk = sum(Desk), Older = sum(Before) by Account\n| join kind=leftouter (Logons | where Account matches regex @\"{ServiceNames}\" | summarize Admin = dcountif(Device, Admin == 1), Sat = make_set_if(Device, tostring(Types) has_any (\"Interactive\", \"RemoteInteractive\"), 5) by Account) on Account\n| lookup kind=leftouter (People | project Account, Groups) on Account\n| extend Remarks = set_difference(pack_array(iff(Clear > 0, \"Cleartext LDAP\", \"\"), iff(Desk > 0 or array_length(Sat) > 0, \"Interactive logon\", \"\"), iff(array_length(Fresh) > 0 and Older > 0, strcat(\"New device: \", strcat_array(Fresh, \", \")), \"\"), iff(Ntlm > 0.5 * Logons, \"Mostly NTLM\", \"\"), iff(array_length(Groups) > 0, strcat(\"Member of \", strcat_array(Groups, \", \")), \"\"), iff(Admin >= 10, strcat(\"Administrator of \", Admin, \" devices\"), \"\")), dynamic([\"\"]))\n| extend Count = array_length(Remarks)\n| order by Count desc, Logons desc\n| project State = case(Clear > 0 or Count >= 3, \"Critical\", Count > 0, \"Warning\", \"Healthy\"), Account, Remarks = strcat_array(Remarks, \", \"), Devices = strcat_array(Devices, \", \"), Logons, Ntlm, Admin = coalesce(Admin, 0)",
+              "size": 0,
+              "title": "Service accounts. Select one to open it.",
+              "noDataMessage": "No accounts match the pattern in the settings.",
+              "noDataMessageStyle": 4,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "exportedParameters": [
+                {
+                  "fieldName": "Account",
+                  "parameterName": "ServiceAccount",
+                  "parameterType": 1,
+                  "defaultValue": ""
+                }
+              ],
+              "showExportToExcel": true,
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "State",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Critical",
+                          "representation": "4",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Warning",
+                          "representation": "2",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Healthy",
+                          "representation": "success",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": "Blank",
+                          "text": "{0}{1}"
+                        }
+                      ],
+                      "customColumnWidthSetting": "13ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Account",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "19ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Remarks",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "72ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Devices",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "36ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Logons",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue",
+                      "customColumnWidthSetting": "11ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Ntlm",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "9ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Admin",
+                    "formatter": 8,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  }
+                ],
+                "rowLimit": 1000,
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "State",
+                    "label": "Status"
+                  },
+                  {
+                    "columnId": "Devices",
+                    "label": "Source devices"
+                  },
+                  {
+                    "columnId": "Ntlm",
+                    "label": "NTLM"
+                  },
+                  {
+                    "columnId": "Admin",
+                    "label": "Administrator of, devices"
+                  }
+                ]
+              }
+            },
+            "name": "service table"
+          },
+          {
+            "type": 11,
+            "content": {
+              "version": "LinkItem/1.0",
+              "style": "nav",
+              "links": [
+                {
+                  "id": "1df11e57-3981-58b6-b8ab-60659837fde9",
+                  "cellValue": "{EntityBook}",
+                  "linkTarget": "WorkbookTemplate",
+                  "linkLabel": "Open entity investigation: {ServiceAccount}",
+                  "style": "primary",
+                  "linkIsContextBlade": true,
+                  "workbookContext": {
+                    "componentIdSource": "workbook",
+                    "resourceIdsSource": "workbook",
+                    "templateIdSource": "parameter",
+                    "templateId": "EntityBook",
+                    "typeSource": "static",
+                    "type": "sentinel",
+                    "gallerySource": "workbook",
+                    "locationSource": "default",
+                    "viewerMode": true,
+                    "passSpecificParams": true,
+                    "templateParameters": [
+                      {
+                        "name": "Entity",
+                        "source": "parameter",
+                        "value": "ServiceAccount"
+                      },
+                      {
+                        "name": "Workspace",
+                        "source": "parameter",
+                        "value": "Workspace"
+                      },
+                      {
+                        "name": "Data",
+                        "source": "parameter",
+                        "value": "Data"
+                      },
+                      {
+                        "name": "TimeRange",
+                        "source": "parameter",
+                        "value": "TimeRange"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "name": "service link",
+            "conditionalVisibilities": [
+              {
+                "parameterName": "EntityBook",
+                "comparison": "isNotEqualTo",
+                "value": ""
+              },
+              {
+                "parameterName": "ServiceAccount",
+                "comparison": "isNotEqualTo",
+                "value": ""
+              }
+            ]
+          }
+        ]
+      },
+      "name": "service",
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "service"
+      }
+    }
+  ],
+  "isLocked": false,
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}

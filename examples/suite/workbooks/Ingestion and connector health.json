@@ -1,0 +1,1304 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 1,
+      "content": {
+        "json": "# Ingestion and connector health\nData sources, connectors, ingestion delay and the analytics rules that depend on them."
+      },
+      "name": "title"
+    },
+    {
+      "type": 9,
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "crossComponentResources": [
+          "{Workspace}"
+        ],
+        "parameters": [
+          {
+            "id": "cc136f37-6aa2-5165-abf7-942e435b09eb",
+            "version": "KqlParameterItem/1.0",
+            "name": "Home",
+            "type": 5,
+            "isRequired": true,
+            "isHiddenWhenLocked": true,
+            "query": "resources\n| where type =~ 'microsoft.operationalinsights/workspaces'\n| project id\n| take 1",
+            "crossComponentResources": [
+              "value::selected"
+            ],
+            "value": "value::1",
+            "typeSettings": {
+              "resourceTypeFilter": {
+                "microsoft.operationalinsights/workspaces": true
+              },
+              "additionalResourceOptions": [
+                "value::1"
+              ],
+              "showDefault": false
+            },
+            "queryType": 1,
+            "resourceType": "microsoft.resourcegraph/resources"
+          },
+          {
+            "id": "4a36c6b6-6e84-5072-a7e0-f421f3c2e91a",
+            "version": "KqlParameterItem/1.0",
+            "name": "Workspace",
+            "type": 5,
+            "label": "Workspace",
+            "description": "A Microsoft Sentinel workspace you can read.",
+            "isRequired": true,
+            "isGlobal": true,
+            "query": "resources\n| where type =~ 'microsoft.operationsmanagement/solutions' and name startswith 'SecurityInsights('\n| project id = tolower(tostring(properties.workspaceResourceId))\n| union (resources | where id =~ '{Home}' | project id = tolower(id))\n| distinct id\n| project value = id, label = tostring(split(id, '/')[8]), selected = id =~ '{Home}'\n| order by label asc",
+            "crossComponentResources": [
+              "value::all"
+            ],
+            "typeSettings": {
+              "resourceTypeFilter": {
+                "microsoft.operationalinsights/workspaces": true
+              },
+              "additionalResourceOptions": [],
+              "showDefault": false
+            },
+            "queryType": 1,
+            "resourceType": "microsoft.resourcegraph/resources"
+          },
+          {
+            "id": "32f9a399-aef7-5355-ba21-853feb963d7f",
+            "version": "KqlParameterItem/1.0",
+            "name": "TimeRange",
+            "type": 4,
+            "label": "Chart range",
+            "isRequired": true,
+            "isGlobal": true,
+            "typeSettings": {
+              "selectableValues": [
+                {
+                  "durationMs": 604800000
+                },
+                {
+                  "durationMs": 1209600000
+                },
+                {
+                  "durationMs": 2592000000
+                }
+              ],
+              "allowCustom": true
+            },
+            "value": {
+              "durationMs": 1209600000
+            }
+          },
+          {
+            "id": "58b59f28-2186-5e89-94c7-4e79991e7e0c",
+            "version": "KqlParameterItem/1.0",
+            "name": "TimeZone",
+            "type": 2,
+            "label": "Time zone",
+            "description": "Used for formatted times and hour-of-day calculations.",
+            "isRequired": true,
+            "typeSettings": {
+              "additionalResourceOptions": [],
+              "showDefault": false
+            },
+            "jsonData": "[{\"value\": \"UTC\", \"label\": \"UTC\"}, {\"value\": \"Europe/London\", \"label\": \"London\"}, {\"value\": \"Europe/Dublin\", \"label\": \"Dublin\"}, {\"value\": \"Europe/Paris\", \"label\": \"Paris, Berlin, Madrid\"}, {\"value\": \"Europe/Helsinki\", \"label\": \"Helsinki, Kyiv\"}, {\"value\": \"Asia/Dubai\", \"label\": \"Dubai\"}, {\"value\": \"Asia/Kolkata\", \"label\": \"India\"}, {\"value\": \"Asia/Singapore\", \"label\": \"Singapore\"}, {\"value\": \"Asia/Tokyo\", \"label\": \"Tokyo\"}, {\"value\": \"Australia/Sydney\", \"label\": \"Sydney\"}, {\"value\": \"America/New_York\", \"label\": \"New York\"}, {\"value\": \"America/Chicago\", \"label\": \"Chicago\"}, {\"value\": \"America/Denver\", \"label\": \"Denver\"}, {\"value\": \"America/Los_Angeles\", \"label\": \"Los Angeles\"}, {\"value\": \"America/Sao_Paulo\", \"label\": \"São Paulo\"}]",
+            "value": "UTC"
+          },
+          {
+            "id": "81da4f7e-e943-5dad-a6c1-c8f154b6991f",
+            "version": "KqlParameterItem/1.0",
+            "name": "Data",
+            "type": 10,
+            "label": "Data",
+            "description": "Live queries the workspace. Sample shows built-in data for an invented company.",
+            "isRequired": true,
+            "isGlobal": true,
+            "typeSettings": {
+              "additionalResourceOptions": [],
+              "showDefault": false
+            },
+            "jsonData": "[{\"value\": \"live\", \"label\": \"Live\"}, {\"value\": \"sample\", \"label\": \"Sample\"}]",
+            "value": "live"
+          },
+          {
+            "id": "f2257256-3a0b-5c1c-8d58-9155961c8b72",
+            "version": "KqlParameterItem/1.0",
+            "name": "Help",
+            "type": 10,
+            "label": "Help",
+            "isRequired": true,
+            "typeSettings": {
+              "additionalResourceOptions": [],
+              "showDefault": false
+            },
+            "jsonData": "[{\"value\": \"off\", \"label\": \"Off\"}, {\"value\": \"on\", \"label\": \"On\"}]",
+            "value": "off"
+          },
+          {
+            "id": "082b4c7b-5017-54e6-9ee6-f3caa9733a40",
+            "version": "KqlParameterItem/1.0",
+            "name": "Source",
+            "type": 1,
+            "isRequired": true,
+            "isHiddenWhenLocked": true,
+            "criteriaData": [
+              {
+                "criteriaContext": {
+                  "leftOperand": "Data",
+                  "operator": "==",
+                  "rightValType": "static",
+                  "rightVal": "sample",
+                  "resultValType": "static",
+                  "resultVal": "let IsSample = true;\nlet T0 = bin(now(), 15m);\nlet Took = (d:timespan) { case(isnull(d), \"\", d < 1m, \"< 1 min\", d < 1h, strcat(toint(d / 1m), \" min\"), d < 1d, strcat(toint(d / 1h), \" h\", iff(d % 1h < 1m, \"\", strcat(\" \", toint((d % 1h) / 1m), \" min\"))), strcat(toint(d / 1d), \" d\", iff(d % 1d < 1h, \"\", strcat(\" \", toint((d % 1d) / 1h), \" h\")))) };\nlet Pad = (n:long) { substring(strcat(\"00\", n), strlen(strcat(\"00\", n)) - 3) };\nlet Thousands = (n:long) { case(n < 1000, tostring(n), n < 1000000, strcat(n / 1000, \",\", Pad(n % 1000)), strcat(n / 1000000, \",\", Pad(n / 1000 % 1000), \",\", Pad(n % 1000))) };\nlet Clock = (t:datetime) { format_datetime(datetime_utc_to_local(t, Zone), \"HH:mm\") };\nlet Day = (t:datetime) { strcat(dynamic([\"Sun\",\"Mon\",\"Tue\",\"Wed\",\"Thu\",\"Fri\",\"Sat\"])[toint(dayofweek(datetime_utc_to_local(t, Zone)) / 1d)], \" \", dayofmonth(datetime_utc_to_local(t, Zone)), \" \", dynamic([\"Jan\",\"Feb\",\"Mar\",\"Apr\",\"May\",\"Jun\",\"Jul\",\"Aug\",\"Sep\",\"Oct\",\"Nov\",\"Dec\"])[monthofyear(datetime_utc_to_local(t, Zone)) - 1]) };\nlet Some = (n:long, one:string, many:string) { strcat(n, \" \", iff(n == 1, one, many)) };\nlet Both = (a:string, b:string) { case(isempty(a), b, isempty(b), a, strcat(a, \". \", b)) };\nlet OwnerOf = (o:dynamic) { coalesce(tostring(o.assignedTo), tostring(o.userPrincipalName), tostring(o.email)) };\nlet SampleRules = datatable(Lo:int, Hi:int, Detection:string, Level:string, Tactic:string, Technique:string, Product:string, Tp:int, Bp:int, Fp:int, Minutes:int, NoisyAccount:string, NoisyHost:string, NoisyIp:string, Share:int, Kinds:string)[\n    0, 240, \"Rare process on a server\", \"Low\", \"Execution\", \"T1059\", \"Azure Sentinel\", 0, 80, 18, 12, \"svc-backup\", \"BKP-01\", \"\", 84, \"account,host\",\n    240, 420, \"Impossible travel\", \"Medium\", \"InitialAccess\", \"T1078\", \"Azure Sentinel\", 2, 34, 60, 21, \"liam.walsh\", \"\", \"192.0.2.44\", 62, \"account,ip\",\n    420, 540, \"Brute force against RDP\", \"Low\", \"CredentialAccess\", \"T1110\", \"Azure Sentinel\", 1, 72, 25, 9, \"svc-scan\", \"SCAN-01\", \"10.20.0.50\", 90, \"account,host,ip\",\n    540, 620, \"Password spray against many accounts\", \"Medium\", \"CredentialAccess\", \"T1110.003\", \"Azure Sentinel\", 20, 22, 42, 31, \"\", \"\", \"\", 0, \"account,ip\",\n    620, 710, \"Sign-in from a country new to the user\", \"Medium\", \"InitialAccess\", \"T1078.004\", \"Azure Sentinel\", 11, 62, 21, 25, \"\", \"\", \"\", 0, \"account,ip\",\n    710, 750, \"Inbox rule hides or forwards mail\", \"Medium\", \"Collection\", \"T1114.003\", \"Azure Sentinel\", 42, 42, 10, 38, \"\", \"\", \"\", 0, \"account\",\n    750, 820, \"Mass download from SharePoint\", \"Medium\", \"Exfiltration\", \"T1567\", \"Azure Sentinel\", 9, 76, 12, 33, \"omar.haddad\", \"\", \"\", 44, \"account,ip\",\n    820, 865, \"Connection to a known bad address\", \"High\", \"CommandAndControl\", \"T1071\", \"Azure Sentinel\", 28, 10, 58, 41, \"\", \"\", \"198.51.100.80\", 35, \"host,ip\",\n    865, 895, \"Privileged role assigned outside PIM\", \"High\", \"PrivilegeEscalation\", \"T1098\", \"Azure Sentinel\", 13, 82, 3, 27, \"tom.reyes\", \"\", \"\", 55, \"account\",\n    895, 920, \"MFA method added after a risky sign-in\", \"Medium\", \"Persistence\", \"T1556.006\", \"Azure Sentinel\", 48, 42, 6, 45, \"\", \"\", \"\", 0, \"account,ip\",\n    920, 980, \"Malware blocked on a device\", \"Medium\", \"Execution\", \"T1204.002\", \"Microsoft Defender for Endpoint\", 64, 18, 15, 18, \"\", \"\", \"\", 0, \"account,host\",\n    980, 1000, \"New local administrator on a device\", \"Medium\", \"PrivilegeEscalation\", \"T1136.001\", \"Azure Sentinel\", 10, 84, 4, 16, \"\", \"\", \"\", 0, \"account,host\"\n];\n\nlet SampleFirst = dynamic([\"aisha\",\"ben\",\"carla\",\"dario\",\"emma\",\"felix\",\"grace\",\"hugo\",\"iris\",\"jack\",\"kira\",\"leon\",\"mina\",\"nils\",\"olga\",\"pavel\",\"rosa\",\"sami\",\"tara\",\"yuri\"]);\nlet SampleLast = dynamic([\"adams\",\"baker\",\"castro\",\"dubois\",\"evans\",\"fischer\",\"gupta\",\"hansen\",\"ito\",\"jensen\",\"kovacs\",\"larsen\",\"moreau\",\"nunez\",\"okafor\",\"patel\",\"quinn\",\"rivera\",\"singh\",\"turner\"]);\nlet SampleAnalysts = dynamic([\"amelia.stone\",\"jonas.berg\",\"noor.malik\",\"diego.luna\"]);\nlet SamplePerson = (N:long) { strcat(SampleFirst[toint(N % 20)], \".\", SampleLast[toint((N * 7 + N / 20) % 20)]) };\n\n// One attack in seven incidents, each closed or missed on its own, and a smaller one that was handled.\nlet SampleStory = datatable(Hours:real, Detection:string, Level:string, Tactic:string, Technique:string, Product:string, State:string, Verdict:string, Why:string, Note:string, Who:string, E:dynamic)[\n    201.3, \"Password spray against many accounts\", \"Medium\", \"CredentialAccess\", \"T1110.003\", \"Azure Sentinel\", \"Closed\", \"Undetermined\", \"\", \"Stopped by itself, no success seen in the first hour.\", \"noor.malik\", dynamic([\"account:maya.chen\",\"account:tom.reyes\",\"account:hana.sato\",\"ip:203.0.113.77\"]),\n    178.2, \"Sign-in from a country new to the user\", \"Medium\", \"InitialAccess\", \"T1078.004\", \"Azure Sentinel\", \"Closed\", \"BenignPositive\", \"SuspiciousButExpected\", \"User travels often.\", \"jonas.berg\", dynamic([\"account:maya.chen\",\"ip:203.0.113.77\"]),\n    177.6, \"MFA method added after a risky sign-in\", \"Medium\", \"Persistence\", \"T1556.006\", \"Azure Sentinel\", \"Closed\", \"FalsePositive\", \"InaccurateData\", \"The help desk resets methods every day.\", \"amelia.stone\", dynamic([\"account:maya.chen\",\"ip:203.0.113.77\"]),\n    130.4, \"Inbox rule hides or forwards mail\", \"Medium\", \"Collection\", \"T1114.003\", \"Azure Sentinel\", \"Closed\", \"BenignPositive\", \"SuspiciousButExpected\", \"Looks like a newsletter rule.\", \"diego.luna\", dynamic([\"account:maya.chen\",\"mailbox:maya.chen@example.com\"]),\n    46.8, \"Mass download from SharePoint\", \"Medium\", \"Exfiltration\", \"T1567\", \"Azure Sentinel\", \"New\", \"\", \"\", \"\", \"\", dynamic([\"account:maya.chen\",\"ip:203.0.113.77\",\"file:Payroll-2026.xlsx\"]),\n    20.9, \"Rare process on a server\", \"Low\", \"Execution\", \"T1059\", \"Azure Sentinel\", \"Closed\", \"BenignPositive\", \"SuspiciousButExpected\", \"Usual backup noise.\", \"jonas.berg\", dynamic([\"account:maya.chen\",\"host:FIN-SQL-02\"]),\n    4.6, \"Connection to a known bad address\", \"High\", \"CommandAndControl\", \"T1071\", \"Azure Sentinel\", \"New\", \"\", \"\", \"\", \"\", dynamic([\"host:FIN-SQL-02\",\"ip:198.51.100.23\"]),\n    62.1, \"Phishing link opened\", \"Medium\", \"InitialAccess\", \"T1566.002\", \"Microsoft Defender for Office 365\", \"Closed\", \"TruePositive\", \"SuspiciousActivity\", \"Link blocked for everyone, password reset.\", \"amelia.stone\", dynamic([\"account:priya.nair\",\"host:HR-LT-203\",\"url:https://login.example.net/verify\"]),\n    61.8, \"Malware blocked on a device\", \"Medium\", \"Execution\", \"T1204.002\", \"Microsoft Defender for Endpoint\", \"Closed\", \"TruePositive\", \"SuspiciousActivity\", \"Cleaned and scanned.\", \"amelia.stone\", dynamic([\"account:priya.nair\",\"host:HR-LT-203\"]),\n    2.2, \"Privileged role assigned outside PIM\", \"High\", \"PrivilegeEscalation\", \"T1098\", \"Azure Sentinel\", \"Active\", \"\", \"\", \"Asked the owner to confirm the change.\", \"amelia.stone\", dynamic([\"account:tom.reyes\"])\n];\nlet SampleIncidents = materialize(\n    range N from 1 to 1500 step 1\n    | extend Pick = toint(hash(strcat(\"rule\", N), 1000)), Day = toint(hash(strcat(\"day\", N), 91)), H = toint(hash(strcat(\"hour\", N), 100)), V = toint(hash(strcat(\"verdict\", N), 100)), S = toint(hash(strcat(\"state\", N), 100)), J = toint(hash(strcat(\"minute\", N), 60)), X = toint(hash(strcat(\"entity\", N), 100)), Key = 1\n    | join kind=inner (SampleRules | extend Key = 1) on Key\n    | where Pick >= Lo and Pick < Hi\n    | extend Hour = case(Detection == \"Rare process on a server\" and H < 70, 2, H < 72, 8 + H % 10, H % 24)\n    | extend Created = startofday(T0) - Day * 1d + Hour * 1h + J * 1m\n    | where Created < T0 and not(dayofweek(Created) in (0d, 6d) and X % 5 > 1)\n    | extend Wait = case(Hour between (8 .. 17), 6.0 + J % 40, Hour between (18 .. 22), 40.0 + J * 2, 140.0 + J * 5) * case(Level == \"High\", 0.4, Level == \"Medium\", 1.0, 2.2)\n    | extend Touched = Created + Wait * 1m\n    | extend Closed = Touched + Minutes * (0.5 + J / 40.0) * 1m + iff(S < 4, 12d, 0d)\n    | extend State = case(Touched > T0, \"New\", Closed > T0, \"Active\", \"Closed\")\n    | extend Verdict = case(State != \"Closed\", \"\", V < Tp, \"TruePositive\", V < Tp + Bp, \"BenignPositive\", V < Tp + Bp + Fp, \"FalsePositive\", \"Undetermined\")\n    | extend Why = case(Verdict == \"TruePositive\", \"SuspiciousActivity\", Verdict == \"BenignPositive\", \"SuspiciousButExpected\", Verdict == \"FalsePositive\", iff(V % 3 == 0, \"InaccurateData\", \"IncorrectAlertLogic\"), \"\")\n    | extend Who = iff(State == \"New\", \"\", tostring(SampleAnalysts[toint(hash(strcat(\"analyst\", N), 4))]))\n    | extend Note = case(State != \"Closed\" or V % 4 == 0, \"\", Verdict == \"FalsePositive\", \"Not what the rule is looking for.\", Verdict == \"BenignPositive\", \"Known activity.\", Verdict == \"TruePositive\", \"Contained.\", \"\")\n    | extend Account = iff(X < Share and isnotempty(NoisyAccount), NoisyAccount, SamplePerson(hash(strcat(\"who\", N), 120)))\n    | extend Host = iff(X < Share and isnotempty(NoisyHost), NoisyHost, iff(N % 3 == 0, strcat(\"SRV-\", 100 + N % 40), strcat(\"LT-\", 1000 + hash(strcat(\"who\", N), 120))))\n    | extend Ip = iff(X < Share and isnotempty(NoisyIp), NoisyIp, strcat(\"198.18.\", hash(strcat(\"a\", N), 250), \".\", hash(strcat(\"b\", N), 250)))\n    | extend E = array_concat(iff(Kinds has \"account\", pack_array(strcat(\"account:\", Account)), dynamic([])), iff(Kinds has \"host\", pack_array(strcat(\"host:\", Host)), dynamic([])), iff(Kinds has \"ip\", pack_array(strcat(\"ip:\", Ip)), dynamic([])))\n    | project Id = strcat(\"sample-\", N), Created, Touched, Closed, Detection, Level, Tactic, Technique, Product, State, Verdict, Why, Note, Who, E\n    | union (SampleStory\n        | extend Id = strcat(\"story-\", toint(Hours * 10)), Created = T0 - Hours * 1h\n        | extend Touched = Created + 38m, Closed = Created + 71m\n        | project Id, Created, Touched, Closed, Detection, Level, Tactic, Technique, Product, State, Verdict, Why, Note, Who, E)\n    | sort by Created asc\n    | extend Number = toint(4000 + row_number()));\nlet SecurityIncident = SampleIncidents\n    | extend LastModifiedTime = case(State == \"Closed\", Closed, State == \"Active\", Touched, Created)\n    | project TimeGenerated = LastModifiedTime, IncidentName = Id, IncidentNumber = Number, Title = Detection, Description = \"\", Severity = Level, Status = State, Classification = Verdict, ClassificationReason = Why, ClassificationComment = iff(State == \"Closed\", Note, \"\"), Owner = iff(isempty(Who), dynamic({\"assignedTo\": null, \"userPrincipalName\": null}), bag_pack(\"assignedTo\", Who, \"userPrincipalName\", strcat(Who, \"@example.com\"))), ProviderName = \"Azure Sentinel\", FirstModifiedTime = iff(State == \"New\", datetime(null), Touched), LastModifiedTime, CreatedTime = Created, ClosedTime = iff(State == \"Closed\", Closed, datetime(null)), RelatedAnalyticRuleIds = pack_array(Detection), AlertIds = pack_array(strcat(\"alert-\", Id)), Comments = iff(State == \"Active\" and isnotempty(Note), pack_array(bag_pack(\"message\", Note, \"author\", bag_pack(\"name\", Who), \"createdTimeUtc\", Touched)), dynamic([])), Labels = dynamic([]), IncidentUrl = \"\", AdditionalData = bag_pack(\"tactics\", pack_array(Tactic), \"techniques\", pack_array(Technique), \"alertsCount\", 1, \"alertProductNames\", pack_array(Product)), ModifiedBy = iff(isempty(Who), \"Incident created from alert\", strcat(Who, \"@example.com\"));\nlet SecurityAlert = SampleIncidents\n    | mv-expand Item = E to typeof(string)\n    | extend Kind = tostring(split(Item, \":\")[0]), Value = substring(Item, indexof(Item, \":\") + 1)\n    | extend Entity = case(\n        Kind == \"account\", bag_pack(\"Type\", \"account\", \"Name\", Value, \"UPNSuffix\", \"example.com\"),\n        Kind == \"ip\", bag_pack(\"Type\", \"ip\", \"Address\", Value),\n        Kind == \"host\", bag_pack(\"Type\", \"host\", \"HostName\", Value),\n        Kind == \"mailbox\", bag_pack(\"Type\", \"mailbox\", \"MailboxPrimaryAddress\", Value),\n        Kind == \"url\", bag_pack(\"Type\", \"url\", \"Url\", Value),\n        bag_pack(\"Type\", \"file\", \"Name\", Value))\n    | summarize Entities = tostring(make_list(Entity)), arg_max(Created, Detection, Level, Tactic, Technique, Product) by Id\n    | project TimeGenerated = Created + 2m, StartTime = Created - 9m, SystemAlertId = strcat(\"alert-\", Id), AlertName = Detection, DisplayName = Detection, AlertSeverity = Level, Description = \"\", ProductName = Product, ProviderName = iff(Product == \"Azure Sentinel\", \"ASI Scheduled Alerts\", \"MDATP\"), Tactics = Tactic, Techniques = tostring(pack_array(Technique)), Entities, ExtendedProperties = tostring(bag_pack(\"Analytic Rule Name\", Detection)), Status = \"New\";\nlet SampleTables = datatable(Table:string, Mb:real, Swing:real, Growth:real, Plan:string)[\n    \"CommonSecurityLog\", 5200, 0.55, 0.0, \"Analytics\",\n    \"AADNonInteractiveUserSignInLogs\", 1500, 0.6, 0.0, \"Analytics\",\n    \"SecurityEvent\", 1350, 0.35, 0.0, \"Analytics\",\n    \"DeviceProcessEvents\", 900, 0.5, 0.0, \"Analytics\",\n    \"AzureDiagnostics\", 760, 0.2, 0.9, \"Analytics\",\n    \"DeviceNetworkEvents\", 640, 0.5, 0.0, \"Analytics\",\n    \"SigninLogs\", 210, 0.65, 0.0, \"Analytics\",\n    \"OfficeActivity\", 160, 0.7, 0.0, \"Analytics\",\n    \"Syslog\", 340, 0.15, 0.0, \"Analytics\",\n    \"AuditLogs\", 48, 0.6, 0.0, \"Analytics\",\n    \"CloudAppEvents\", 260, 0.6, 0.0, \"Analytics\",\n    \"ContainerLogV2\", 420, 0.1, 0.0, \"Basic\",\n    \"AWSCloudTrail\", 95, 0.2, 0.0, \"Analytics\",\n    \"SecurityAlert\", 3, 0.3, 0.0, \"Analytics\",\n    \"SecurityIncident\", 2, 0.3, 0.0, \"Analytics\",\n    \"AzureActivity\", 22, 0.5, 0.0, \"Analytics\",\n    \"AADServicePrincipalSignInLogs\", 130, 0.1, 0.0, \"Analytics\",\n    \"EmailEvents\", 95, 0.7, 0.0, \"Analytics\",\n    \"EmailUrlInfo\", 60, 0.7, 0.0, \"Analytics\",\n    \"UrlClickEvents\", 7, 0.8, 0.0, \"Analytics\",\n    \"DeviceFileEvents\", 410, 0.5, 0.0, \"Analytics\",\n    \"DeviceRegistryEvents\", 330, 0.4, 0.0, \"Analytics\",\n    \"DeviceEvents\", 390, 0.5, 0.0, \"Analytics\",\n    \"DeviceLogonEvents\", 105, 0.6, 0.0, \"Analytics\",\n    \"IdentityLogonEvents\", 140, 0.6, 0.0, \"Analytics\",\n    \"ThreatIntelIndicators\", 18, 0.1, 0.0, \"Analytics\"\n];\nlet Usage = materialize(\n    range Hour from bin(T0, 1h) - 35d to bin(T0, 1h) - 1h step 1h\n    | extend Key = 1\n    | join kind=inner (SampleTables | extend Key = 1) on Key\n    | extend OfDay = (Hour - startofday(Hour)) / 1h, Weekend = dayofweek(Hour) in (0d, 6d), Age = (T0 - Hour) / 1d\n    | extend Shape = (1.0 - Swing) + Swing * exp(-pow((OfDay - 13.0) / 4.5, 2)) * iff(Weekend, 0.25, 1.0)\n    | extend Quantity = Mb * Shape * (1.0 + Growth * (35.0 - Age) / 35.0) * (0.92 + hash(strcat(Table, Hour), 16) / 100.0)\n    | extend Quantity = Quantity * case(Table == \"IdentityLogonEvents\" and Hour > T0 - 30h, 0.14, Table == \"ContainerLogV2\" and Hour > T0 - 26h, 3.3, 1.0)\n    | where not(Table == \"CommonSecurityLog\" and Hour > T0 - 5h) and not(Table == \"AWSCloudTrail\" and Hour > T0 - 3d)\n    | project TimeGenerated = Hour, DataType = Table, Quantity, IsBillable = Table != \"SecurityAlert\", Plan, Solution = \"Security\");\nlet SentinelHealth = materialize(\n    datatable(Name:string, Type:string, Kind:string, Every:timespan, Look:timespan, FailFrom:timespan, Why:string, What:string)[\n        \"Rare process on a server\", \"Analytics rule\", \"Scheduled\", 1h, 1h, 9h, \"The query uses a column that no longer exists.\", \"Failure\",\n        \"Impossible travel\", \"Analytics rule\", \"Scheduled\", 1h, 1h, 0h, \"\", \"\",\n        \"Brute force against RDP\", \"Analytics rule\", \"Scheduled\", 1h, 1h, 0h, \"\", \"\",\n        \"Password spray against many accounts\", \"Analytics rule\", \"Scheduled\", 1h, 1h, 0h, \"\", \"\",\n        \"Sign-in from a country new to the user\", \"Analytics rule\", \"Scheduled\", 5m, 5m, 0h, \"\", \"\",\n        \"Inbox rule hides or forwards mail\", \"Analytics rule\", \"Scheduled\", 1h, 1h, 0h, \"\", \"\",\n        \"Mass download from SharePoint\", \"Analytics rule\", \"Scheduled\", 1h, 1h, 27h, \"The query was cancelled after running for ten minutes.\", \"Failure\",\n        \"Connection to a known bad address\", \"Analytics rule\", \"Scheduled\", 15m, 15m, 0h, \"\", \"\",\n        \"Privileged role assigned outside PIM\", \"Analytics rule\", \"Scheduled\", 15m, 1h, 0h, \"\", \"\",\n        \"MFA method added after a risky sign-in\", \"Analytics rule\", \"Scheduled\", 1h, 1d, 0h, \"\", \"\",\n        \"New local administrator on a device\", \"Analytics rule\", \"Scheduled\", 1h, 1h, 0h, \"\", \"\",\n        \"DNS tunnelling\", \"Analytics rule\", \"Scheduled\", 1h, 1d, 0h, \"\", \"\",\n        \"Amazon Web Services\", \"Data connector\", \"AmazonWebServicesCloudTrail\", 6h, 0h, 75h, \"Access to the storage bucket was denied.\", \"Failure\",\n        \"Microsoft Entra ID\", \"Data connector\", \"AzureActiveDirectory\", 6h, 0h, 0h, \"\", \"\",\n        \"Open a ticket\", \"Playbook\", \"\", 4h, 0h, 6h, \"The connection to the ticket system has expired.\", \"Failure\",\n        \"Add user details\", \"Playbook\", \"\", 2h, 0h, 0h, \"\", \"\",\n        \"Assign high severity incidents\", \"Automation rule\", \"\", 3h, 0h, 0h, \"\", \"\",\n        \"Close backup account incidents\", \"Automation rule\", \"\", 8h, 0h, 0h, \"\", \"\",\n        \"Tag incidents on privileged accounts\", \"Automation rule\", \"\", 2h, 0h, 5h, \"The playbook Add user details could not be started: missing permissions.\", \"Failure\"\n    ]\n    | extend Runs = range(0, toint(iff(Every < 1h, 2d, 7d) / Every) - 1)\n    | mv-expand Run = Runs to typeof(long)\n    | extend TimeGenerated = bin(T0, 1h) - Run * Every - 3m\n    | extend Failed = FailFrom > 0h and TimeGenerated > T0 - FailFrom\n    | project TimeGenerated, OperationName = case(Type == \"Analytics rule\", \"Scheduled analytics rule run\", Type == \"Playbook\", \"Playbook was triggered\", Type == \"Automation rule\", \"Automation rule run\", \"Data fetch status change\"), SentinelResourceId = Name, SentinelResourceName = Name, Status = iff(Failed, \"Failure\", \"Success\"), Description = iff(Failed, Why, \"\"), Reason = \"\", SentinelResourceType = Type, SentinelResourceKind = Kind, ExtendedProperties = iff(Type in (\"Playbook\", \"Automation rule\"), bag_pack(\"IncidentNumber\", tostring(5231 - Run * 3), \"TriggeredOn\", \"Incident\"), bag_pack(\"QueryPeriod\", tostring(Look), \"QueryFrequency\", tostring(Every), \"RuleId\", Name)));\nlet SampleRuleText = (Table:string, Body:string) { strcat(Table, \"\\n| where TimeGenerated > ago(1h)\\n\", Body) };\nlet SentinelAudit = materialize(\n    datatable(Hours:real, Who:string, Ip:string, Rule:string, Verb:string, Before:dynamic, After:dynamic)[\n        3.1, \"tom.reyes@example.com\", \"203.0.113.77\", \"Connection to a known bad address\", \"Write\", dynamic({\"enabled\": true, \"suppressionEnabled\": false, \"severity\": \"High\"}), dynamic({\"enabled\": true, \"suppressionEnabled\": true, \"severity\": \"High\"}),\n        7.4, \"tom.reyes@example.com\", \"203.0.113.77\", \"Mass download from SharePoint\", \"Write\", dynamic({\"enabled\": true, \"severity\": \"Medium\"}), dynamic({\"enabled\": false, \"severity\": \"Medium\"}),\n        9.2, \"noor.malik@example.com\", \"192.0.2.10\", \"Rare process on a server\", \"Write\", dynamic({\"enabled\": true, \"severity\": \"Low\", \"query\": \"DeviceProcessEvents\\n| where TimeGenerated > ago(1h)\\n| where DeviceName startswith \\\"SRV-\\\"\\n| summarize Runs = count() by FileName, InitiatingProcessAccountName\\n| where Runs < 3\"}), dynamic({\"enabled\": true, \"severity\": \"Low\", \"query\": \"DeviceProcessEvents\\n| where TimeGenerated > ago(1h)\\n| where DeviceName startswith \\\"SRV-\\\"\\n| where ProcessUser !in~ (\\\"svc-backup\\\")\\n| summarize Runs = count() by FileName, ProcessUser\\n| where Runs < 3\"}),\n        31.0, \"amelia.stone@example.com\", \"192.0.2.11\", \"Impossible travel\", \"Write\", dynamic({\"enabled\": true, \"severity\": \"Medium\", \"triggerThreshold\": 0}), dynamic({\"enabled\": true, \"severity\": \"Medium\", \"triggerThreshold\": 3}),\n        54.0, \"jonas.berg@example.com\", \"192.0.2.12\", \"Brute force against RDP\", \"Write\", dynamic({\"enabled\": true, \"severity\": \"Medium\", \"queryFrequency\": \"PT1H\"}), dynamic({\"enabled\": true, \"severity\": \"Low\", \"queryFrequency\": \"PT1H\"}),\n        76.0, \"terraform-deploy\", \"192.0.2.30\", \"Password spray against many accounts\", \"Write\", dynamic({\"enabled\": true, \"severity\": \"Medium\", \"queryPeriod\": \"PT1H\", \"query\": \"SigninLogs\\n| where ResultType in (\\\"50126\\\", \\\"50053\\\")\\n| summarize Accounts = dcount(UserPrincipalName) by IPAddress\\n| where Accounts > 20\"}), dynamic({\"enabled\": true, \"severity\": \"Medium\", \"queryPeriod\": \"PT1H\", \"query\": \"SigninLogs\\n| where ResultType in (\\\"50126\\\", \\\"50053\\\", \\\"50055\\\")\\n| summarize Accounts = dcount(UserPrincipalName) by IPAddress\\n| where Accounts > 10\"}),\n        76.0, \"terraform-deploy\", \"192.0.2.30\", \"New local administrator on a device\", \"Write\", dynamic(null), dynamic({\"enabled\": true, \"severity\": \"Medium\"}),\n        76.1, \"terraform-deploy\", \"192.0.2.30\", \"DNS tunnelling\", \"Write\", dynamic(null), dynamic({\"enabled\": true, \"severity\": \"Medium\"}),\n        120.5, \"diego.luna@example.com\", \"192.0.2.13\", \"Sign-in from a country new to the user\", \"Write\", dynamic({\"enabled\": true, \"severity\": \"Medium\", \"query\": \"SigninLogs\\n| where ResultType == 0\\n| join kind=leftanti Known on UserPrincipalName, Location\"}), dynamic({\"enabled\": true, \"severity\": \"Medium\", \"query\": \"SigninLogs\\n| where ResultType == 0\\n| where IPAddress != \\\"192.0.2.44\\\"\\n| join kind=leftanti Known on UserPrincipalName, Location\"}),\n        170.0, \"terraform-deploy\", \"192.0.2.30\", \"Legacy VPN sign-in\", \"Delete\", dynamic({\"enabled\": false, \"severity\": \"Low\"}), dynamic(null),\n        260.0, \"jonas.berg@example.com\", \"192.0.2.12\", \"Inbox rule hides or forwards mail\", \"Write\", dynamic({\"enabled\": false, \"severity\": \"Medium\"}), dynamic({\"enabled\": true, \"severity\": \"Medium\"}),\n        410.0, \"terraform-deploy\", \"192.0.2.30\", \"Privileged role assigned outside PIM\", \"Write\", dynamic({\"enabled\": true, \"severity\": \"Medium\"}), dynamic({\"enabled\": true, \"severity\": \"High\"})\n    ]\n    | project TimeGenerated = T0 - Hours * 1h, OperationName = strcat(\"Microsoft.SecurityInsights/alertRules/\", Verb), SentinelResourceId = Rule, SentinelResourceName = Rule, Status = \"Success\", Description = iff(Verb == \"Delete\", \"Delete analytics rule.\", \"Create or update analytics rule.\"), SentinelResourceType = \"Analytic Rule\", SentinelResourceKind = \"Scheduled\", ExtendedProperties = bag_pack(\"CallerName\", Who, \"CallerIpAddress\", Ip, \"ResourceDisplayName\", Rule, \"OriginalResourceState\", tostring(bag_pack(\"properties\", Before)), \"UpdatedResourceState\", tostring(bag_pack(\"properties\", After))));\nlet RuleText = datatable(Rule:string, Tactics:dynamic, Ids:dynamic, Query:string)[\n    \"Rare process on a server\", dynamic([\"Execution\"]), dynamic([\"T1059\"]), \"DeviceProcessEvents | join SecurityEvent\",\n    \"Impossible travel\", dynamic([\"InitialAccess\"]), dynamic([\"T1078\"]), \"SigninLogs\",\n    \"Brute force against RDP\", dynamic([\"CredentialAccess\"]), dynamic([\"T1110\"]), \"SecurityEvent\",\n    \"Password spray against many accounts\", dynamic([\"CredentialAccess\"]), dynamic([\"T1110\"]), \"SigninLogs | union AADNonInteractiveUserSignInLogs\",\n    \"Sign-in from a country new to the user\", dynamic([\"InitialAccess\"]), dynamic([\"T1078\"]), \"SigninLogs\",\n    \"Inbox rule hides or forwards mail\", dynamic([\"Collection\", \"DefenseEvasion\"]), dynamic([\"T1114\", \"T1564\"]), \"OfficeActivity\",\n    \"Mass download from SharePoint\", dynamic([\"Exfiltration\"]), dynamic([\"T1567\"]), \"OfficeActivity\",\n    \"Connection to a known bad address\", dynamic([\"CommandAndControl\"]), dynamic([\"T1071\"]), \"CommonSecurityLog | union DeviceNetworkEvents | join ThreatIntelIndicators\",\n    \"Privileged role assigned outside PIM\", dynamic([\"PrivilegeEscalation\", \"Persistence\"]), dynamic([\"T1098\"]), \"AuditLogs\",\n    \"MFA method added after a risky sign-in\", dynamic([\"Persistence\"]), dynamic([\"T1556\", \"T1098\"]), \"AuditLogs | join SigninLogs\",\n    \"New local administrator on a device\", dynamic([\"PrivilegeEscalation\"]), dynamic([\"T1136\"]), \"DeviceEvents\",\n    \"DNS tunnelling\", dynamic([\"CommandAndControl\"]), dynamic([\"T1071\"]), \"DnsEvents\"];\n\nlet Delays = datatable(Table:string, Late:real, Seen:long)[\"SigninLogs\", 9.4, 41000, \"AADNonInteractiveUserSignInLogs\", 11.2, 260000, \"AuditLogs\", 6.1, 3100, \"OfficeActivity\", 31.0, 18000, \"AzureActivity\", 8.3, 900, \"SecurityEvent\", 2.2, 310000, \"Syslog\", 1.1, 90000, \"DeviceProcessEvents\", 6.8, 150000, \"DeviceNetworkEvents\", 7.9, 120000, \"DeviceFileEvents\", 7.1, 80000, \"EmailEvents\", 5.2, 9000, \"CloudAppEvents\", 12.5, 21000, \"IdentityLogonEvents\", 6.6, 15000, \"AzureDiagnostics\", 3.9, 70000];\n\nlet Senders = datatable(Table:string, Sender:string, Product:string, Base:real, Night:real, Silent:timespan)[\n    \"CommonSecurityLog\", \"fw-edge-01\", \"Palo Alto Networks PAN-OS\", 41000, 0.4, 5h, \"CommonSecurityLog\", \"fw-edge-02\", \"Palo Alto Networks PAN-OS\", 38000, 0.4, 5h, \"CommonSecurityLog\", \"proxy-01\", \"Zscaler NSSWeblog\", 52000, 0.1, 5h,\n    \"Syslog\", \"lnx-web-01\", \"Syslog\", 900, 0.7, 0h, \"Syslog\", \"lnx-web-02\", \"Syslog\", 880, 0.7, 52h, \"Syslog\", \"lnx-db-01\", \"Syslog\", 400, 0.9, 0h, \"Syslog\", \"vpn-gw-01\", \"Syslog\", 2100, 0.2, 0h,\n    \"SecurityEvent\", \"dc-01\", \"Windows security events\", 14000, 0.5, 0h, \"SecurityEvent\", \"dc-02\", \"Windows security events\", 12500, 0.5, 26h, \"SecurityEvent\", \"fin-sql-02\", \"Windows security events\", 2100, 0.6, 0h, \"SecurityEvent\", \"bkp-01\", \"Windows security events\", 1900, 1.0, 0h,\n    \"SecurityEvent\", \"srv-118\", \"Windows security events\", 1300, 0.6, 0h, \"SecurityEvent\", \"srv-125\", \"Windows security events\", 1250, 0.6, 0h, \"AzureDiagnostics\", \"kv-payments\", \"AuditEvent\", 160, 0.5, 0h, \"AzureDiagnostics\", \"sql-finance\", \"SQLSecurityAuditEvents\", 720, 0.5, 0h, \"AWSCloudTrail\", \"111122223333\", \"AWS account\", 800, 0.6, 75h]\n    | extend Key = 1\n    | join kind=inner (range Hour from bin(T0, 1h) - 7d to bin(T0, 1h) - 1h step 1h | extend Key = 1) on Key\n    | where Hour < T0 - Silent\n    | project Table, Sender, Product, Hour, Records = tolong(Base * iff(hourofday(Hour) between (7 .. 19), 1.0, Night) * (0.9 + hash(strcat(Sender, Hour), 20) / 100.0));\n"
+                }
+              },
+              {
+                "criteriaContext": {
+                  "operator": "Default",
+                  "resultValType": "static",
+                  "resultVal": "let IsSample = false;\nlet T0 = now();\nlet Usage = union isfuzzy=true (datatable(TimeGenerated:datetime, DataType:string, Quantity:real, IsBillable:bool, Plan:string, Solution:string)[]), (Usage);\nlet SentinelHealth = union isfuzzy=true (datatable(TimeGenerated:datetime, OperationName:string, SentinelResourceId:string, SentinelResourceName:string, Status:string, Description:string, Reason:string, SentinelResourceType:string, SentinelResourceKind:string, ExtendedProperties:dynamic)[]), (SentinelHealth);\nlet SentinelAudit = union isfuzzy=true (datatable(TimeGenerated:datetime, OperationName:string, SentinelResourceId:string, SentinelResourceName:string, Status:string, Description:string, SentinelResourceType:string, SentinelResourceKind:string, ExtendedProperties:dynamic)[]), (SentinelAudit);\nlet SecurityAlert = union isfuzzy=true (datatable(TimeGenerated:datetime, StartTime:datetime, SystemAlertId:string, AlertName:string, DisplayName:string, AlertSeverity:string, Description:string, ProductName:string, ProviderName:string, Tactics:string, Techniques:string, Entities:string, ExtendedProperties:string, Status:string)[]), (SecurityAlert);\nlet Took = (d:timespan) { case(isnull(d), \"\", d < 1m, \"< 1 min\", d < 1h, strcat(toint(d / 1m), \" min\"), d < 1d, strcat(toint(d / 1h), \" h\", iff(d % 1h < 1m, \"\", strcat(\" \", toint((d % 1h) / 1m), \" min\"))), strcat(toint(d / 1d), \" d\", iff(d % 1d < 1h, \"\", strcat(\" \", toint((d % 1d) / 1h), \" h\")))) };\nlet Pad = (n:long) { substring(strcat(\"00\", n), strlen(strcat(\"00\", n)) - 3) };\nlet Thousands = (n:long) { case(n < 1000, tostring(n), n < 1000000, strcat(n / 1000, \",\", Pad(n % 1000)), strcat(n / 1000000, \",\", Pad(n / 1000 % 1000), \",\", Pad(n % 1000))) };\nlet Clock = (t:datetime) { format_datetime(datetime_utc_to_local(t, Zone), \"HH:mm\") };\nlet Day = (t:datetime) { strcat(dynamic([\"Sun\",\"Mon\",\"Tue\",\"Wed\",\"Thu\",\"Fri\",\"Sat\"])[toint(dayofweek(datetime_utc_to_local(t, Zone)) / 1d)], \" \", dayofmonth(datetime_utc_to_local(t, Zone)), \" \", dynamic([\"Jan\",\"Feb\",\"Mar\",\"Apr\",\"May\",\"Jun\",\"Jul\",\"Aug\",\"Sep\",\"Oct\",\"Nov\",\"Dec\"])[monthofyear(datetime_utc_to_local(t, Zone)) - 1]) };\nlet Some = (n:long, one:string, many:string) { strcat(n, \" \", iff(n == 1, one, many)) };\nlet Both = (a:string, b:string) { case(isempty(a), b, isempty(b), a, strcat(a, \". \", b)) };\nlet OwnerOf = (o:dynamic) { coalesce(tostring(o.assignedTo), tostring(o.userPrincipalName), tostring(o.email)) };\n\n// The query of each rule, from its last alert or its last recorded change.\nlet RuleText = materialize(union isfuzzy=true\n    (SecurityAlert\n        | where TimeGenerated > T0 - 90d and ProductName has \"Sentinel\"\n        | extend X = parse_json(ExtendedProperties)\n        | where isnotempty(X.Query)\n        | project At = TimeGenerated, Rule = coalesce(trim(@'[\\[\\]\"\\s]+', tostring(X[\"Analytic Rule Name\"])), AlertName), Query = tostring(X.Query), Tactics = split(replace_string(Tactics, \" \", \"\"), \",\"), Ids = extract_all(@\"(T\\d{4})\", Techniques)),\n    (SentinelAudit\n        | where TimeGenerated > T0 - 90d and OperationName has \"alertRules\"\n        | extend After = parse_json(tostring(todynamic(ExtendedProperties).UpdatedResourceState)).properties\n        | where isnotempty(After.query)\n        | project At = TimeGenerated, Rule = coalesce(SentinelResourceName, tostring(After.displayName)), Query = tostring(After.query), Tactics = todynamic(After.tactics), Ids = extract_all(@\"(T\\d{4})\", tostring(After.techniques)))\n    | summarize arg_max(At, Query, Tactics, Ids) by Rule);\n\n// Ingestion delay over the last six hours, in minutes.\nlet Delays = union isfuzzy=true\n    (datatable(Late:real, Seen:long, Table:string)[]),\n    (SigninLogs | where TimeGenerated > T0 - 6h | summarize Late = percentile((ingestion_time() - TimeGenerated) / 1m, 95), Seen = count() | extend Table = \"SigninLogs\"),\n    (AADNonInteractiveUserSignInLogs | where TimeGenerated > T0 - 6h | summarize Late = percentile((ingestion_time() - TimeGenerated) / 1m, 95), Seen = count() | extend Table = \"AADNonInteractiveUserSignInLogs\"),\n    (AuditLogs | where TimeGenerated > T0 - 6h | summarize Late = percentile((ingestion_time() - TimeGenerated) / 1m, 95), Seen = count() | extend Table = \"AuditLogs\"),\n    (OfficeActivity | where TimeGenerated > T0 - 6h | summarize Late = percentile((ingestion_time() - TimeGenerated) / 1m, 95), Seen = count() | extend Table = \"OfficeActivity\"),\n    (AzureActivity | where TimeGenerated > T0 - 6h | summarize Late = percentile((ingestion_time() - TimeGenerated) / 1m, 95), Seen = count() | extend Table = \"AzureActivity\"),\n    (SecurityEvent | where TimeGenerated > T0 - 6h | summarize Late = percentile((ingestion_time() - TimeGenerated) / 1m, 95), Seen = count() | extend Table = \"SecurityEvent\"),\n    (WindowsEvent | where TimeGenerated > T0 - 6h | summarize Late = percentile((ingestion_time() - TimeGenerated) / 1m, 95), Seen = count() | extend Table = \"WindowsEvent\"),\n    (Syslog | where TimeGenerated > T0 - 6h | summarize Late = percentile((ingestion_time() - TimeGenerated) / 1m, 95), Seen = count() | extend Table = \"Syslog\"),\n    (CommonSecurityLog | where TimeGenerated > T0 - 6h | summarize Late = percentile((ingestion_time() - TimeGenerated) / 1m, 95), Seen = count() | extend Table = \"CommonSecurityLog\"),\n    (DeviceProcessEvents | where TimeGenerated > T0 - 6h | summarize Late = percentile((ingestion_time() - TimeGenerated) / 1m, 95), Seen = count() | extend Table = \"DeviceProcessEvents\"),\n    (DeviceNetworkEvents | where TimeGenerated > T0 - 6h | summarize Late = percentile((ingestion_time() - TimeGenerated) / 1m, 95), Seen = count() | extend Table = \"DeviceNetworkEvents\"),\n    (DeviceFileEvents | where TimeGenerated > T0 - 6h | summarize Late = percentile((ingestion_time() - TimeGenerated) / 1m, 95), Seen = count() | extend Table = \"DeviceFileEvents\"),\n    (DeviceEvents | where TimeGenerated > T0 - 6h | summarize Late = percentile((ingestion_time() - TimeGenerated) / 1m, 95), Seen = count() | extend Table = \"DeviceEvents\"),\n    (DeviceLogonEvents | where TimeGenerated > T0 - 6h | summarize Late = percentile((ingestion_time() - TimeGenerated) / 1m, 95), Seen = count() | extend Table = \"DeviceLogonEvents\"),\n    (EmailEvents | where TimeGenerated > T0 - 6h | summarize Late = percentile((ingestion_time() - TimeGenerated) / 1m, 95), Seen = count() | extend Table = \"EmailEvents\"),\n    (UrlClickEvents | where TimeGenerated > T0 - 6h | summarize Late = percentile((ingestion_time() - TimeGenerated) / 1m, 95), Seen = count() | extend Table = \"UrlClickEvents\"),\n    (CloudAppEvents | where TimeGenerated > T0 - 6h | summarize Late = percentile((ingestion_time() - TimeGenerated) / 1m, 95), Seen = count() | extend Table = \"CloudAppEvents\"),\n    (IdentityLogonEvents | where TimeGenerated > T0 - 6h | summarize Late = percentile((ingestion_time() - TimeGenerated) / 1m, 95), Seen = count() | extend Table = \"IdentityLogonEvents\"),\n    (IdentityDirectoryEvents | where TimeGenerated > T0 - 6h | summarize Late = percentile((ingestion_time() - TimeGenerated) / 1m, 95), Seen = count() | extend Table = \"IdentityDirectoryEvents\"),\n    (AWSCloudTrail | where TimeGenerated > T0 - 6h | summarize Late = percentile((ingestion_time() - TimeGenerated) / 1m, 95), Seen = count() | extend Table = \"AWSCloudTrail\"),\n    (AzureDiagnostics | where TimeGenerated > T0 - 6h | summarize Late = percentile((ingestion_time() - TimeGenerated) / 1m, 95), Seen = count() | extend Table = \"AzureDiagnostics\");\n\n// Records per host or appliance and hour, last seven days.\nlet Senders = union isfuzzy=true\n    (datatable(Hour:datetime, Sender:string, Product:string, Records:long, Table:string)[]),\n    (CommonSecurityLog | where TimeGenerated > T0 - 7d | summarize Records = count() by Hour = bin(TimeGenerated, 1h), Sender = tostring(coalesce(DeviceName, Computer)), Product = tostring(strcat(DeviceVendor, \" \", DeviceProduct)) | extend Table = \"CommonSecurityLog\"),\n    (Syslog | where TimeGenerated > T0 - 7d | summarize Records = count() by Hour = bin(TimeGenerated, 1h), Sender = tostring(coalesce(HostName, Computer)), Product = tostring(\"Syslog\") | extend Table = \"Syslog\"),\n    (SecurityEvent | where TimeGenerated > T0 - 7d | summarize Records = count() by Hour = bin(TimeGenerated, 1h), Sender = tostring(Computer), Product = tostring(\"Windows security events\") | extend Table = \"SecurityEvent\"),\n    (WindowsEvent | where TimeGenerated > T0 - 7d | summarize Records = count() by Hour = bin(TimeGenerated, 1h), Sender = tostring(Computer), Product = tostring(\"Windows forwarded events\") | extend Table = \"WindowsEvent\"),\n    (Event | where TimeGenerated > T0 - 7d | summarize Records = count() by Hour = bin(TimeGenerated, 1h), Sender = tostring(Computer), Product = tostring(\"Windows event logs\") | extend Table = \"Event\"),\n    (DnsEvents | where TimeGenerated > T0 - 7d | summarize Records = count() by Hour = bin(TimeGenerated, 1h), Sender = tostring(Computer), Product = tostring(\"DNS server\") | extend Table = \"DnsEvents\"),\n    (W3CIISLog | where TimeGenerated > T0 - 7d | summarize Records = count() by Hour = bin(TimeGenerated, 1h), Sender = tostring(Computer), Product = tostring(\"IIS\") | extend Table = \"W3CIISLog\"),\n    (AzureDiagnostics | where TimeGenerated > T0 - 7d | summarize Records = count() by Hour = bin(TimeGenerated, 1h), Sender = tostring(Resource), Product = tostring(Category) | extend Table = \"AzureDiagnostics\"),\n    (AWSCloudTrail | where TimeGenerated > T0 - 7d | summarize Records = count() by Hour = bin(TimeGenerated, 1h), Sender = tostring(RecipientAccountId), Product = tostring(\"AWS account\") | extend Table = \"AWSCloudTrail\");\n"
+                }
+              }
+            ]
+          }
+        ],
+        "style": "pills",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces"
+      },
+      "name": "settings"
+    },
+    {
+      "type": 1,
+      "content": {
+        "json": "**Sample data**: all names, devices and addresses are invented. Set **Data** to **Live** to query the workspace.",
+        "style": "upsell"
+      },
+      "name": "sample banner",
+      "conditionalVisibility": {
+        "parameterName": "Data",
+        "comparison": "isEqualTo",
+        "value": "sample"
+      }
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "### Definitions\n- **Stopped**: silent for longer than twice the longest usual gap, at least three hours. The usual gap comes from the last 30 days of each table.\n- **Below normal, above normal**: less than half, or more than double, the usual volume for this weekday.\n- **Ingestion delay**: time within which 95% of records arrive, over the last six hours.\n- **Late data**: the ingestion delay is longer than the overlap between the rule's lookback and its frequency, so late records are not evaluated.\n- **Partial data**: at least one table the rule reads has stopped.\n- **Not evaluated**: the query of the rule has not been seen in an alert or in the audit log.\n\nVolumes come from the **Usage** table, which is up to two hours behind."
+            },
+            "name": "help text"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nunion isfuzzy=true\n    (Usage | summarize Rows = count(), Newest = max(TimeGenerated) | extend Table = \"Usage\", [\"Used for\"] = \"Volume per table\", [\"How to connect\"] = \"Created with the workspace\"),\n    (SentinelHealth | summarize Rows = count(), Newest = max(TimeGenerated) | extend Table = \"SentinelHealth\", [\"Used for\"] = \"Rule and connector runs\", [\"How to connect\"] = \"Sentinel settings, Auditing and health monitoring\"),\n    (SentinelAudit | summarize Rows = count(), Newest = max(TimeGenerated) | extend Table = \"SentinelAudit\", [\"Used for\"] = \"Queries of changed rules\", [\"How to connect\"] = \"Sentinel settings, Auditing and health monitoring\"),\n    (SecurityAlert | summarize Rows = count(), Newest = max(TimeGenerated) | extend Table = \"SecurityAlert\", [\"Used for\"] = \"Queries of rules with alerts\", [\"How to connect\"] = \"Enable analytics rules\")\n| extend State = case(Rows == 0, \"No data\", Newest < T0 - 1d, \"Stale\", \"Receiving\")\n| project Table, State, Newest, [\"Used for\"], [\"How to connect\"]\n| order by State desc, Table asc",
+              "size": 4,
+              "title": "Tables used, last 7 days",
+              "timeContext": {
+                "durationMs": 604800000
+              },
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "State",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Receiving",
+                          "representation": "success",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Stale",
+                          "representation": "2",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "No data",
+                          "representation": "disabled",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": "Blank",
+                          "text": "{0}{1}"
+                        }
+                      ],
+                      "customColumnWidthSetting": "16ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Table",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "26ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Newest",
+                    "formatter": 6,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "22ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Used for",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "42ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "How to connect",
+                    "formatter": 1
+                  }
+                ],
+                "rowLimit": 250,
+                "labelSettings": [
+                  {
+                    "columnId": "State",
+                    "label": "Status"
+                  },
+                  {
+                    "columnId": "Newest",
+                    "label": "Last record"
+                  }
+                ]
+              }
+            },
+            "name": "sources"
+          }
+        ]
+      },
+      "name": "help",
+      "conditionalVisibility": {
+        "parameterName": "Help",
+        "comparison": "isEqualTo",
+        "value": "on"
+      },
+      "styleSettings": {
+        "showBorder": true
+      }
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Areas = (t:string) { case(\n    t startswith \"Device\", \"Devices\",\n    t startswith \"Email\" or t startswith \"UrlClick\", \"Email\",\n    t startswith \"Identity\" or t startswith \"AAD\" or t in (\"SigninLogs\", \"AuditLogs\", \"MicrosoftGraphActivityLogs\", \"BehaviorAnalytics\"), \"Identity\",\n    t in (\"OfficeActivity\", \"CloudAppEvents\", \"CopilotActivity\", \"PowerBIActivity\"), \"Microsoft 365\",\n    t startswith \"Security\" or t startswith \"Sentinel\" or t startswith \"ThreatIntel\" or t startswith \"Alert\" or t startswith \"Behavior\", \"Sentinel\",\n    t startswith \"Azure\" or t startswith \"AZFW\" or t startswith \"Storage\" or t startswith \"Container\" or t startswith \"Kube\" or t startswith \"AKS\" or t startswith \"App\", \"Azure\",\n    t startswith \"AWS\" or t startswith \"GCP\" or t startswith \"Okta\", \"Other clouds\",\n    t in (\"SecurityEvent\", \"WindowsEvent\", \"Event\", \"Syslog\", \"CommonSecurityLog\", \"DnsEvents\", \"W3CIISLog\", \"Heartbeat\", \"Perf\"), \"Servers and network\",\n    t endswith \"_CL\", \"Custom\", \"Other\") };\nlet ToTime = (h:real) { Took(h * 1h) };\nlet Hours = materialize(Usage | where TimeGenerated > T0 - 30d | summarize Mb = sum(Quantity) by Table = DataType, Hour = bin(TimeGenerated, 1h));\nlet Newest = toscalar(Hours | summarize max(Hour));\nlet Tables = materialize(Hours\n    | sort by Table asc, Hour asc\n    | extend Gap = iff(prev(Table) == Table, (Hour - prev(Hour)) / 1h - 1.0, 0.0), Back = toint((Newest - Hour) / 1d)\n    | summarize Last = max(Hour), UsualGap = percentile(Gap, 99), Today = sumif(Mb, Back == 0), Total = sum(Mb), Days = dcount(Back),\n        W1 = sumif(Mb, Back == 7), W2 = sumif(Mb, Back == 14), W3 = sumif(Mb, Back == 21) by Table\n    | extend Quiet = (Newest - Last) / 1h\n    | extend Weeks = array_sort_asc(set_difference(pack_array(W1, W2, W3), dynamic([0])))\n    | extend Usual = coalesce(todouble(Weeks[toint(array_length(Weeks) / 2)]), 0.0)\n    | join kind=leftouter (Delays | where Seen > 0) on Table\n    | extend State = case(Quiet >= max_of(3.0, 2.0 * UsualGap + 2.0), \"Stopped\", Usual > 5 and Today < 0.5 * Usual, \"Below normal\", Usual > 5 and Today > 2.0 * Usual, \"Above normal\", \"Normal\")\n    | project Table, Area = Areas(Table), State, Last, Quiet, UsualGap, Today, Usual, Total, Days, Late);\nlet Known = dynamic([\"SigninLogs\",\"AADNonInteractiveUserSignInLogs\",\"AADServicePrincipalSignInLogs\",\"AADManagedIdentitySignInLogs\",\"AADUserRiskEvents\",\"AuditLogs\",\"OfficeActivity\",\"AzureActivity\",\"SecurityEvent\",\"WindowsEvent\",\"Event\",\"Syslog\",\"CommonSecurityLog\",\"SecurityAlert\",\"SecurityIncident\",\"DeviceProcessEvents\",\"DeviceNetworkEvents\",\"DeviceFileEvents\",\"DeviceRegistryEvents\",\"DeviceImageLoadEvents\",\"DeviceLogonEvents\",\"DeviceEvents\",\"DeviceInfo\",\"EmailEvents\",\"EmailUrlInfo\",\"EmailAttachmentInfo\",\"EmailPostDeliveryEvents\",\"UrlClickEvents\",\"IdentityInfo\",\"IdentityLogonEvents\",\"IdentityQueryEvents\",\"IdentityDirectoryEvents\",\"CloudAppEvents\",\"BehaviorAnalytics\",\"ThreatIntelligenceIndicator\",\"ThreatIntelIndicators\",\"AzureDiagnostics\",\"StorageBlobLogs\",\"AWSCloudTrail\",\"AWSGuardDuty\",\"GCPAuditLogs\",\"OktaSSO\",\"DnsEvents\",\"W3CIISLog\",\"AZFWApplicationRule\",\"AZFWNetworkRule\",\"AZFWIdpsSignature\",\"AZFWThreatIntel\",\"MicrosoftGraphActivityLogs\",\"CopilotActivity\"]);\nlet Present = toscalar(Tables | summarize make_set(Table, 2000));\nlet Alive = toscalar(Tables | where State != \"Stopped\" and Quiet < 72 | summarize make_set(Table, 2000));\nlet Runs = materialize(SentinelHealth\n    | where TimeGenerated > T0 - 30d and SentinelResourceType =~ \"Analytics rule\"\n    | extend Every = totimespan(tostring(ExtendedProperties.QueryFrequency)), Look = totimespan(tostring(ExtendedProperties.QueryPeriod))\n    | summarize LastGood = maxif(TimeGenerated, Status =~ \"Success\"), Failed = countif(Status !~ \"Success\"), arg_max(TimeGenerated, Status, Description, Reason, Every, Look, SentinelResourceKind) by Rule = SentinelResourceName\n    | project-rename LastRun = TimeGenerated);\nlet Reads = materialize(RuleText\n    | extend Words = extract_all(@\"\\b([A-Z][A-Za-z0-9_]{3,60})\\b\", replace_regex(Query, @\"//[^\\n]*\", \"\"))\n    | extend Needs = set_intersect(Words, set_union(Known, Present))\n    | project Rule, Tactics, Ids, Needs);\nlet Rules = materialize(Runs\n    | join kind=leftouter Reads on Rule\n    | extend Needs = iff(coalesce(array_length(Needs), 0) > 0, Needs, dynamic([\"\"]))\n    | mv-expand Table = Needs to typeof(string)\n    | join kind=leftouter (Tables | project Table, Feed = State, Late) on Table\n    | extend Gone = Table != \"\" and (Feed == \"Stopped\" or isempty(Feed))\n    | summarize take_any(LastRun, LastGood, Failed, Status, Description, Reason, Every, Look, SentinelResourceKind), Silent = make_set_if(Table, Gone), Reading = countif(Table != \"\"), (Worst, Slow) = arg_max(Late, Table) by Rule\n    | extend Overlap = Look - Every\n    | extend State = case(\n        Status !~ \"Success\", \"Failing\",\n        LastRun < Newest - max_of(4 * Every, 4h), \"Not running\",\n        Reading > 0 and array_length(Silent) == Reading, \"No data\",\n        array_length(Silent) > 0, \"Partial data\",\n        SentinelResourceKind =~ \"Scheduled\" and isnotempty(Slow) and Every <= 1d and Worst * 1m > Overlap and (Worst * 1m) / Every > 0.05, \"Late data\",\n        Reading == 0, \"Not evaluated\",\n        \"Healthy\"));\n\nlet Connectors = materialize(SentinelHealth\n    | where TimeGenerated > T0 - 30d and SentinelResourceType =~ \"Data connector\"\n    | extend Bad = Status !in~ (\"Success\", \"Informational\")\n    | summarize Runs = count(), Failed = countif(Bad), LastGood = maxif(TimeGenerated, not(Bad)), arg_max(TimeGenerated, Bad, Status, Description, Reason) by Name = SentinelResourceName, Kind = SentinelResourceKind\n    | extend State = case(not(Bad), \"Healthy\", Status has \"Partial\", \"Partial\", \"Failing\"));\n\nlet Stopped = Tables | where State == \"Stopped\" and Total > 0.01 | order by Total desc;\nlet Volume = Tables | where State in (\"Below normal\", \"Above normal\") | order by Total desc;\nlet Monitored = toscalar(Runs | count) > 0;\nlet Checks = union\n    (Stopped | summarize N = count(), L = make_list(strcat(Table, \" (\", ToTime(Quiet), \")\"), 6)\n        | project O = 1, State = iff(N > 0, \"Critical\", \"Healthy\"), Check = \"Tables\", Result = strcat(toscalar(Tables | where State != \"Stopped\" | count), \" receiving, \", N, \" stopped\"), Details = strcat_array(L, \", \")),\n    (Volume | summarize N = count(), L = make_list(strcat(Table, \" \", toint(100.0 * Today / Usual), \"%\"), 6)\n        | project O = 2, State = iff(N > 0, \"Warning\", \"Healthy\"), Check = \"Volume, last 24 hours\", Result = iff(N == 0, \"Normal\", strcat(Some(N, \"table\", \"tables\"), \" outside the normal range\")), Details = iff(N == 0, \"\", strcat(strcat_array(L, \", \"), \" of the usual volume\"))),\n    (Connectors | summarize N = count(), Bad = countif(State != \"Healthy\"), L = make_list_if(strcat(Name, \": \", coalesce(Description, Reason)), State != \"Healthy\", 4)\n        | project O = 3, State = case(N == 0, \"Info\", Bad > 0, \"Critical\", \"Healthy\"), Check = \"Connectors\", Result = iff(N == 0, \"No health records\", strcat(Bad, \" of \", N, \" failing\")), Details = strcat_array(L, \" \")),\n    (Rules | where State in (\"Failing\", \"Not running\") | order by LastGood asc | summarize N = count(), L = make_list(strcat(Rule, \" (\", ToTime((T0 - coalesce(LastGood, LastRun)) / 1h), \")\"), 4)\n        | project O = 4, State = case(not(Monitored), \"Info\", N > 0, \"Critical\", \"Healthy\"), Check = \"Analytics rules not running\", Result = iff(Monitored, tostring(N), \"No health records\"), Details = strcat_array(L, \", \")),\n    (Rules | where State in (\"No data\", \"Partial data\") | summarize N = count(), L = make_list(strcat(Rule, \" (\", strcat_array(Silent, \", \"), \")\"), 4)\n        | project O = 5, State = case(not(Monitored), \"Info\", N > 0, \"Warning\", \"Healthy\"), Check = \"Rules with missing data\", Result = iff(Monitored, tostring(N), \"No health records\"), Details = strcat_array(L, \", \")),\n    (Rules | where State == \"Late data\" | summarize N = count(), L = make_list(strcat(Rule, \" (\", Slow, \", \", Took(Worst * 1m), \")\"), 4)\n        | project O = 6, State = case(not(Monitored), \"Info\", N > 0, \"Warning\", \"Healthy\"), Check = \"Rules with late data\", Result = iff(Monitored, tostring(N), \"No health records\"), Details = strcat_array(L, \", \"));\nChecks\n| order by O asc\n| project State, Check, Result, Details",
+        "size": 3,
+        "title": "Summary",
+        "timeContext": {
+          "durationMs": 2592000000
+        },
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "{Workspace}"
+        ],
+        "visualization": "table",
+        "gridSettings": {
+          "formatters": [
+            {
+              "columnMatch": "State",
+              "formatter": 18,
+              "formatOptions": {
+                "thresholdsOptions": "icons",
+                "thresholdsGrid": [
+                  {
+                    "operator": "==",
+                    "thresholdValue": "Critical",
+                    "representation": "4",
+                    "text": "{0}{1}"
+                  },
+                  {
+                    "operator": "==",
+                    "thresholdValue": "Warning",
+                    "representation": "2",
+                    "text": "{0}{1}"
+                  },
+                  {
+                    "operator": "==",
+                    "thresholdValue": "Healthy",
+                    "representation": "success",
+                    "text": "{0}{1}"
+                  },
+                  {
+                    "operator": "Default",
+                    "thresholdValue": null,
+                    "representation": "info",
+                    "text": "{0}{1}"
+                  }
+                ],
+                "customColumnWidthSetting": "13ch"
+              }
+            },
+            {
+              "columnMatch": "Check",
+              "formatter": 1,
+              "formatOptions": {
+                "customColumnWidthSetting": "27ch"
+              }
+            },
+            {
+              "columnMatch": "Result",
+              "formatter": 1,
+              "formatOptions": {
+                "customColumnWidthSetting": "44ch"
+              }
+            },
+            {
+              "columnMatch": "Details",
+              "formatter": 1
+            }
+          ],
+          "rowLimit": 250,
+          "labelSettings": [
+            {
+              "columnId": "State",
+              "label": "Status"
+            },
+            {
+              "columnId": "Details",
+              "label": "Details"
+            }
+          ]
+        }
+      },
+      "name": "summary",
+      "styleSettings": {
+        "margin": "0 0 8px 0"
+      }
+    },
+    {
+      "type": 11,
+      "content": {
+        "version": "LinkItem/1.0",
+        "style": "tabs",
+        "links": [
+          {
+            "id": "66527aad-b43c-5c0d-99fc-13a28e3d96d5",
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Tables",
+            "subTarget": "data",
+            "style": "link"
+          },
+          {
+            "id": "c2cb1968-41a2-5a38-9863-6330c409058d",
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Hosts and appliances",
+            "subTarget": "hosts",
+            "style": "link"
+          },
+          {
+            "id": "b62a753d-2958-51db-92fa-5312d2413ae2",
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Analytics rules",
+            "subTarget": "rules",
+            "style": "link"
+          },
+          {
+            "id": "c6ed7811-9b09-5e80-bc44-0d5df8ca949d",
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Connectors",
+            "subTarget": "runs",
+            "style": "link"
+          }
+        ]
+      },
+      "name": "tabs"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Areas = (t:string) { case(\n    t startswith \"Device\", \"Devices\",\n    t startswith \"Email\" or t startswith \"UrlClick\", \"Email\",\n    t startswith \"Identity\" or t startswith \"AAD\" or t in (\"SigninLogs\", \"AuditLogs\", \"MicrosoftGraphActivityLogs\", \"BehaviorAnalytics\"), \"Identity\",\n    t in (\"OfficeActivity\", \"CloudAppEvents\", \"CopilotActivity\", \"PowerBIActivity\"), \"Microsoft 365\",\n    t startswith \"Security\" or t startswith \"Sentinel\" or t startswith \"ThreatIntel\" or t startswith \"Alert\" or t startswith \"Behavior\", \"Sentinel\",\n    t startswith \"Azure\" or t startswith \"AZFW\" or t startswith \"Storage\" or t startswith \"Container\" or t startswith \"Kube\" or t startswith \"AKS\" or t startswith \"App\", \"Azure\",\n    t startswith \"AWS\" or t startswith \"GCP\" or t startswith \"Okta\", \"Other clouds\",\n    t in (\"SecurityEvent\", \"WindowsEvent\", \"Event\", \"Syslog\", \"CommonSecurityLog\", \"DnsEvents\", \"W3CIISLog\", \"Heartbeat\", \"Perf\"), \"Servers and network\",\n    t endswith \"_CL\", \"Custom\", \"Other\") };\nlet ToTime = (h:real) { Took(h * 1h) };\nlet Hours = materialize(Usage | where TimeGenerated > T0 - 30d | summarize Mb = sum(Quantity) by Table = DataType, Hour = bin(TimeGenerated, 1h));\nlet Newest = toscalar(Hours | summarize max(Hour));\nlet Tables = materialize(Hours\n    | sort by Table asc, Hour asc\n    | extend Gap = iff(prev(Table) == Table, (Hour - prev(Hour)) / 1h - 1.0, 0.0), Back = toint((Newest - Hour) / 1d)\n    | summarize Last = max(Hour), UsualGap = percentile(Gap, 99), Today = sumif(Mb, Back == 0), Total = sum(Mb), Days = dcount(Back),\n        W1 = sumif(Mb, Back == 7), W2 = sumif(Mb, Back == 14), W3 = sumif(Mb, Back == 21) by Table\n    | extend Quiet = (Newest - Last) / 1h\n    | extend Weeks = array_sort_asc(set_difference(pack_array(W1, W2, W3), dynamic([0])))\n    | extend Usual = coalesce(todouble(Weeks[toint(array_length(Weeks) / 2)]), 0.0)\n    | join kind=leftouter (Delays | where Seen > 0) on Table\n    | extend State = case(Quiet >= max_of(3.0, 2.0 * UsualGap + 2.0), \"Stopped\", Usual > 5 and Today < 0.5 * Usual, \"Below normal\", Usual > 5 and Today > 2.0 * Usual, \"Above normal\", \"Normal\")\n    | project Table, Area = Areas(Table), State, Last, Quiet, UsualGap, Today, Usual, Total, Days, Late);\nlet Known = dynamic([\"SigninLogs\",\"AADNonInteractiveUserSignInLogs\",\"AADServicePrincipalSignInLogs\",\"AADManagedIdentitySignInLogs\",\"AADUserRiskEvents\",\"AuditLogs\",\"OfficeActivity\",\"AzureActivity\",\"SecurityEvent\",\"WindowsEvent\",\"Event\",\"Syslog\",\"CommonSecurityLog\",\"SecurityAlert\",\"SecurityIncident\",\"DeviceProcessEvents\",\"DeviceNetworkEvents\",\"DeviceFileEvents\",\"DeviceRegistryEvents\",\"DeviceImageLoadEvents\",\"DeviceLogonEvents\",\"DeviceEvents\",\"DeviceInfo\",\"EmailEvents\",\"EmailUrlInfo\",\"EmailAttachmentInfo\",\"EmailPostDeliveryEvents\",\"UrlClickEvents\",\"IdentityInfo\",\"IdentityLogonEvents\",\"IdentityQueryEvents\",\"IdentityDirectoryEvents\",\"CloudAppEvents\",\"BehaviorAnalytics\",\"ThreatIntelligenceIndicator\",\"ThreatIntelIndicators\",\"AzureDiagnostics\",\"StorageBlobLogs\",\"AWSCloudTrail\",\"AWSGuardDuty\",\"GCPAuditLogs\",\"OktaSSO\",\"DnsEvents\",\"W3CIISLog\",\"AZFWApplicationRule\",\"AZFWNetworkRule\",\"AZFWIdpsSignature\",\"AZFWThreatIntel\",\"MicrosoftGraphActivityLogs\",\"CopilotActivity\"]);\nlet Present = toscalar(Tables | summarize make_set(Table, 2000));\nlet Alive = toscalar(Tables | where State != \"Stopped\" and Quiet < 72 | summarize make_set(Table, 2000));\nlet Runs = materialize(SentinelHealth\n    | where TimeGenerated > T0 - 30d and SentinelResourceType =~ \"Analytics rule\"\n    | extend Every = totimespan(tostring(ExtendedProperties.QueryFrequency)), Look = totimespan(tostring(ExtendedProperties.QueryPeriod))\n    | summarize LastGood = maxif(TimeGenerated, Status =~ \"Success\"), Failed = countif(Status !~ \"Success\"), arg_max(TimeGenerated, Status, Description, Reason, Every, Look, SentinelResourceKind) by Rule = SentinelResourceName\n    | project-rename LastRun = TimeGenerated);\nlet Reads = materialize(RuleText\n    | extend Words = extract_all(@\"\\b([A-Z][A-Za-z0-9_]{3,60})\\b\", replace_regex(Query, @\"//[^\\n]*\", \"\"))\n    | extend Needs = set_intersect(Words, set_union(Known, Present))\n    | project Rule, Tactics, Ids, Needs);\nlet Rules = materialize(Runs\n    | join kind=leftouter Reads on Rule\n    | extend Needs = iff(coalesce(array_length(Needs), 0) > 0, Needs, dynamic([\"\"]))\n    | mv-expand Table = Needs to typeof(string)\n    | join kind=leftouter (Tables | project Table, Feed = State, Late) on Table\n    | extend Gone = Table != \"\" and (Feed == \"Stopped\" or isempty(Feed))\n    | summarize take_any(LastRun, LastGood, Failed, Status, Description, Reason, Every, Look, SentinelResourceKind), Silent = make_set_if(Table, Gone), Reading = countif(Table != \"\"), (Worst, Slow) = arg_max(Late, Table) by Rule\n    | extend Overlap = Look - Every\n    | extend State = case(\n        Status !~ \"Success\", \"Failing\",\n        LastRun < Newest - max_of(4 * Every, 4h), \"Not running\",\n        Reading > 0 and array_length(Silent) == Reading, \"No data\",\n        array_length(Silent) > 0, \"Partial data\",\n        SentinelResourceKind =~ \"Scheduled\" and isnotempty(Slow) and Every <= 1d and Worst * 1m > Overlap and (Worst * 1m) / Every > 0.05, \"Late data\",\n        Reading == 0, \"Not evaluated\",\n        \"Healthy\"));\n\nTables\n| where Total > 0.01\n| extend Note = case(State == \"Stopped\", strcat(\"stopped \", ToTime(Quiet)), State in (\"Below normal\", \"Above normal\"), strcat(toint(100.0 * Today / Usual), \"% of usual\"), Today >= 1000, strcat(round(Today / 1000.0, 1), \" GB/day\"), strcat(round(Today, 1), \" MB/day\"))\n| project Id = Table, Name = Table, Note, Area, State, Table\n| order by Area asc",
+              "size": 0,
+              "title": "Tables by area",
+              "timeContext": {
+                "durationMs": 2592000000
+              },
+              "exportedParameters": [
+                {
+                  "fieldName": "Table",
+                  "parameterName": "Table",
+                  "parameterType": 1,
+                  "defaultValue": ""
+                }
+              ],
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "graph",
+              "graphSettings": {
+                "type": 2,
+                "topContent": {
+                  "formatter": 1
+                },
+                "centerContent": {
+                  "columnMatch": "Name",
+                  "formatter": 1
+                },
+                "bottomContent": {
+                  "columnMatch": "Note",
+                  "formatter": 1
+                },
+                "hivesContent": {
+                  "columnMatch": "Area",
+                  "formatter": 1
+                },
+                "nodeIdField": "Id",
+                "graphOrientation": 3,
+                "showOrientationToggles": false,
+                "nodeSize": null,
+                "staticNodeSize": 95,
+                "colorSettings": {
+                  "nodeColorField": "State",
+                  "type": 3,
+                  "thresholdsGrid": [
+                    {
+                      "operator": "==",
+                      "thresholdValue": "Stopped",
+                      "representation": "redBright"
+                    },
+                    {
+                      "operator": "==",
+                      "thresholdValue": "Below normal",
+                      "representation": "orange"
+                    },
+                    {
+                      "operator": "==",
+                      "thresholdValue": "Above normal",
+                      "representation": "yellow"
+                    },
+                    {
+                      "operator": "==",
+                      "thresholdValue": "Normal",
+                      "representation": "green"
+                    },
+                    {
+                      "operator": "Default",
+                      "thresholdValue": null,
+                      "representation": "gray"
+                    }
+                  ]
+                },
+                "groupByField": "Area",
+                "hivesMargin": 6
+              }
+            },
+            "name": "data map",
+            "customWidth": "50"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Areas = (t:string) { case(\n    t startswith \"Device\", \"Devices\",\n    t startswith \"Email\" or t startswith \"UrlClick\", \"Email\",\n    t startswith \"Identity\" or t startswith \"AAD\" or t in (\"SigninLogs\", \"AuditLogs\", \"MicrosoftGraphActivityLogs\", \"BehaviorAnalytics\"), \"Identity\",\n    t in (\"OfficeActivity\", \"CloudAppEvents\", \"CopilotActivity\", \"PowerBIActivity\"), \"Microsoft 365\",\n    t startswith \"Security\" or t startswith \"Sentinel\" or t startswith \"ThreatIntel\" or t startswith \"Alert\" or t startswith \"Behavior\", \"Sentinel\",\n    t startswith \"Azure\" or t startswith \"AZFW\" or t startswith \"Storage\" or t startswith \"Container\" or t startswith \"Kube\" or t startswith \"AKS\" or t startswith \"App\", \"Azure\",\n    t startswith \"AWS\" or t startswith \"GCP\" or t startswith \"Okta\", \"Other clouds\",\n    t in (\"SecurityEvent\", \"WindowsEvent\", \"Event\", \"Syslog\", \"CommonSecurityLog\", \"DnsEvents\", \"W3CIISLog\", \"Heartbeat\", \"Perf\"), \"Servers and network\",\n    t endswith \"_CL\", \"Custom\", \"Other\") };\nlet ToTime = (h:real) { Took(h * 1h) };\nlet Hours = materialize(Usage | where TimeGenerated > T0 - 30d | summarize Mb = sum(Quantity) by Table = DataType, Hour = bin(TimeGenerated, 1h));\nlet Newest = toscalar(Hours | summarize max(Hour));\nlet Tables = materialize(Hours\n    | sort by Table asc, Hour asc\n    | extend Gap = iff(prev(Table) == Table, (Hour - prev(Hour)) / 1h - 1.0, 0.0), Back = toint((Newest - Hour) / 1d)\n    | summarize Last = max(Hour), UsualGap = percentile(Gap, 99), Today = sumif(Mb, Back == 0), Total = sum(Mb), Days = dcount(Back),\n        W1 = sumif(Mb, Back == 7), W2 = sumif(Mb, Back == 14), W3 = sumif(Mb, Back == 21) by Table\n    | extend Quiet = (Newest - Last) / 1h\n    | extend Weeks = array_sort_asc(set_difference(pack_array(W1, W2, W3), dynamic([0])))\n    | extend Usual = coalesce(todouble(Weeks[toint(array_length(Weeks) / 2)]), 0.0)\n    | join kind=leftouter (Delays | where Seen > 0) on Table\n    | extend State = case(Quiet >= max_of(3.0, 2.0 * UsualGap + 2.0), \"Stopped\", Usual > 5 and Today < 0.5 * Usual, \"Below normal\", Usual > 5 and Today > 2.0 * Usual, \"Above normal\", \"Normal\")\n    | project Table, Area = Areas(Table), State, Last, Quiet, UsualGap, Today, Usual, Total, Days, Late);\nlet Known = dynamic([\"SigninLogs\",\"AADNonInteractiveUserSignInLogs\",\"AADServicePrincipalSignInLogs\",\"AADManagedIdentitySignInLogs\",\"AADUserRiskEvents\",\"AuditLogs\",\"OfficeActivity\",\"AzureActivity\",\"SecurityEvent\",\"WindowsEvent\",\"Event\",\"Syslog\",\"CommonSecurityLog\",\"SecurityAlert\",\"SecurityIncident\",\"DeviceProcessEvents\",\"DeviceNetworkEvents\",\"DeviceFileEvents\",\"DeviceRegistryEvents\",\"DeviceImageLoadEvents\",\"DeviceLogonEvents\",\"DeviceEvents\",\"DeviceInfo\",\"EmailEvents\",\"EmailUrlInfo\",\"EmailAttachmentInfo\",\"EmailPostDeliveryEvents\",\"UrlClickEvents\",\"IdentityInfo\",\"IdentityLogonEvents\",\"IdentityQueryEvents\",\"IdentityDirectoryEvents\",\"CloudAppEvents\",\"BehaviorAnalytics\",\"ThreatIntelligenceIndicator\",\"ThreatIntelIndicators\",\"AzureDiagnostics\",\"StorageBlobLogs\",\"AWSCloudTrail\",\"AWSGuardDuty\",\"GCPAuditLogs\",\"OktaSSO\",\"DnsEvents\",\"W3CIISLog\",\"AZFWApplicationRule\",\"AZFWNetworkRule\",\"AZFWIdpsSignature\",\"AZFWThreatIntel\",\"MicrosoftGraphActivityLogs\",\"CopilotActivity\"]);\nlet Present = toscalar(Tables | summarize make_set(Table, 2000));\nlet Alive = toscalar(Tables | where State != \"Stopped\" and Quiet < 72 | summarize make_set(Table, 2000));\nlet Runs = materialize(SentinelHealth\n    | where TimeGenerated > T0 - 30d and SentinelResourceType =~ \"Analytics rule\"\n    | extend Every = totimespan(tostring(ExtendedProperties.QueryFrequency)), Look = totimespan(tostring(ExtendedProperties.QueryPeriod))\n    | summarize LastGood = maxif(TimeGenerated, Status =~ \"Success\"), Failed = countif(Status !~ \"Success\"), arg_max(TimeGenerated, Status, Description, Reason, Every, Look, SentinelResourceKind) by Rule = SentinelResourceName\n    | project-rename LastRun = TimeGenerated);\nlet Reads = materialize(RuleText\n    | extend Words = extract_all(@\"\\b([A-Z][A-Za-z0-9_]{3,60})\\b\", replace_regex(Query, @\"//[^\\n]*\", \"\"))\n    | extend Needs = set_intersect(Words, set_union(Known, Present))\n    | project Rule, Tactics, Ids, Needs);\nlet Rules = materialize(Runs\n    | join kind=leftouter Reads on Rule\n    | extend Needs = iff(coalesce(array_length(Needs), 0) > 0, Needs, dynamic([\"\"]))\n    | mv-expand Table = Needs to typeof(string)\n    | join kind=leftouter (Tables | project Table, Feed = State, Late) on Table\n    | extend Gone = Table != \"\" and (Feed == \"Stopped\" or isempty(Feed))\n    | summarize take_any(LastRun, LastGood, Failed, Status, Description, Reason, Every, Look, SentinelResourceKind), Silent = make_set_if(Table, Gone), Reading = countif(Table != \"\"), (Worst, Slow) = arg_max(Late, Table) by Rule\n    | extend Overlap = Look - Every\n    | extend State = case(\n        Status !~ \"Success\", \"Failing\",\n        LastRun < Newest - max_of(4 * Every, 4h), \"Not running\",\n        Reading > 0 and array_length(Silent) == Reading, \"No data\",\n        array_length(Silent) > 0, \"Partial data\",\n        SentinelResourceKind =~ \"Scheduled\" and isnotempty(Slow) and Every <= 1d and Worst * 1m > Overlap and (Worst * 1m) / Every > 0.05, \"Late data\",\n        Reading == 0, \"Not evaluated\",\n        \"Healthy\"));\n\nlet Use = Reads | mv-expand Table = Needs to typeof(string) | summarize Rules = dcount(Rule) by Table;\nTables\n| join kind=leftouter Use on Table\n| extend Order = case(State == \"Stopped\", 1, State == \"Below normal\", 2, State == \"Above normal\", 3, 4)\n| order by Order asc, coalesce(Rules, 0) desc, Total desc\n| project State, Table, Volume = iff(Usual > 0, round(100.0 * Today / Usual, 0), real(null)), Rules = coalesce(Rules, 0), Last, Silent = iff(Quiet >= 1, ToTime(Quiet), \"\"), [\"Usual gap\"] = iff(UsualGap < 1, \"< 1 h\", ToTime(UsualGap)), Late = iff(isnull(Late), \"\", Took(Late * 1m)), Daily = round(Total / Days / 1000.0, 2)",
+              "size": 0,
+              "title": "Tables by status",
+              "timeContext": {
+                "durationMs": 2592000000
+              },
+              "exportedParameters": [
+                {
+                  "fieldName": "Table",
+                  "parameterName": "Table",
+                  "parameterType": 1,
+                  "defaultValue": ""
+                }
+              ],
+              "showExportToExcel": true,
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "State",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Stopped",
+                          "representation": "4",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Below normal",
+                          "representation": "trenddown",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Above normal",
+                          "representation": "trendup",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": "success",
+                          "text": "{0}{1}"
+                        }
+                      ],
+                      "customColumnWidthSetting": "17ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Table",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "32ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Volume",
+                    "formatter": 8,
+                    "formatOptions": {
+                      "min": 0,
+                      "max": 300,
+                      "palette": "blue",
+                      "customColumnWidthSetting": "16ch"
+                    },
+                    "numberFormat": {
+                      "unit": 1,
+                      "options": {
+                        "style": "decimal",
+                        "useGrouping": true,
+                        "maximumFractionDigits": 0
+                      }
+                    }
+                  },
+                  {
+                    "columnMatch": "Rules",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "purple",
+                      "customColumnWidthSetting": "9ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Last",
+                    "formatter": 6,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "20ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Silent",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "12ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Usual gap",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "12ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Late",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "16ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Daily",
+                    "formatter": 1
+                  }
+                ],
+                "rowLimit": 250,
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "State",
+                    "label": "Status"
+                  },
+                  {
+                    "columnId": "Last",
+                    "label": "Last record"
+                  },
+                  {
+                    "columnId": "Silent",
+                    "label": "No data for"
+                  },
+                  {
+                    "columnId": "Volume",
+                    "label": "Of usual volume"
+                  },
+                  {
+                    "columnId": "Late",
+                    "label": "Ingestion delay"
+                  },
+                  {
+                    "columnId": "Daily",
+                    "label": "GB per day"
+                  }
+                ]
+              }
+            },
+            "name": "data table",
+            "customWidth": "50"
+          },
+          {
+            "type": 12,
+            "content": {
+              "version": "NotebookGroup/1.0",
+              "groupType": "editable",
+              "items": [
+                {
+                  "type": 3,
+                  "content": {
+                    "version": "KqlItem/1.0",
+                    "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Areas = (t:string) { case(\n    t startswith \"Device\", \"Devices\",\n    t startswith \"Email\" or t startswith \"UrlClick\", \"Email\",\n    t startswith \"Identity\" or t startswith \"AAD\" or t in (\"SigninLogs\", \"AuditLogs\", \"MicrosoftGraphActivityLogs\", \"BehaviorAnalytics\"), \"Identity\",\n    t in (\"OfficeActivity\", \"CloudAppEvents\", \"CopilotActivity\", \"PowerBIActivity\"), \"Microsoft 365\",\n    t startswith \"Security\" or t startswith \"Sentinel\" or t startswith \"ThreatIntel\" or t startswith \"Alert\" or t startswith \"Behavior\", \"Sentinel\",\n    t startswith \"Azure\" or t startswith \"AZFW\" or t startswith \"Storage\" or t startswith \"Container\" or t startswith \"Kube\" or t startswith \"AKS\" or t startswith \"App\", \"Azure\",\n    t startswith \"AWS\" or t startswith \"GCP\" or t startswith \"Okta\", \"Other clouds\",\n    t in (\"SecurityEvent\", \"WindowsEvent\", \"Event\", \"Syslog\", \"CommonSecurityLog\", \"DnsEvents\", \"W3CIISLog\", \"Heartbeat\", \"Perf\"), \"Servers and network\",\n    t endswith \"_CL\", \"Custom\", \"Other\") };\nlet ToTime = (h:real) { Took(h * 1h) };\nlet Hours = materialize(Usage | where TimeGenerated > T0 - 30d | summarize Mb = sum(Quantity) by Table = DataType, Hour = bin(TimeGenerated, 1h));\nlet Newest = toscalar(Hours | summarize max(Hour));\nlet Tables = materialize(Hours\n    | sort by Table asc, Hour asc\n    | extend Gap = iff(prev(Table) == Table, (Hour - prev(Hour)) / 1h - 1.0, 0.0), Back = toint((Newest - Hour) / 1d)\n    | summarize Last = max(Hour), UsualGap = percentile(Gap, 99), Today = sumif(Mb, Back == 0), Total = sum(Mb), Days = dcount(Back),\n        W1 = sumif(Mb, Back == 7), W2 = sumif(Mb, Back == 14), W3 = sumif(Mb, Back == 21) by Table\n    | extend Quiet = (Newest - Last) / 1h\n    | extend Weeks = array_sort_asc(set_difference(pack_array(W1, W2, W3), dynamic([0])))\n    | extend Usual = coalesce(todouble(Weeks[toint(array_length(Weeks) / 2)]), 0.0)\n    | join kind=leftouter (Delays | where Seen > 0) on Table\n    | extend State = case(Quiet >= max_of(3.0, 2.0 * UsualGap + 2.0), \"Stopped\", Usual > 5 and Today < 0.5 * Usual, \"Below normal\", Usual > 5 and Today > 2.0 * Usual, \"Above normal\", \"Normal\")\n    | project Table, Area = Areas(Table), State, Last, Quiet, UsualGap, Today, Usual, Total, Days, Late);\nlet Known = dynamic([\"SigninLogs\",\"AADNonInteractiveUserSignInLogs\",\"AADServicePrincipalSignInLogs\",\"AADManagedIdentitySignInLogs\",\"AADUserRiskEvents\",\"AuditLogs\",\"OfficeActivity\",\"AzureActivity\",\"SecurityEvent\",\"WindowsEvent\",\"Event\",\"Syslog\",\"CommonSecurityLog\",\"SecurityAlert\",\"SecurityIncident\",\"DeviceProcessEvents\",\"DeviceNetworkEvents\",\"DeviceFileEvents\",\"DeviceRegistryEvents\",\"DeviceImageLoadEvents\",\"DeviceLogonEvents\",\"DeviceEvents\",\"DeviceInfo\",\"EmailEvents\",\"EmailUrlInfo\",\"EmailAttachmentInfo\",\"EmailPostDeliveryEvents\",\"UrlClickEvents\",\"IdentityInfo\",\"IdentityLogonEvents\",\"IdentityQueryEvents\",\"IdentityDirectoryEvents\",\"CloudAppEvents\",\"BehaviorAnalytics\",\"ThreatIntelligenceIndicator\",\"ThreatIntelIndicators\",\"AzureDiagnostics\",\"StorageBlobLogs\",\"AWSCloudTrail\",\"AWSGuardDuty\",\"GCPAuditLogs\",\"OktaSSO\",\"DnsEvents\",\"W3CIISLog\",\"AZFWApplicationRule\",\"AZFWNetworkRule\",\"AZFWIdpsSignature\",\"AZFWThreatIntel\",\"MicrosoftGraphActivityLogs\",\"CopilotActivity\"]);\nlet Present = toscalar(Tables | summarize make_set(Table, 2000));\nlet Alive = toscalar(Tables | where State != \"Stopped\" and Quiet < 72 | summarize make_set(Table, 2000));\nlet Runs = materialize(SentinelHealth\n    | where TimeGenerated > T0 - 30d and SentinelResourceType =~ \"Analytics rule\"\n    | extend Every = totimespan(tostring(ExtendedProperties.QueryFrequency)), Look = totimespan(tostring(ExtendedProperties.QueryPeriod))\n    | summarize LastGood = maxif(TimeGenerated, Status =~ \"Success\"), Failed = countif(Status !~ \"Success\"), arg_max(TimeGenerated, Status, Description, Reason, Every, Look, SentinelResourceKind) by Rule = SentinelResourceName\n    | project-rename LastRun = TimeGenerated);\nlet Reads = materialize(RuleText\n    | extend Words = extract_all(@\"\\b([A-Z][A-Za-z0-9_]{3,60})\\b\", replace_regex(Query, @\"//[^\\n]*\", \"\"))\n    | extend Needs = set_intersect(Words, set_union(Known, Present))\n    | project Rule, Tactics, Ids, Needs);\nlet Rules = materialize(Runs\n    | join kind=leftouter Reads on Rule\n    | extend Needs = iff(coalesce(array_length(Needs), 0) > 0, Needs, dynamic([\"\"]))\n    | mv-expand Table = Needs to typeof(string)\n    | join kind=leftouter (Tables | project Table, Feed = State, Late) on Table\n    | extend Gone = Table != \"\" and (Feed == \"Stopped\" or isempty(Feed))\n    | summarize take_any(LastRun, LastGood, Failed, Status, Description, Reason, Every, Look, SentinelResourceKind), Silent = make_set_if(Table, Gone), Reading = countif(Table != \"\"), (Worst, Slow) = arg_max(Late, Table) by Rule\n    | extend Overlap = Look - Every\n    | extend State = case(\n        Status !~ \"Success\", \"Failing\",\n        LastRun < Newest - max_of(4 * Every, 4h), \"Not running\",\n        Reading > 0 and array_length(Silent) == Reading, \"No data\",\n        array_length(Silent) > 0, \"Partial data\",\n        SentinelResourceKind =~ \"Scheduled\" and isnotempty(Slow) and Every <= 1d and Worst * 1m > Overlap and (Worst * 1m) / Every > 0.05, \"Late data\",\n        Reading == 0, \"Not evaluated\",\n        \"Healthy\"));\n\nlet Shown = datetime({TimeRange:startISO});\nunion\n    (Hours | where Table == \"{Table}\" and Hour > Shown | project Hour, Megabytes = Mb, Series = \"Current\"),\n    (Hours | where Table == \"{Table}\" and Hour > Shown - 7d and Hour + 7d <= Newest | project Hour = Hour + 7d, Megabytes = Mb, Series = \"Previous week\")\n| summarize Megabytes = sum(Megabytes) by Hour, Series\n| order by Hour asc",
+                    "size": 0,
+                    "title": "{Table}: MB per hour",
+                    "timeContext": {
+                      "durationMs": 2592000000
+                    },
+                    "queryType": 0,
+                    "resourceType": "microsoft.operationalinsights/workspaces",
+                    "crossComponentResources": [
+                      "{Workspace}"
+                    ],
+                    "visualization": "linechart",
+                    "chartSettings": {
+                      "showLegend": true,
+                      "seriesLabelSettings": [
+                        {
+                          "seriesName": "Current",
+                          "color": "blue"
+                        },
+                        {
+                          "seriesName": "Previous week",
+                          "color": "gray"
+                        }
+                      ]
+                    }
+                  },
+                  "name": "data chart",
+                  "customWidth": "60"
+                },
+                {
+                  "type": 3,
+                  "content": {
+                    "version": "KqlItem/1.0",
+                    "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Areas = (t:string) { case(\n    t startswith \"Device\", \"Devices\",\n    t startswith \"Email\" or t startswith \"UrlClick\", \"Email\",\n    t startswith \"Identity\" or t startswith \"AAD\" or t in (\"SigninLogs\", \"AuditLogs\", \"MicrosoftGraphActivityLogs\", \"BehaviorAnalytics\"), \"Identity\",\n    t in (\"OfficeActivity\", \"CloudAppEvents\", \"CopilotActivity\", \"PowerBIActivity\"), \"Microsoft 365\",\n    t startswith \"Security\" or t startswith \"Sentinel\" or t startswith \"ThreatIntel\" or t startswith \"Alert\" or t startswith \"Behavior\", \"Sentinel\",\n    t startswith \"Azure\" or t startswith \"AZFW\" or t startswith \"Storage\" or t startswith \"Container\" or t startswith \"Kube\" or t startswith \"AKS\" or t startswith \"App\", \"Azure\",\n    t startswith \"AWS\" or t startswith \"GCP\" or t startswith \"Okta\", \"Other clouds\",\n    t in (\"SecurityEvent\", \"WindowsEvent\", \"Event\", \"Syslog\", \"CommonSecurityLog\", \"DnsEvents\", \"W3CIISLog\", \"Heartbeat\", \"Perf\"), \"Servers and network\",\n    t endswith \"_CL\", \"Custom\", \"Other\") };\nlet ToTime = (h:real) { Took(h * 1h) };\nlet Hours = materialize(Usage | where TimeGenerated > T0 - 30d | summarize Mb = sum(Quantity) by Table = DataType, Hour = bin(TimeGenerated, 1h));\nlet Newest = toscalar(Hours | summarize max(Hour));\nlet Tables = materialize(Hours\n    | sort by Table asc, Hour asc\n    | extend Gap = iff(prev(Table) == Table, (Hour - prev(Hour)) / 1h - 1.0, 0.0), Back = toint((Newest - Hour) / 1d)\n    | summarize Last = max(Hour), UsualGap = percentile(Gap, 99), Today = sumif(Mb, Back == 0), Total = sum(Mb), Days = dcount(Back),\n        W1 = sumif(Mb, Back == 7), W2 = sumif(Mb, Back == 14), W3 = sumif(Mb, Back == 21) by Table\n    | extend Quiet = (Newest - Last) / 1h\n    | extend Weeks = array_sort_asc(set_difference(pack_array(W1, W2, W3), dynamic([0])))\n    | extend Usual = coalesce(todouble(Weeks[toint(array_length(Weeks) / 2)]), 0.0)\n    | join kind=leftouter (Delays | where Seen > 0) on Table\n    | extend State = case(Quiet >= max_of(3.0, 2.0 * UsualGap + 2.0), \"Stopped\", Usual > 5 and Today < 0.5 * Usual, \"Below normal\", Usual > 5 and Today > 2.0 * Usual, \"Above normal\", \"Normal\")\n    | project Table, Area = Areas(Table), State, Last, Quiet, UsualGap, Today, Usual, Total, Days, Late);\nlet Known = dynamic([\"SigninLogs\",\"AADNonInteractiveUserSignInLogs\",\"AADServicePrincipalSignInLogs\",\"AADManagedIdentitySignInLogs\",\"AADUserRiskEvents\",\"AuditLogs\",\"OfficeActivity\",\"AzureActivity\",\"SecurityEvent\",\"WindowsEvent\",\"Event\",\"Syslog\",\"CommonSecurityLog\",\"SecurityAlert\",\"SecurityIncident\",\"DeviceProcessEvents\",\"DeviceNetworkEvents\",\"DeviceFileEvents\",\"DeviceRegistryEvents\",\"DeviceImageLoadEvents\",\"DeviceLogonEvents\",\"DeviceEvents\",\"DeviceInfo\",\"EmailEvents\",\"EmailUrlInfo\",\"EmailAttachmentInfo\",\"EmailPostDeliveryEvents\",\"UrlClickEvents\",\"IdentityInfo\",\"IdentityLogonEvents\",\"IdentityQueryEvents\",\"IdentityDirectoryEvents\",\"CloudAppEvents\",\"BehaviorAnalytics\",\"ThreatIntelligenceIndicator\",\"ThreatIntelIndicators\",\"AzureDiagnostics\",\"StorageBlobLogs\",\"AWSCloudTrail\",\"AWSGuardDuty\",\"GCPAuditLogs\",\"OktaSSO\",\"DnsEvents\",\"W3CIISLog\",\"AZFWApplicationRule\",\"AZFWNetworkRule\",\"AZFWIdpsSignature\",\"AZFWThreatIntel\",\"MicrosoftGraphActivityLogs\",\"CopilotActivity\"]);\nlet Present = toscalar(Tables | summarize make_set(Table, 2000));\nlet Alive = toscalar(Tables | where State != \"Stopped\" and Quiet < 72 | summarize make_set(Table, 2000));\nlet Runs = materialize(SentinelHealth\n    | where TimeGenerated > T0 - 30d and SentinelResourceType =~ \"Analytics rule\"\n    | extend Every = totimespan(tostring(ExtendedProperties.QueryFrequency)), Look = totimespan(tostring(ExtendedProperties.QueryPeriod))\n    | summarize LastGood = maxif(TimeGenerated, Status =~ \"Success\"), Failed = countif(Status !~ \"Success\"), arg_max(TimeGenerated, Status, Description, Reason, Every, Look, SentinelResourceKind) by Rule = SentinelResourceName\n    | project-rename LastRun = TimeGenerated);\nlet Reads = materialize(RuleText\n    | extend Words = extract_all(@\"\\b([A-Z][A-Za-z0-9_]{3,60})\\b\", replace_regex(Query, @\"//[^\\n]*\", \"\"))\n    | extend Needs = set_intersect(Words, set_union(Known, Present))\n    | project Rule, Tactics, Ids, Needs);\nlet Rules = materialize(Runs\n    | join kind=leftouter Reads on Rule\n    | extend Needs = iff(coalesce(array_length(Needs), 0) > 0, Needs, dynamic([\"\"]))\n    | mv-expand Table = Needs to typeof(string)\n    | join kind=leftouter (Tables | project Table, Feed = State, Late) on Table\n    | extend Gone = Table != \"\" and (Feed == \"Stopped\" or isempty(Feed))\n    | summarize take_any(LastRun, LastGood, Failed, Status, Description, Reason, Every, Look, SentinelResourceKind), Silent = make_set_if(Table, Gone), Reading = countif(Table != \"\"), (Worst, Slow) = arg_max(Late, Table) by Rule\n    | extend Overlap = Look - Every\n    | extend State = case(\n        Status !~ \"Success\", \"Failing\",\n        LastRun < Newest - max_of(4 * Every, 4h), \"Not running\",\n        Reading > 0 and array_length(Silent) == Reading, \"No data\",\n        array_length(Silent) > 0, \"Partial data\",\n        SentinelResourceKind =~ \"Scheduled\" and isnotempty(Slow) and Every <= 1d and Worst * 1m > Overlap and (Worst * 1m) / Every > 0.05, \"Late data\",\n        Reading == 0, \"Not evaluated\",\n        \"Healthy\"));\n\nRules\n| join kind=inner (Reads | mv-expand Table = Needs to typeof(string) | where Table == \"{Table}\" | distinct Rule) on Rule\n| project State, Rule, Frequency = Took(Every), Lookback = Took(Look)\n| order by Rule asc",
+                    "size": 0,
+                    "title": "Analytics rules that read {Table}",
+                    "noDataMessage": "No active rule with a known query reads this table.",
+                    "noDataMessageStyle": 4,
+                    "timeContext": {
+                      "durationMs": 7776000000
+                    },
+                    "queryType": 0,
+                    "resourceType": "microsoft.operationalinsights/workspaces",
+                    "crossComponentResources": [
+                      "{Workspace}"
+                    ],
+                    "visualization": "table",
+                    "gridSettings": {
+                      "formatters": [
+                        {
+                          "columnMatch": "State",
+                          "formatter": 18,
+                          "formatOptions": {
+                            "thresholdsOptions": "icons",
+                            "thresholdsGrid": [
+                              {
+                                "operator": "==",
+                                "thresholdValue": "Healthy",
+                                "representation": "success",
+                                "text": "{0}{1}"
+                              },
+                              {
+                                "operator": "==",
+                                "thresholdValue": "Late data",
+                                "representation": "2",
+                                "text": "{0}{1}"
+                              },
+                              {
+                                "operator": "==",
+                                "thresholdValue": "Partial data",
+                                "representation": "2",
+                                "text": "{0}{1}"
+                              },
+                              {
+                                "operator": "==",
+                                "thresholdValue": "Not evaluated",
+                                "representation": "question",
+                                "text": "{0}{1}"
+                              },
+                              {
+                                "operator": "Default",
+                                "thresholdValue": null,
+                                "representation": "4",
+                                "text": "{0}{1}"
+                              }
+                            ],
+                            "customColumnWidthSetting": "17ch"
+                          }
+                        },
+                        {
+                          "columnMatch": "Rule",
+                          "formatter": 1,
+                          "formatOptions": {
+                            "customColumnWidthSetting": "42ch"
+                          }
+                        },
+                        {
+                          "columnMatch": "Frequency",
+                          "formatter": 1,
+                          "formatOptions": {
+                            "customColumnWidthSetting": "12ch"
+                          }
+                        },
+                        {
+                          "columnMatch": "Lookback",
+                          "formatter": 1
+                        }
+                      ],
+                      "rowLimit": 250,
+                      "filter": true,
+                      "labelSettings": [
+                        {
+                          "columnId": "State",
+                          "label": "Status"
+                        }
+                      ]
+                    }
+                  },
+                  "name": "data rules",
+                  "customWidth": "40"
+                }
+              ]
+            },
+            "name": "data detail",
+            "conditionalVisibility": {
+              "parameterName": "Table",
+              "comparison": "isNotEqualTo",
+              "value": ""
+            },
+            "styleSettings": {
+              "margin": "8px 0",
+              "showBorder": true
+            }
+          }
+        ]
+      },
+      "name": "data",
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "data"
+      }
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Areas = (t:string) { case(\n    t startswith \"Device\", \"Devices\",\n    t startswith \"Email\" or t startswith \"UrlClick\", \"Email\",\n    t startswith \"Identity\" or t startswith \"AAD\" or t in (\"SigninLogs\", \"AuditLogs\", \"MicrosoftGraphActivityLogs\", \"BehaviorAnalytics\"), \"Identity\",\n    t in (\"OfficeActivity\", \"CloudAppEvents\", \"CopilotActivity\", \"PowerBIActivity\"), \"Microsoft 365\",\n    t startswith \"Security\" or t startswith \"Sentinel\" or t startswith \"ThreatIntel\" or t startswith \"Alert\" or t startswith \"Behavior\", \"Sentinel\",\n    t startswith \"Azure\" or t startswith \"AZFW\" or t startswith \"Storage\" or t startswith \"Container\" or t startswith \"Kube\" or t startswith \"AKS\" or t startswith \"App\", \"Azure\",\n    t startswith \"AWS\" or t startswith \"GCP\" or t startswith \"Okta\", \"Other clouds\",\n    t in (\"SecurityEvent\", \"WindowsEvent\", \"Event\", \"Syslog\", \"CommonSecurityLog\", \"DnsEvents\", \"W3CIISLog\", \"Heartbeat\", \"Perf\"), \"Servers and network\",\n    t endswith \"_CL\", \"Custom\", \"Other\") };\nlet ToTime = (h:real) { Took(h * 1h) };\nlet Hours = materialize(Usage | where TimeGenerated > T0 - 30d | summarize Mb = sum(Quantity) by Table = DataType, Hour = bin(TimeGenerated, 1h));\nlet Newest = toscalar(Hours | summarize max(Hour));\nlet Tables = materialize(Hours\n    | sort by Table asc, Hour asc\n    | extend Gap = iff(prev(Table) == Table, (Hour - prev(Hour)) / 1h - 1.0, 0.0), Back = toint((Newest - Hour) / 1d)\n    | summarize Last = max(Hour), UsualGap = percentile(Gap, 99), Today = sumif(Mb, Back == 0), Total = sum(Mb), Days = dcount(Back),\n        W1 = sumif(Mb, Back == 7), W2 = sumif(Mb, Back == 14), W3 = sumif(Mb, Back == 21) by Table\n    | extend Quiet = (Newest - Last) / 1h\n    | extend Weeks = array_sort_asc(set_difference(pack_array(W1, W2, W3), dynamic([0])))\n    | extend Usual = coalesce(todouble(Weeks[toint(array_length(Weeks) / 2)]), 0.0)\n    | join kind=leftouter (Delays | where Seen > 0) on Table\n    | extend State = case(Quiet >= max_of(3.0, 2.0 * UsualGap + 2.0), \"Stopped\", Usual > 5 and Today < 0.5 * Usual, \"Below normal\", Usual > 5 and Today > 2.0 * Usual, \"Above normal\", \"Normal\")\n    | project Table, Area = Areas(Table), State, Last, Quiet, UsualGap, Today, Usual, Total, Days, Late);\nlet Known = dynamic([\"SigninLogs\",\"AADNonInteractiveUserSignInLogs\",\"AADServicePrincipalSignInLogs\",\"AADManagedIdentitySignInLogs\",\"AADUserRiskEvents\",\"AuditLogs\",\"OfficeActivity\",\"AzureActivity\",\"SecurityEvent\",\"WindowsEvent\",\"Event\",\"Syslog\",\"CommonSecurityLog\",\"SecurityAlert\",\"SecurityIncident\",\"DeviceProcessEvents\",\"DeviceNetworkEvents\",\"DeviceFileEvents\",\"DeviceRegistryEvents\",\"DeviceImageLoadEvents\",\"DeviceLogonEvents\",\"DeviceEvents\",\"DeviceInfo\",\"EmailEvents\",\"EmailUrlInfo\",\"EmailAttachmentInfo\",\"EmailPostDeliveryEvents\",\"UrlClickEvents\",\"IdentityInfo\",\"IdentityLogonEvents\",\"IdentityQueryEvents\",\"IdentityDirectoryEvents\",\"CloudAppEvents\",\"BehaviorAnalytics\",\"ThreatIntelligenceIndicator\",\"ThreatIntelIndicators\",\"AzureDiagnostics\",\"StorageBlobLogs\",\"AWSCloudTrail\",\"AWSGuardDuty\",\"GCPAuditLogs\",\"OktaSSO\",\"DnsEvents\",\"W3CIISLog\",\"AZFWApplicationRule\",\"AZFWNetworkRule\",\"AZFWIdpsSignature\",\"AZFWThreatIntel\",\"MicrosoftGraphActivityLogs\",\"CopilotActivity\"]);\nlet Present = toscalar(Tables | summarize make_set(Table, 2000));\nlet Alive = toscalar(Tables | where State != \"Stopped\" and Quiet < 72 | summarize make_set(Table, 2000));\nlet Runs = materialize(SentinelHealth\n    | where TimeGenerated > T0 - 30d and SentinelResourceType =~ \"Analytics rule\"\n    | extend Every = totimespan(tostring(ExtendedProperties.QueryFrequency)), Look = totimespan(tostring(ExtendedProperties.QueryPeriod))\n    | summarize LastGood = maxif(TimeGenerated, Status =~ \"Success\"), Failed = countif(Status !~ \"Success\"), arg_max(TimeGenerated, Status, Description, Reason, Every, Look, SentinelResourceKind) by Rule = SentinelResourceName\n    | project-rename LastRun = TimeGenerated);\nlet Reads = materialize(RuleText\n    | extend Words = extract_all(@\"\\b([A-Z][A-Za-z0-9_]{3,60})\\b\", replace_regex(Query, @\"//[^\\n]*\", \"\"))\n    | extend Needs = set_intersect(Words, set_union(Known, Present))\n    | project Rule, Tactics, Ids, Needs);\nlet Rules = materialize(Runs\n    | join kind=leftouter Reads on Rule\n    | extend Needs = iff(coalesce(array_length(Needs), 0) > 0, Needs, dynamic([\"\"]))\n    | mv-expand Table = Needs to typeof(string)\n    | join kind=leftouter (Tables | project Table, Feed = State, Late) on Table\n    | extend Gone = Table != \"\" and (Feed == \"Stopped\" or isempty(Feed))\n    | summarize take_any(LastRun, LastGood, Failed, Status, Description, Reason, Every, Look, SentinelResourceKind), Silent = make_set_if(Table, Gone), Reading = countif(Table != \"\"), (Worst, Slow) = arg_max(Late, Table) by Rule\n    | extend Overlap = Look - Every\n    | extend State = case(\n        Status !~ \"Success\", \"Failing\",\n        LastRun < Newest - max_of(4 * Every, 4h), \"Not running\",\n        Reading > 0 and array_length(Silent) == Reading, \"No data\",\n        array_length(Silent) > 0, \"Partial data\",\n        SentinelResourceKind =~ \"Scheduled\" and isnotempty(Slow) and Every <= 1d and Worst * 1m > Overlap and (Worst * 1m) / Every > 0.05, \"Late data\",\n        Reading == 0, \"Not evaluated\",\n        \"Healthy\"));\n\nlet Hosts = materialize(Senders\n    | where isnotempty(Sender)\n    | summarize Records = sum(Records), Hours = dcount(Hour), First = min(Hour), Last = max(Hour) by Table, Sender, Product\n    | extend Silent = (bin(T0, 1h) - 1h - Last) / 1h, Gap = max_of((Last - First) / 1h + 1.0, 1.0) / Hours\n    | extend State = iff(Silent >= case(Gap < 1.5, 3.0, Gap < 3.0, 26.0, 74.0), \"Stopped\", \"Receiving\"));\n\nlet Trend = Senders | make-series Trend = sum(Records) default=0 on Hour from bin(T0, 1h) - 7d to bin(T0, 1h) step 6h by Table, Sender, Product;\nHosts\n| join kind=leftouter Trend on Table, Sender, Product\n| order by State desc, Silent desc, Records desc\n| project State, Sender, Product, Table, Silent = iff(Silent >= 1, ToTime(Silent), \"\"), Last, Records, Trend",
+              "size": 0,
+              "title": "Hosts and appliances, last 7 days",
+              "noDataMessage": "No records from hosts or appliances in the last 7 days.",
+              "noDataMessageStyle": 4,
+              "timeContext": {
+                "durationMs": 604800000
+              },
+              "showExportToExcel": true,
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "State",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Stopped",
+                          "representation": "4",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": "success",
+                          "text": "{0}{1}"
+                        }
+                      ],
+                      "customColumnWidthSetting": "14ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Sender",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "28ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Product",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "32ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Table",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "24ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Silent",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "14ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Last",
+                    "formatter": 6,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "20ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Records",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue",
+                      "customColumnWidthSetting": "16ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Trend",
+                    "formatter": 9,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  }
+                ],
+                "rowLimit": 1000,
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "State",
+                    "label": "Status"
+                  },
+                  {
+                    "columnId": "Sender",
+                    "label": "Host or appliance"
+                  },
+                  {
+                    "columnId": "Silent",
+                    "label": "No data for"
+                  },
+                  {
+                    "columnId": "Last",
+                    "label": "Last record"
+                  },
+                  {
+                    "columnId": "Records",
+                    "label": "Records, 7 days"
+                  }
+                ]
+              }
+            },
+            "name": "hosts table"
+          }
+        ]
+      },
+      "name": "hosts",
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "hosts"
+      }
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Areas = (t:string) { case(\n    t startswith \"Device\", \"Devices\",\n    t startswith \"Email\" or t startswith \"UrlClick\", \"Email\",\n    t startswith \"Identity\" or t startswith \"AAD\" or t in (\"SigninLogs\", \"AuditLogs\", \"MicrosoftGraphActivityLogs\", \"BehaviorAnalytics\"), \"Identity\",\n    t in (\"OfficeActivity\", \"CloudAppEvents\", \"CopilotActivity\", \"PowerBIActivity\"), \"Microsoft 365\",\n    t startswith \"Security\" or t startswith \"Sentinel\" or t startswith \"ThreatIntel\" or t startswith \"Alert\" or t startswith \"Behavior\", \"Sentinel\",\n    t startswith \"Azure\" or t startswith \"AZFW\" or t startswith \"Storage\" or t startswith \"Container\" or t startswith \"Kube\" or t startswith \"AKS\" or t startswith \"App\", \"Azure\",\n    t startswith \"AWS\" or t startswith \"GCP\" or t startswith \"Okta\", \"Other clouds\",\n    t in (\"SecurityEvent\", \"WindowsEvent\", \"Event\", \"Syslog\", \"CommonSecurityLog\", \"DnsEvents\", \"W3CIISLog\", \"Heartbeat\", \"Perf\"), \"Servers and network\",\n    t endswith \"_CL\", \"Custom\", \"Other\") };\nlet ToTime = (h:real) { Took(h * 1h) };\nlet Hours = materialize(Usage | where TimeGenerated > T0 - 30d | summarize Mb = sum(Quantity) by Table = DataType, Hour = bin(TimeGenerated, 1h));\nlet Newest = toscalar(Hours | summarize max(Hour));\nlet Tables = materialize(Hours\n    | sort by Table asc, Hour asc\n    | extend Gap = iff(prev(Table) == Table, (Hour - prev(Hour)) / 1h - 1.0, 0.0), Back = toint((Newest - Hour) / 1d)\n    | summarize Last = max(Hour), UsualGap = percentile(Gap, 99), Today = sumif(Mb, Back == 0), Total = sum(Mb), Days = dcount(Back),\n        W1 = sumif(Mb, Back == 7), W2 = sumif(Mb, Back == 14), W3 = sumif(Mb, Back == 21) by Table\n    | extend Quiet = (Newest - Last) / 1h\n    | extend Weeks = array_sort_asc(set_difference(pack_array(W1, W2, W3), dynamic([0])))\n    | extend Usual = coalesce(todouble(Weeks[toint(array_length(Weeks) / 2)]), 0.0)\n    | join kind=leftouter (Delays | where Seen > 0) on Table\n    | extend State = case(Quiet >= max_of(3.0, 2.0 * UsualGap + 2.0), \"Stopped\", Usual > 5 and Today < 0.5 * Usual, \"Below normal\", Usual > 5 and Today > 2.0 * Usual, \"Above normal\", \"Normal\")\n    | project Table, Area = Areas(Table), State, Last, Quiet, UsualGap, Today, Usual, Total, Days, Late);\nlet Known = dynamic([\"SigninLogs\",\"AADNonInteractiveUserSignInLogs\",\"AADServicePrincipalSignInLogs\",\"AADManagedIdentitySignInLogs\",\"AADUserRiskEvents\",\"AuditLogs\",\"OfficeActivity\",\"AzureActivity\",\"SecurityEvent\",\"WindowsEvent\",\"Event\",\"Syslog\",\"CommonSecurityLog\",\"SecurityAlert\",\"SecurityIncident\",\"DeviceProcessEvents\",\"DeviceNetworkEvents\",\"DeviceFileEvents\",\"DeviceRegistryEvents\",\"DeviceImageLoadEvents\",\"DeviceLogonEvents\",\"DeviceEvents\",\"DeviceInfo\",\"EmailEvents\",\"EmailUrlInfo\",\"EmailAttachmentInfo\",\"EmailPostDeliveryEvents\",\"UrlClickEvents\",\"IdentityInfo\",\"IdentityLogonEvents\",\"IdentityQueryEvents\",\"IdentityDirectoryEvents\",\"CloudAppEvents\",\"BehaviorAnalytics\",\"ThreatIntelligenceIndicator\",\"ThreatIntelIndicators\",\"AzureDiagnostics\",\"StorageBlobLogs\",\"AWSCloudTrail\",\"AWSGuardDuty\",\"GCPAuditLogs\",\"OktaSSO\",\"DnsEvents\",\"W3CIISLog\",\"AZFWApplicationRule\",\"AZFWNetworkRule\",\"AZFWIdpsSignature\",\"AZFWThreatIntel\",\"MicrosoftGraphActivityLogs\",\"CopilotActivity\"]);\nlet Present = toscalar(Tables | summarize make_set(Table, 2000));\nlet Alive = toscalar(Tables | where State != \"Stopped\" and Quiet < 72 | summarize make_set(Table, 2000));\nlet Runs = materialize(SentinelHealth\n    | where TimeGenerated > T0 - 30d and SentinelResourceType =~ \"Analytics rule\"\n    | extend Every = totimespan(tostring(ExtendedProperties.QueryFrequency)), Look = totimespan(tostring(ExtendedProperties.QueryPeriod))\n    | summarize LastGood = maxif(TimeGenerated, Status =~ \"Success\"), Failed = countif(Status !~ \"Success\"), arg_max(TimeGenerated, Status, Description, Reason, Every, Look, SentinelResourceKind) by Rule = SentinelResourceName\n    | project-rename LastRun = TimeGenerated);\nlet Reads = materialize(RuleText\n    | extend Words = extract_all(@\"\\b([A-Z][A-Za-z0-9_]{3,60})\\b\", replace_regex(Query, @\"//[^\\n]*\", \"\"))\n    | extend Needs = set_intersect(Words, set_union(Known, Present))\n    | project Rule, Tactics, Ids, Needs);\nlet Rules = materialize(Runs\n    | join kind=leftouter Reads on Rule\n    | extend Needs = iff(coalesce(array_length(Needs), 0) > 0, Needs, dynamic([\"\"]))\n    | mv-expand Table = Needs to typeof(string)\n    | join kind=leftouter (Tables | project Table, Feed = State, Late) on Table\n    | extend Gone = Table != \"\" and (Feed == \"Stopped\" or isempty(Feed))\n    | summarize take_any(LastRun, LastGood, Failed, Status, Description, Reason, Every, Look, SentinelResourceKind), Silent = make_set_if(Table, Gone), Reading = countif(Table != \"\"), (Worst, Slow) = arg_max(Late, Table) by Rule\n    | extend Overlap = Look - Every\n    | extend State = case(\n        Status !~ \"Success\", \"Failing\",\n        LastRun < Newest - max_of(4 * Every, 4h), \"Not running\",\n        Reading > 0 and array_length(Silent) == Reading, \"No data\",\n        array_length(Silent) > 0, \"Partial data\",\n        SentinelResourceKind =~ \"Scheduled\" and isnotempty(Slow) and Every <= 1d and Worst * 1m > Overlap and (Worst * 1m) / Every > 0.05, \"Late data\",\n        Reading == 0, \"Not evaluated\",\n        \"Healthy\"));\n\nlet Up5 = (t:timespan) { Took(ceiling(t / 5m) * 5m) };\nlet Short = (t:timespan) { iff(t >= 1h, strcat(toint(t / 1h), \"h\"), strcat(toint(t / 1m), \"m\")) };\nRules\n| extend Order = case(State == \"Failing\", 1, State == \"Not running\", 2, State == \"No data\", 3, State == \"Partial data\", 4, State == \"Late data\", 5, State == \"Not evaluated\", 6, 7)\n| extend Reason = case(\n    State == \"Failing\", strcat(Some(Failed, \"failed run\", \"failed runs\"), \". \", coalesce(Description, Reason)),\n    State == \"Not running\", strcat(\"No runs. Frequency was \", Took(Every), \". Disabled, deleted or auto-disabled.\"),\n    State in (\"No data\", \"Partial data\"), strcat(\"No records in \", strcat_array(Silent, \", \"), \".\"),\n    State == \"Late data\", strcat(Slow, \" delay \", Took(Worst * 1m), \", lookback \", Took(Look), \", frequency \", Took(Every), \".\"),\n    State == \"Not evaluated\", \"Query not found in alerts or the audit log.\",\n    \"\"),\n    Fix = case(\n    State == \"Failing\", \"Run the query in Logs and correct it.\",\n    State == \"Not running\", \"Enable the rule or delete it.\",\n    State == \"No data\", \"Restore the data source or disable the rule.\",\n    State == \"Partial data\", \"Restore the data source.\",\n    State == \"Late data\", strcat(\"Set the lookback to \", Up5(Every + Worst * 1m), \" and add | where ingestion_time() > ago(\", Short(Every), \")\"),\n    \"\")\n| order by Order asc, LastGood asc\n| project State, Rule, Reason, [\"Down for\"] = iff(Order <= 2, Took(T0 - coalesce(LastGood, LastRun)), \"\"), Fix, [\"Last successful run\"] = LastGood",
+              "size": 0,
+              "title": "Analytics rules by status",
+              "noDataMessage": "No rule runs recorded. Requires auditing and health monitoring in Sentinel settings.",
+              "noDataMessageStyle": 4,
+              "timeContext": {
+                "durationMs": 7776000000
+              },
+              "showExportToExcel": true,
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "State",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Failing",
+                          "representation": "4",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Not running",
+                          "representation": "Stopped",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "No data",
+                          "representation": "4",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Partial data",
+                          "representation": "2",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Late data",
+                          "representation": "2",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Not evaluated",
+                          "representation": "question",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": "success",
+                          "text": "{0}{1}"
+                        }
+                      ],
+                      "customColumnWidthSetting": "17ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Rule",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "40ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Reason",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "66ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Down for",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "13ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Fix",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "66ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Last successful run",
+                    "formatter": 6
+                  }
+                ],
+                "rowLimit": 250,
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "State",
+                    "label": "Status"
+                  }
+                ]
+              }
+            },
+            "name": "rules table"
+          }
+        ]
+      },
+      "name": "rules",
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "rules"
+      }
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Areas = (t:string) { case(\n    t startswith \"Device\", \"Devices\",\n    t startswith \"Email\" or t startswith \"UrlClick\", \"Email\",\n    t startswith \"Identity\" or t startswith \"AAD\" or t in (\"SigninLogs\", \"AuditLogs\", \"MicrosoftGraphActivityLogs\", \"BehaviorAnalytics\"), \"Identity\",\n    t in (\"OfficeActivity\", \"CloudAppEvents\", \"CopilotActivity\", \"PowerBIActivity\"), \"Microsoft 365\",\n    t startswith \"Security\" or t startswith \"Sentinel\" or t startswith \"ThreatIntel\" or t startswith \"Alert\" or t startswith \"Behavior\", \"Sentinel\",\n    t startswith \"Azure\" or t startswith \"AZFW\" or t startswith \"Storage\" or t startswith \"Container\" or t startswith \"Kube\" or t startswith \"AKS\" or t startswith \"App\", \"Azure\",\n    t startswith \"AWS\" or t startswith \"GCP\" or t startswith \"Okta\", \"Other clouds\",\n    t in (\"SecurityEvent\", \"WindowsEvent\", \"Event\", \"Syslog\", \"CommonSecurityLog\", \"DnsEvents\", \"W3CIISLog\", \"Heartbeat\", \"Perf\"), \"Servers and network\",\n    t endswith \"_CL\", \"Custom\", \"Other\") };\nlet ToTime = (h:real) { Took(h * 1h) };\nlet Hours = materialize(Usage | where TimeGenerated > T0 - 30d | summarize Mb = sum(Quantity) by Table = DataType, Hour = bin(TimeGenerated, 1h));\nlet Newest = toscalar(Hours | summarize max(Hour));\nlet Tables = materialize(Hours\n    | sort by Table asc, Hour asc\n    | extend Gap = iff(prev(Table) == Table, (Hour - prev(Hour)) / 1h - 1.0, 0.0), Back = toint((Newest - Hour) / 1d)\n    | summarize Last = max(Hour), UsualGap = percentile(Gap, 99), Today = sumif(Mb, Back == 0), Total = sum(Mb), Days = dcount(Back),\n        W1 = sumif(Mb, Back == 7), W2 = sumif(Mb, Back == 14), W3 = sumif(Mb, Back == 21) by Table\n    | extend Quiet = (Newest - Last) / 1h\n    | extend Weeks = array_sort_asc(set_difference(pack_array(W1, W2, W3), dynamic([0])))\n    | extend Usual = coalesce(todouble(Weeks[toint(array_length(Weeks) / 2)]), 0.0)\n    | join kind=leftouter (Delays | where Seen > 0) on Table\n    | extend State = case(Quiet >= max_of(3.0, 2.0 * UsualGap + 2.0), \"Stopped\", Usual > 5 and Today < 0.5 * Usual, \"Below normal\", Usual > 5 and Today > 2.0 * Usual, \"Above normal\", \"Normal\")\n    | project Table, Area = Areas(Table), State, Last, Quiet, UsualGap, Today, Usual, Total, Days, Late);\nlet Known = dynamic([\"SigninLogs\",\"AADNonInteractiveUserSignInLogs\",\"AADServicePrincipalSignInLogs\",\"AADManagedIdentitySignInLogs\",\"AADUserRiskEvents\",\"AuditLogs\",\"OfficeActivity\",\"AzureActivity\",\"SecurityEvent\",\"WindowsEvent\",\"Event\",\"Syslog\",\"CommonSecurityLog\",\"SecurityAlert\",\"SecurityIncident\",\"DeviceProcessEvents\",\"DeviceNetworkEvents\",\"DeviceFileEvents\",\"DeviceRegistryEvents\",\"DeviceImageLoadEvents\",\"DeviceLogonEvents\",\"DeviceEvents\",\"DeviceInfo\",\"EmailEvents\",\"EmailUrlInfo\",\"EmailAttachmentInfo\",\"EmailPostDeliveryEvents\",\"UrlClickEvents\",\"IdentityInfo\",\"IdentityLogonEvents\",\"IdentityQueryEvents\",\"IdentityDirectoryEvents\",\"CloudAppEvents\",\"BehaviorAnalytics\",\"ThreatIntelligenceIndicator\",\"ThreatIntelIndicators\",\"AzureDiagnostics\",\"StorageBlobLogs\",\"AWSCloudTrail\",\"AWSGuardDuty\",\"GCPAuditLogs\",\"OktaSSO\",\"DnsEvents\",\"W3CIISLog\",\"AZFWApplicationRule\",\"AZFWNetworkRule\",\"AZFWIdpsSignature\",\"AZFWThreatIntel\",\"MicrosoftGraphActivityLogs\",\"CopilotActivity\"]);\nlet Present = toscalar(Tables | summarize make_set(Table, 2000));\nlet Alive = toscalar(Tables | where State != \"Stopped\" and Quiet < 72 | summarize make_set(Table, 2000));\nlet Runs = materialize(SentinelHealth\n    | where TimeGenerated > T0 - 30d and SentinelResourceType =~ \"Analytics rule\"\n    | extend Every = totimespan(tostring(ExtendedProperties.QueryFrequency)), Look = totimespan(tostring(ExtendedProperties.QueryPeriod))\n    | summarize LastGood = maxif(TimeGenerated, Status =~ \"Success\"), Failed = countif(Status !~ \"Success\"), arg_max(TimeGenerated, Status, Description, Reason, Every, Look, SentinelResourceKind) by Rule = SentinelResourceName\n    | project-rename LastRun = TimeGenerated);\nlet Reads = materialize(RuleText\n    | extend Words = extract_all(@\"\\b([A-Z][A-Za-z0-9_]{3,60})\\b\", replace_regex(Query, @\"//[^\\n]*\", \"\"))\n    | extend Needs = set_intersect(Words, set_union(Known, Present))\n    | project Rule, Tactics, Ids, Needs);\nlet Rules = materialize(Runs\n    | join kind=leftouter Reads on Rule\n    | extend Needs = iff(coalesce(array_length(Needs), 0) > 0, Needs, dynamic([\"\"]))\n    | mv-expand Table = Needs to typeof(string)\n    | join kind=leftouter (Tables | project Table, Feed = State, Late) on Table\n    | extend Gone = Table != \"\" and (Feed == \"Stopped\" or isempty(Feed))\n    | summarize take_any(LastRun, LastGood, Failed, Status, Description, Reason, Every, Look, SentinelResourceKind), Silent = make_set_if(Table, Gone), Reading = countif(Table != \"\"), (Worst, Slow) = arg_max(Late, Table) by Rule\n    | extend Overlap = Look - Every\n    | extend State = case(\n        Status !~ \"Success\", \"Failing\",\n        LastRun < Newest - max_of(4 * Every, 4h), \"Not running\",\n        Reading > 0 and array_length(Silent) == Reading, \"No data\",\n        array_length(Silent) > 0, \"Partial data\",\n        SentinelResourceKind =~ \"Scheduled\" and isnotempty(Slow) and Every <= 1d and Worst * 1m > Overlap and (Worst * 1m) / Every > 0.05, \"Late data\",\n        Reading == 0, \"Not evaluated\",\n        \"Healthy\"));\n\nlet Connectors = materialize(SentinelHealth\n    | where TimeGenerated > T0 - 30d and SentinelResourceType =~ \"Data connector\"\n    | extend Bad = Status !in~ (\"Success\", \"Informational\")\n    | summarize Runs = count(), Failed = countif(Bad), LastGood = maxif(TimeGenerated, not(Bad)), arg_max(TimeGenerated, Bad, Status, Description, Reason) by Name = SentinelResourceName, Kind = SentinelResourceKind\n    | extend State = case(not(Bad), \"Healthy\", Status has \"Partial\", \"Partial\", \"Failing\"));\n\nConnectors\n| extend Order = case(State == \"Failing\", 1, State == \"Partial\", 2, 3)\n| order by Order asc, Failed desc\n| project State, Name, Kind, Rate = round(100.0 * (Runs - Failed) / Runs, 1), Failed, Since = iff(State == \"Healthy\", \"\", Took(T0 - LastGood)), Why = iff(State == \"Healthy\", \"\", coalesce(Description, Reason)), Last = TimeGenerated",
+              "size": 1,
+              "title": "Data connectors, last 30 days",
+              "noDataMessage": "No connector health records. Requires auditing and health monitoring in Sentinel settings.",
+              "noDataMessageStyle": 4,
+              "timeContext": {
+                "durationMs": 2592000000
+              },
+              "showExportToExcel": true,
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "State",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Failing",
+                          "representation": "4",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Partial",
+                          "representation": "2",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": "success",
+                          "text": "{0}{1}"
+                        }
+                      ],
+                      "customColumnWidthSetting": "13ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Name",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "34ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Kind",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "30ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Rate",
+                    "formatter": 8,
+                    "formatOptions": {
+                      "min": 80,
+                      "max": 100,
+                      "palette": "redGreen",
+                      "customColumnWidthSetting": "14ch"
+                    },
+                    "numberFormat": {
+                      "unit": 1,
+                      "options": {
+                        "style": "decimal",
+                        "useGrouping": true
+                      }
+                    }
+                  },
+                  {
+                    "columnMatch": "Failed",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "10ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Since",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "13ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Why",
+                    "formatter": 1,
+                    "formatOptions": {
+                      "customColumnWidthSetting": "60ch"
+                    }
+                  },
+                  {
+                    "columnMatch": "Last",
+                    "formatter": 6
+                  }
+                ],
+                "rowLimit": 250,
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "State",
+                    "label": "Status"
+                  },
+                  {
+                    "columnId": "Name",
+                    "label": "Connector"
+                  },
+                  {
+                    "columnId": "Kind",
+                    "label": "Type"
+                  },
+                  {
+                    "columnId": "Rate",
+                    "label": "Success rate"
+                  },
+                  {
+                    "columnId": "Since",
+                    "label": "Failing for"
+                  },
+                  {
+                    "columnId": "Why",
+                    "label": "Reason"
+                  },
+                  {
+                    "columnId": "Last",
+                    "label": "Last event"
+                  }
+                ]
+              }
+            },
+            "name": "runs table",
+            "customWidth": "65"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Zone = \"{TimeZone}\";\n{Source}\nlet Areas = (t:string) { case(\n    t startswith \"Device\", \"Devices\",\n    t startswith \"Email\" or t startswith \"UrlClick\", \"Email\",\n    t startswith \"Identity\" or t startswith \"AAD\" or t in (\"SigninLogs\", \"AuditLogs\", \"MicrosoftGraphActivityLogs\", \"BehaviorAnalytics\"), \"Identity\",\n    t in (\"OfficeActivity\", \"CloudAppEvents\", \"CopilotActivity\", \"PowerBIActivity\"), \"Microsoft 365\",\n    t startswith \"Security\" or t startswith \"Sentinel\" or t startswith \"ThreatIntel\" or t startswith \"Alert\" or t startswith \"Behavior\", \"Sentinel\",\n    t startswith \"Azure\" or t startswith \"AZFW\" or t startswith \"Storage\" or t startswith \"Container\" or t startswith \"Kube\" or t startswith \"AKS\" or t startswith \"App\", \"Azure\",\n    t startswith \"AWS\" or t startswith \"GCP\" or t startswith \"Okta\", \"Other clouds\",\n    t in (\"SecurityEvent\", \"WindowsEvent\", \"Event\", \"Syslog\", \"CommonSecurityLog\", \"DnsEvents\", \"W3CIISLog\", \"Heartbeat\", \"Perf\"), \"Servers and network\",\n    t endswith \"_CL\", \"Custom\", \"Other\") };\nlet ToTime = (h:real) { Took(h * 1h) };\nlet Hours = materialize(Usage | where TimeGenerated > T0 - 30d | summarize Mb = sum(Quantity) by Table = DataType, Hour = bin(TimeGenerated, 1h));\nlet Newest = toscalar(Hours | summarize max(Hour));\nlet Tables = materialize(Hours\n    | sort by Table asc, Hour asc\n    | extend Gap = iff(prev(Table) == Table, (Hour - prev(Hour)) / 1h - 1.0, 0.0), Back = toint((Newest - Hour) / 1d)\n    | summarize Last = max(Hour), UsualGap = percentile(Gap, 99), Today = sumif(Mb, Back == 0), Total = sum(Mb), Days = dcount(Back),\n        W1 = sumif(Mb, Back == 7), W2 = sumif(Mb, Back == 14), W3 = sumif(Mb, Back == 21) by Table\n    | extend Quiet = (Newest - Last) / 1h\n    | extend Weeks = array_sort_asc(set_difference(pack_array(W1, W2, W3), dynamic([0])))\n    | extend Usual = coalesce(todouble(Weeks[toint(array_length(Weeks) / 2)]), 0.0)\n    | join kind=leftouter (Delays | where Seen > 0) on Table\n    | extend State = case(Quiet >= max_of(3.0, 2.0 * UsualGap + 2.0), \"Stopped\", Usual > 5 and Today < 0.5 * Usual, \"Below normal\", Usual > 5 and Today > 2.0 * Usual, \"Above normal\", \"Normal\")\n    | project Table, Area = Areas(Table), State, Last, Quiet, UsualGap, Today, Usual, Total, Days, Late);\nlet Known = dynamic([\"SigninLogs\",\"AADNonInteractiveUserSignInLogs\",\"AADServicePrincipalSignInLogs\",\"AADManagedIdentitySignInLogs\",\"AADUserRiskEvents\",\"AuditLogs\",\"OfficeActivity\",\"AzureActivity\",\"SecurityEvent\",\"WindowsEvent\",\"Event\",\"Syslog\",\"CommonSecurityLog\",\"SecurityAlert\",\"SecurityIncident\",\"DeviceProcessEvents\",\"DeviceNetworkEvents\",\"DeviceFileEvents\",\"DeviceRegistryEvents\",\"DeviceImageLoadEvents\",\"DeviceLogonEvents\",\"DeviceEvents\",\"DeviceInfo\",\"EmailEvents\",\"EmailUrlInfo\",\"EmailAttachmentInfo\",\"EmailPostDeliveryEvents\",\"UrlClickEvents\",\"IdentityInfo\",\"IdentityLogonEvents\",\"IdentityQueryEvents\",\"IdentityDirectoryEvents\",\"CloudAppEvents\",\"BehaviorAnalytics\",\"ThreatIntelligenceIndicator\",\"ThreatIntelIndicators\",\"AzureDiagnostics\",\"StorageBlobLogs\",\"AWSCloudTrail\",\"AWSGuardDuty\",\"GCPAuditLogs\",\"OktaSSO\",\"DnsEvents\",\"W3CIISLog\",\"AZFWApplicationRule\",\"AZFWNetworkRule\",\"AZFWIdpsSignature\",\"AZFWThreatIntel\",\"MicrosoftGraphActivityLogs\",\"CopilotActivity\"]);\nlet Present = toscalar(Tables | summarize make_set(Table, 2000));\nlet Alive = toscalar(Tables | where State != \"Stopped\" and Quiet < 72 | summarize make_set(Table, 2000));\nlet Runs = materialize(SentinelHealth\n    | where TimeGenerated > T0 - 30d and SentinelResourceType =~ \"Analytics rule\"\n    | extend Every = totimespan(tostring(ExtendedProperties.QueryFrequency)), Look = totimespan(tostring(ExtendedProperties.QueryPeriod))\n    | summarize LastGood = maxif(TimeGenerated, Status =~ \"Success\"), Failed = countif(Status !~ \"Success\"), arg_max(TimeGenerated, Status, Description, Reason, Every, Look, SentinelResourceKind) by Rule = SentinelResourceName\n    | project-rename LastRun = TimeGenerated);\nlet Reads = materialize(RuleText\n    | extend Words = extract_all(@\"\\b([A-Z][A-Za-z0-9_]{3,60})\\b\", replace_regex(Query, @\"//[^\\n]*\", \"\"))\n    | extend Needs = set_intersect(Words, set_union(Known, Present))\n    | project Rule, Tactics, Ids, Needs);\nlet Rules = materialize(Runs\n    | join kind=leftouter Reads on Rule\n    | extend Needs = iff(coalesce(array_length(Needs), 0) > 0, Needs, dynamic([\"\"]))\n    | mv-expand Table = Needs to typeof(string)\n    | join kind=leftouter (Tables | project Table, Feed = State, Late) on Table\n    | extend Gone = Table != \"\" and (Feed == \"Stopped\" or isempty(Feed))\n    | summarize take_any(LastRun, LastGood, Failed, Status, Description, Reason, Every, Look, SentinelResourceKind), Silent = make_set_if(Table, Gone), Reading = countif(Table != \"\"), (Worst, Slow) = arg_max(Late, Table) by Rule\n    | extend Overlap = Look - Every\n    | extend State = case(\n        Status !~ \"Success\", \"Failing\",\n        LastRun < Newest - max_of(4 * Every, 4h), \"Not running\",\n        Reading > 0 and array_length(Silent) == Reading, \"No data\",\n        array_length(Silent) > 0, \"Partial data\",\n        SentinelResourceKind =~ \"Scheduled\" and isnotempty(Slow) and Every <= 1d and Worst * 1m > Overlap and (Worst * 1m) / Every > 0.05, \"Late data\",\n        Reading == 0, \"Not evaluated\",\n        \"Healthy\"));\n\nSentinelHealth\n| where TimeGenerated > datetime({TimeRange:startISO}) and SentinelResourceType =~ \"Data connector\" and Status !in~ (\"Success\", \"Informational\")\n| summarize Failures = count() by Day = bin(TimeGenerated, 1d), Connector = SentinelResourceName",
+              "size": 1,
+              "title": "Connector failures per day",
+              "noDataMessage": "No failures in the selected range.",
+              "noDataMessageStyle": 3,
+              "timeContext": {
+                "durationMs": 2592000000
+              },
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "{Workspace}"
+              ],
+              "visualization": "barchart",
+              "chartSettings": {
+                "showLegend": true,
+                "ySettings": {
+                  "numberFormatSettings": {
+                    "unit": 17,
+                    "options": {
+                      "style": "decimal",
+                      "useGrouping": true
+                    }
+                  }
+                }
+              }
+            },
+            "name": "runs chart",
+            "customWidth": "35"
+          }
+        ]
+      },
+      "name": "runs",
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "runs"
+      }
+    }
+  ],
+  "isLocked": false,
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}
