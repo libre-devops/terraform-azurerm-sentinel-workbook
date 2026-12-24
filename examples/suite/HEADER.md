@@ -14,7 +14,7 @@
 
 # Suite example
 
-Fourteen Microsoft Sentinel workbooks, each a JSON file in [`workbooks`](./workbooks). Set
+Fifteen Microsoft Sentinel workbooks, each a JSON file in [`workbooks`](./workbooks). Set
 `workspace_id` to add them to your workspace, or leave it empty to build a new workspace and look at
 them on sample data. Workbooks cost nothing to store. A new workspace bills for what it ingests.
 
@@ -38,8 +38,9 @@ them on sample data. Workbooks cost nothing to store. A new workspace bills for 
 | Microsoft Defender for Endpoint | Devices by priority, suspicious commands, regular connections, attack surface reduction, sensor health |
 | Microsoft Defender for Office 365 | Campaigns still in mailboxes, clicks, removal after delivery, allow entries, impersonation, DMARC |
 | Microsoft Defender for Identity | Sensitive changes in Active Directory, paths to domain controllers, legacy protocols, reconnaissance |
+| Microsoft Defender for Cloud Apps | Unusual activity, external sharing, OAuth applications, downloads, administrator activity, Copilot |
 
-The three Defender workbooks read the Defender tables from the workspace, so the Microsoft Defender
+The four Defender workbooks read the Defender tables from the workspace, so the Microsoft Defender
 XDR connector has to send them there. Workbooks for the Defender portal itself are in
 [terraform-msgraph-xdr-workbooks](https://github.com/libre-devops/terraform-msgraph-xdr-workbooks).
 
